@@ -12,7 +12,7 @@ config_version=5
 
 config/name="FIGULEXORA"
 config/description="FIGULEXORA - The Great Language Adventure. Learn simile, metaphor and personification through a jungle adventure."
-config/version="0.1.0"
+config/version="0.2.0"
 run/main_scene="res://scenes/splash/splash.tscn"
 config/features=PackedStringArray("4.7", "Mobile")
 config/icon="res://assets/ui/app_icon.svg"
