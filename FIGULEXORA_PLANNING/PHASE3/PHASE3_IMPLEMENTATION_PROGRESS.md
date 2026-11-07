@@ -37,6 +37,11 @@
 - 13 new scenes/screens; 8 original survivor portraits; original explorer art; 10 synthesized SFX; AudioManager + buses; safe-area + fade transitions
 - Flow test 25/25 PASS; headless boot clean; 13 screenshots captured; on-device validation PENDING (no phone connected)
 
+## M2 acceptance & delivery addendum (2026-11-08)
+- gh CLI 2.103.3 installed; NOT authenticated → private remote pending user (`gh auth login` then `gh repo create FIGULEXORA --private --source=. --push`); local audit clean (no secrets/APKs/builds/source docs)
+- Version bumped to 0.2.0 (code 2); fresh M2 APK built + verified (landscape, arm64, zero permissions, apksigner v2+v3) → `FIGULEXORA_RELEASES\FIGULEXORA_v0.2.0_M2_android.apk` (SHA-256 20A15E…642D2B0); Phase-2 release untouched
+- Decision register updated (M2_DECISION_REGISTER_UPDATE.md); device checklist ready (M2_DEVICE_TEST_CHECKLIST.md); M3 NOT started
+
 ## What M1 surfaced (headline findings)
 1. **32 of 36 screens are missing.** PoC is a tech demo, not the client app — correct to plan, not yet to celebrate.
 2. **Content engine is fully specified and portable** (95/95 validated; timers approved; manifest hashed-ready).
