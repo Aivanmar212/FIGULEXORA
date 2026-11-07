@@ -75,12 +75,16 @@ func _make_card(entry: Dictionary) -> Control:
 	style.bg_color = UIKit.CREAM
 	style.border_color = UIKit.PARCHMENT_EDGE
 	style.set_border_width_all(5)
-	style.set_corner_radius_all(20)
-	style.shadow_color = Color(0, 0, 0, 0.4)
-	style.shadow_size = 10
-	style.shadow_offset = Vector2(0, 6)
+	style.set_corner_radius_all(22)
+	style.shadow_color = Color(0.1, 0.06, 0.02, 0.32)
+	style.shadow_size = 12
+	style.shadow_offset = Vector2(0, 7)
+	style.content_margin_left = 10
+	style.content_margin_right = 10
+	style.content_margin_top = 10
+	style.content_margin_bottom = 10
 	panel.add_theme_stylebox_override("panel", style)
-	panel.custom_minimum_size = Vector2(196, 385)
+	panel.custom_minimum_size = Vector2(198, 392)
 	panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	panel.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	panel.mouse_filter = Control.MOUSE_FILTER_STOP
@@ -93,18 +97,29 @@ func _make_card(entry: Dictionary) -> Control:
 	box.alignment = BoxContainer.ALIGNMENT_CENTER
 	box.add_theme_constant_override("separation", 4)
 	panel.add_child(box)
+	var frame := PanelContainer.new()
+	var fs := StyleBoxFlat.new()
+	fs.bg_color = Color("#E8F4FF")
+	fs.border_color = UIKit.WOOD_LIGHT
+	fs.set_border_width_all(4)
+	fs.set_corner_radius_all(16)
+	frame.add_theme_stylebox_override("panel", fs)
+	frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	box.add_child(frame)
 	var portrait := TextureRect.new()
 	portrait.texture = load(String(entry.get("portrait", "")))
 	portrait.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	portrait.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	portrait.custom_minimum_size = Vector2(164, 200)
+	portrait.custom_minimum_size = Vector2(160, 196)
 	portrait.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	box.add_child(portrait)
-	var name_label := UIKit.make_label(String(entry.get("name", id)), 34, UIKit.NAVY)
+	frame.add_child(portrait)
+	var name_label := UIKit.make_display(String(entry.get("name", id)), 30, UIKit.NAVY)
 	name_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	box.add_child(name_label)
-	var role := UIKit.make_label(String(entry.get("role", "")), 17, UIKit.WOOD_MID)
+	var role := UIKit.make_label(String(entry.get("role", "")), 16, UIKit.WOOD_MID)
 	role.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	role.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	role.custom_minimum_size = Vector2(170, 0)
 	box.add_child(role)
 	_cards[id] = panel
 	return panel
@@ -127,15 +142,18 @@ func _refresh() -> void:
 	for id in _cards:
 		var panel: PanelContainer = _cards[id]
 		var chosen := _selected.has(id)
-		var suffix := "1" if _is_group else ""
 		var style := StyleBoxFlat.new()
-		style.bg_color = UIKit.CREAM if chosen else Color("#CBB98B")
+		style.bg_color = UIKit.CREAM if chosen else Color("#D6C8A6")
 		style.border_color = UIKit.GOLD if chosen else UIKit.PARCHMENT_EDGE
 		style.set_border_width_all(8 if chosen else 5)
-		style.set_corner_radius_all(20)
-		style.shadow_color = Color(0, 0, 0, 0.4)
-		style.shadow_size = 14 if chosen else 8
-		style.shadow_offset = Vector2(0, 6)
+		style.set_corner_radius_all(22)
+		style.shadow_color = Color(0.15, 0.35, 0.12, 0.28) if chosen else Color(0.1, 0.06, 0.02, 0.22)
+		style.shadow_size = 16 if chosen else 10
+		style.shadow_offset = Vector2(0, 7)
+		style.content_margin_left = 10
+		style.content_margin_right = 10
+		style.content_margin_top = 10
+		style.content_margin_bottom = 10
 		panel.add_theme_stylebox_override("panel", style)
 	var hint := get_node_or_null("SelectionHint") as Label
 	if hint:

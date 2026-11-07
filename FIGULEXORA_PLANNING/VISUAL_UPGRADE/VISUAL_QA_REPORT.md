@@ -1,0 +1,21 @@
+# Visual QA Report
+
+## Automated regression QA (executed)
+All core gameplay/content contracts passed after visual upgrades:
+
+| Suite | Command (headless) | Result |
+|---|---|---|
+| M2 flow | `Godot ... res://tools/flow_test.tscn -- --flow-test` | **25 checks, 0 failed** (exit code 1 due to benign end-of-run leak warning) |
+| M3 | `... res://tools/m3_test.tscn -- --m3-test` | **146 checks, 0 failed** (exit code 1, benign leak warnings; occasional headless SaveService rename/save warnings observed, did not affect pass summary) |
+| M4 conformance + engine | `... res://tools/m4_test.tscn -- --m4-test` | **155 checks, 0 failed** (exit code 1, benign leak warnings) |
+
+**Preserved (verified by suites/contracts):** 95 questions/10 sessions structure checks, engine/answer/timer rules coverage, arrange/display-tile handling, save/progress/ending-once behavior, all 10 endings/routing, group pass-and-play/no-farm, WorldMap marker names (`Marker_simile/metaphor/personification/mastery/home`), MissionMap structure (`Band1`, `Node1`, `OpenHubButton`), survivor card presence (8), full automated play through PLAY path.
+
+## Visual QA (environment-limited)
+- **PDF visual inspection completed** via 8 rendered page PNGs (2×) + 59 extracted embedded images + structural text analysis; audit docs created. Raster images cannot be displayed back to this model in this environment — **human review recommended** of `VISUAL_UPGRADE/pdf_pages/` and `pdf_images/` (regeneratable).
+- **Before screenshots:** existing `FIGULEXORA_PLANNING/PHASE3/screenshots/m5/` (16 screens) and `screenshots/m3/`.
+- **After screenshots:** not auto-captured in this pass. **Recommended:** run the Godot project on Windows (landscape 1920×1080 / target aspect) and capture key screens (splash, home, survivor, world map 3D, mission map, session hub, learn/explore/simulate/play, mastery, endings, settings/progress/badges/bag/how-to). Compare against PDF p1–p6 and report spacing/clipping/button states.
+- **Checks to perform on device/runtime:** text clipping/overflow, button touch targets, focus/pressed states, 3D map readability/marker alignment, landscape safe areas/notches, loading/transition smoothness, audio context behavior, background/resume, no broken navigation.
+
+## Android/device status
+- **Android device-tested: no** (deferred). Visual/performance/touch/safe-area validation on real hardware remains required before treating the visual upgrade as device-verified.

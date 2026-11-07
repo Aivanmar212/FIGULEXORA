@@ -179,17 +179,17 @@ func _add_marker(stage: Control, figure: String, title: String, fx: float, fy: f
 
 func _plaque_style(accent: Color) -> StyleBoxFlat:
 	var s := StyleBoxFlat.new()
-	s.bg_color = Color(0.20, 0.13, 0.06, 0.94)
-	s.border_color = accent
+	s.bg_color = Color(0.16, 0.22, 0.18, 0.88)
+	s.border_color = accent.lightened(0.1)
 	s.set_border_width_all(3)
-	s.set_corner_radius_all(12)
-	s.content_margin_left = 12
-	s.content_margin_right = 12
-	s.content_margin_top = 3
-	s.content_margin_bottom = 3
-	s.shadow_color = Color(0, 0, 0, 0.35)
-	s.shadow_size = 6
-	s.shadow_offset = Vector2(0, 3)
+	s.set_corner_radius_all(14)
+	s.content_margin_left = 14
+	s.content_margin_right = 14
+	s.content_margin_top = 5
+	s.content_margin_bottom = 5
+	s.shadow_color = Color(0, 0, 0, 0.28)
+	s.shadow_size = 8
+	s.shadow_offset = Vector2(0, 4)
 	return s
 
 func _on_marker(figure: String) -> void:
