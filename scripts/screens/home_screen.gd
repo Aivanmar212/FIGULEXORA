@@ -166,42 +166,53 @@ func _ready() -> void:
 
 func _make_mode_button(title: String, subtitle: String, accent: String) -> Button:
 	var button := Button.new()
+	var accent_c := Color(accent)
 	var style := StyleBoxFlat.new()
-	style.bg_color = Color("#8A5A2B")
-	style.border_color = Color("#3B2410")
-	style.set_border_width_all(7)
-	style.set_corner_radius_all(20)
+	style.bg_color = Color("#7A4E23")
+	style.border_color = accent_c
+	style.border_width_bottom = 8
+	style.border_width_top = 3
+	style.border_width_left = 5
+	style.border_width_right = 5
+	style.set_corner_radius_all(22)
 	style.content_margin_left = 30
 	style.content_margin_right = 30
 	style.content_margin_top = 18
-	style.content_margin_bottom = 18
-	style.shadow_color = Color(0, 0, 0, 0.5)
-	style.shadow_size = 10
+	style.content_margin_bottom = 20
+	style.shadow_color = Color(0, 0, 0, 0.42)
+	style.shadow_size = 14
 	style.shadow_offset = Vector2(0, 8)
+	var hover := style.duplicate() as StyleBoxFlat
+	hover.bg_color = Color("#8A5A2B")
+	hover.border_color = accent_c.lightened(0.12)
+	hover.shadow_size = 16
 	button.add_theme_stylebox_override("normal", style)
-	button.add_theme_stylebox_override("hover", style)
-	var pressed := StyleBoxFlat.new()
-	pressed.bg_color = Color("#6B4220")
+	button.add_theme_stylebox_override("hover", hover)
+	button.add_theme_stylebox_override("focus", hover)
+	var pressed := style.duplicate() as StyleBoxFlat
+	pressed.bg_color = Color("#5E3A18")
 	pressed.border_color = Color("#FFD54A")
-	pressed.set_border_width_all(7)
-	pressed.set_corner_radius_all(20)
+	pressed.shadow_size = 5
+	pressed.shadow_offset = Vector2(0, 3)
+	pressed.content_margin_top = 20
+	pressed.content_margin_bottom = 18
 	button.add_theme_stylebox_override("pressed", pressed)
 	button.text = ""
-	button.custom_minimum_size = Vector2(560, 150)
+	button.custom_minimum_size = Vector2(560, 154)
 	var box := VBoxContainer.new()
 	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	box.alignment = BoxContainer.ALIGNMENT_CENTER
 	box.add_theme_constant_override("separation", 2)
-	var t := UIKit.make_label(title, 58, Color("#FFD54A"))
-	t.add_theme_constant_override("outline_size", 6)
-	t.add_theme_color_override("font_outline_color", Color("#3B2410"))
+	button.add_child(box)
+	box.set_anchors_preset(Control.PRESET_FULL_RECT)
+	var t := UIKit.make_label(title, 58, accent_c.lightened(0.28))
+	t.add_theme_constant_override("outline_size", 7)
+	t.add_theme_color_override("font_outline_color", Color("#2A1808"))
 	t.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	box.add_child(t)
 	var s := UIKit.make_label(subtitle, 20, Color("#FFF3D6"))
 	s.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	box.add_child(s)
-	button.add_child(box)
-	box.set_anchors_preset(Control.PRESET_FULL_RECT)
 	button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	return button
 

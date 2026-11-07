@@ -18,8 +18,8 @@ var _toast: PanelContainer
 
 func _ready() -> void:
 	super()
-	add_backdrop("res://assets/art/backgrounds/bg_world_map.svg")
-	add_scrim(0.10)
+	_add_3d_map()
+	add_scrim(0.06)
 	AudioManager.play_open()
 	AudioManager.play_context("adventure")
 	BuildWorldUI()
@@ -27,6 +27,27 @@ func _ready() -> void:
 	_build_journey()
 	_build_nav()
 	_animate_next()
+
+func _add_3d_map() -> void:
+	# Realistic 3D adventure world backdrop (procedural, mobile-conscious).
+	var holder := SubViewportContainer.new()
+	holder.name = "AdventureMap3D"
+	holder.set_anchors_preset(Control.PRESET_FULL_RECT)
+	holder.stretch = true
+	holder.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(holder)
+	move_child(holder, 0)
+	var vp := SubViewport.new()
+	vp.size = Vector2i(1920, 1080)
+	vp.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	vp.own_world_3d = true
+	vp.transparent_bg = false
+	holder.add_child(vp)
+	var world_script := load("res://scripts/world/adventure_map_3d.gd")
+	if world_script:
+		var world := Node3D.new()
+		world.set_script(world_script)
+		vp.add_child(world)
 
 func BuildWorldUI() -> void:
 	var m := safe_margins()

@@ -68,33 +68,45 @@ static func style_primary(kind: String = "orange") -> StyleBoxFlat:
 	match kind:
 		"orange":
 			box.bg_color = ORANGE
-			box.border_color = WOOD_DARK
+			box.border_color = Color("#A85E12")
 		"blue":
 			box.bg_color = SKY
+			box.border_color = NAVY
+		"navy":
+			box.bg_color = NAVY_LIGHT
 			box.border_color = NAVY
 		"green":
 			box.bg_color = JUNGLE
 			box.border_color = JUNGLE_DEEP
 		"gold":
 			box.bg_color = GOLD
-			box.border_color = WOOD_MID
+			box.border_color = Color("#B8860B")
 		"red":
 			box.bg_color = RED
+			box.border_color = Color("#8E231C")
+		"pink":
+			box.bg_color = PINK
+			box.border_color = Color("#9E2F60")
+		"wood":
+			box.bg_color = WOOD_MID
 			box.border_color = WOOD_DARK
 		"ghost":
 			box.bg_color = Color(1, 1, 1, 0.14)
 			box.border_color = Color(1, 1, 1, 0.55)
 		_:
 			box.bg_color = ORANGE
-			box.border_color = WOOD_DARK
-	box.set_border_width_all(5)
+			box.border_color = Color("#A85E12")
+	box.border_width_bottom = 6
+	box.border_width_top = 2
+	box.border_width_left = 4
+	box.border_width_right = 4
 	box.set_corner_radius_all(18)
 	box.content_margin_left = 28
 	box.content_margin_right = 28
 	box.content_margin_top = 14
-	box.content_margin_bottom = 14
-	box.shadow_color = Color(0, 0, 0, 0.42)
-	box.shadow_size = 10
+	box.content_margin_bottom = 16
+	box.shadow_color = Color(0, 0, 0, 0.34)
+	box.shadow_size = 11
 	box.shadow_offset = Vector2(0, 6)
 	return box
 
@@ -188,16 +200,30 @@ static func make_pill(text: String, kind: String = "collected") -> PanelContaine
 static func make_button(text: String, kind: String = "orange", font_size: int = 34) -> Button:
 	var button := Button.new()
 	button.text = text
-	button.add_theme_stylebox_override("normal", style_primary(kind))
-	button.add_theme_stylebox_override("hover", style_primary(kind))
+	var normal := style_primary(kind)
+	var hover := style_primary(kind)
+	hover.bg_color = hover.bg_color.lightened(0.07)
+	hover.shadow_size = 13
+	button.add_theme_stylebox_override("normal", normal)
+	button.add_theme_stylebox_override("hover", hover)
+	button.add_theme_stylebox_override("focus", hover)
 	var pressed_box := style_primary(kind)
-	pressed_box.bg_color = pressed_box.bg_color.darkened(0.18)
+	pressed_box.bg_color = pressed_box.bg_color.darkened(0.16)
+	pressed_box.shadow_size = 4
+	pressed_box.shadow_offset = Vector2(0, 2)
+	pressed_box.content_margin_top = 16
+	pressed_box.content_margin_bottom = 12
 	button.add_theme_stylebox_override("pressed", pressed_box)
 	var disabled_box := style_primary("ghost")
-	disabled_box.bg_color = Color(0.42, 0.42, 0.4, 0.8)
+	disabled_box.bg_color = Color(0.46, 0.45, 0.42, 0.85)
+	disabled_box.border_color = Color(0.35, 0.34, 0.32, 0.9)
+	disabled_box.shadow_size = 2
 	button.add_theme_stylebox_override("disabled", disabled_box)
-	button.add_theme_color_override("font_color", Color("#FFF7E6") if kind != "gold" else WOOD_DARK)
-	button.add_theme_color_override("font_hover_color", Color("#FFF7E6") if kind != "gold" else WOOD_DARK)
+	var is_light := kind == "gold"
+	button.add_theme_color_override("font_color", WOOD_DARK if is_light else Color("#FFF7E6"))
+	button.add_theme_color_override("font_hover_color", WOOD_DARK if is_light else Color.WHITE)
+	button.add_theme_color_override("font_pressed_color", WOOD_DARK if is_light else Color.WHITE)
+	button.add_theme_color_override("font_disabled_color", Color("#D8D2C8"))
 	button.add_theme_color_override("font_outline_color", WOOD_DARK)
 	button.add_theme_constant_override("outline_size", 5)
 	button.add_theme_font_size_override("font_size", font_size)
@@ -261,31 +287,39 @@ static func make_node_disc(label_text: String, state: String, accent: Color, siz
 	var normal := StyleBoxFlat.new()
 	match state:
 		"cleared":
-			normal.bg_color = JUNGLE_DEEP
-			normal.border_color = Color("#EAF6C8")
+			normal.bg_color = JUNGLE
+			normal.border_color = Color("#FFF3D6")
 		"next":
-			normal.bg_color = GOLD
-			normal.border_color = Color("#FFF6D0")
+			normal.bg_color = accent if accent.a > 0.0 else GOLD
+			normal.border_color = GOLD
 		"open":
-			normal.bg_color = WOOD_MID
-			normal.border_color = accent
+			normal.bg_color = accent if accent.a > 0.0 else WOOD_MID
+			normal.border_color = Color("#FFF3D6")
 		_:
-			normal.bg_color = Color("#6E6A5C")
-			normal.border_color = Color("#4A4740")
+			normal.bg_color = Color("#747068")
+			normal.border_color = Color("#4E4B45")
 	normal.set_border_width_all(6)
+	if state == "next":
+		normal.set_border_width_all(7)
 	normal.set_corner_radius_all(9999)
-	normal.shadow_color = Color(0, 0, 0, 0.55)
+	normal.shadow_color = Color(0, 0, 0, 0.42)
 	normal.shadow_size = 12
 	normal.shadow_offset = Vector2(0, 6)
-	for state_name in ["normal", "hover"]:
+	var hover := normal.duplicate() as StyleBoxFlat
+	hover.bg_color = hover.bg_color.lightened(0.07)
+	for state_name in ["normal", "focus", "disabled"]:
 		button.add_theme_stylebox_override(state_name, normal)
+	button.add_theme_stylebox_override("hover", hover)
 	var pressed := normal.duplicate() as StyleBoxFlat
-	pressed.bg_color = normal.bg_color.darkened(0.15)
+	pressed.bg_color = normal.bg_color.darkened(0.14)
+	pressed.shadow_size = 5
+	pressed.shadow_offset = Vector2(0, 2)
 	button.add_theme_stylebox_override("pressed", pressed)
-	button.add_theme_color_override("font_color", WOOD_DARK if state == "next" else Color("#FFF7E6"))
-	button.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.25))
-	button.add_theme_constant_override("outline_size", 2)
-	button.add_theme_font_size_override("font_size", int(size * 0.42))
+	var use_dark_text := state == "next" and normal.bg_color.get_luminance() > 0.52
+	button.add_theme_color_override("font_color", WOOD_DARK if use_dark_text else Color("#FFF7E6"))
+	button.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.3))
+	button.add_theme_constant_override("outline_size", 5)
+	button.add_theme_font_size_override("font_size", int(size * 0.34))
 	apply_font(button, true)
 	return button
 
