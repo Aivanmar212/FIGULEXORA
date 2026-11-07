@@ -1,6 +1,9 @@
 class_name FigulexoraScreen
 extends Control
-## Base for FIGULEXORA screens: full-rect anchoring + backdrop helpers.
+## Base for FIGULEXORA screens: full-rect anchoring + backdrop helpers +
+## safe-area margins + fade transitions between scenes.
+
+const SAFE_MIN := 16
 
 func _ready() -> void:
 	set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -25,3 +28,34 @@ func add_scrim(alpha: float = 0.35) -> ColorRect:
 	add_child(rect)
 	move_child(rect, 1)
 	return rect
+
+## Device safe-area inset (notch / bars) worth of pixels, clamped to a sane band.
+func safe_margins() -> Dictionary:
+	var top := SAFE_MIN
+	var bottom := SAFE_MIN
+	var left := SAFE_MIN
+	var right := SAFE_MIN
+	var safe: Rect2i = DisplayServer.get_display_safe_area()
+	if safe.size.x > 0 and safe.size.y > 0:
+		# safe area is in physical pixels of the current window size; convert coarsely
+		left = maxi(SAFE_MIN, safe.position.x)
+		top = maxi(SAFE_MIN, safe.position.y)
+		right = SAFE_MIN
+		bottom = SAFE_MIN
+	return {"left": left, "top": top, "right": right, "bottom": bottom}
+
+## Fade out, swap scene, fade back in. Call on UI buttons.
+func change_scene(path: String) -> void:
+	AudioManager.play_transition()
+	var overlay := ColorRect.new()
+	overlay.color = Color(0.02, 0.05, 0.04, 0.0)
+	overlay.set_anchors_preset(Control.PRESET_FULL_RECT)
+	overlay.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var layer := CanvasLayer.new()
+	layer.layer = 40
+	layer.add_child(overlay)
+	add_child(layer)
+	var tween := create_tween()
+	tween.tween_property(overlay, "color:a", 1.0, 0.14).set_trans(Tween.TRANS_SINE)
+	await tween.finished
+	get_tree().change_scene_to_file(path)

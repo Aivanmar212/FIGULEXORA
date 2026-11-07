@@ -106,3 +106,86 @@ static func make_parchment() -> PanelContainer:
 	var panel := PanelContainer.new()
 	panel.add_theme_stylebox_override("panel", style_parchment())
 	return panel
+
+static func make_medallion(glyph: String, accent: Color = WOOD_LIGHT, size: float = 108.0) -> Button:
+	var button := Button.new()
+	button.text = glyph
+	var style := StyleBoxFlat.new()
+	style.bg_color = WOOD_MID
+	style.border_color = accent
+	style.set_border_width_all(6)
+	style.set_corner_radius_all(9999)
+	style.shadow_color = Color(0, 0, 0, 0.5)
+	style.shadow_size = 8
+	style.shadow_offset = Vector2(0, 5)
+	for state in ["normal", "hover"]:
+		button.add_theme_stylebox_override(state, style)
+	var pressed := StyleBoxFlat.new()
+	pressed.bg_color = WOOD_MID.darkened(0.15)
+	pressed.border_color = accent
+	pressed.set_border_width_all(6)
+	pressed.set_corner_radius_all(9999)
+	button.add_theme_stylebox_override("pressed", pressed)
+	button.add_theme_color_override("font_color", Color("#FFF3D6"))
+	button.add_theme_font_size_override("font_size", int(size * 0.42))
+	button.custom_minimum_size = Vector2(size, size)
+	button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	return button
+
+static func make_plank_button(text: String, icon_text: String = "", font_size: int = 28) -> Button:
+	var button := Button.new()
+	var full := (icon_text + "  " + text) if icon_text != "" else text
+	button.text = full
+	var normal := StyleBoxFlat.new()
+	normal.bg_color = WOOD_MID
+	normal.border_color = WOOD_DARK
+	normal.set_border_width_all(5)
+	normal.set_corner_radius_all(14)
+	normal.content_margin_left = 18
+	normal.content_margin_right = 18
+	normal.content_margin_top = 10
+	normal.content_margin_bottom = 10
+	normal.shadow_color = Color(0, 0, 0, 0.45)
+	normal.shadow_size = 8
+	normal.shadow_offset = Vector2(0, 6)
+	button.add_theme_stylebox_override("normal", normal)
+	button.add_theme_stylebox_override("hover", normal)
+	var pressed := StyleBoxFlat.new()
+	pressed.bg_color = WOOD_MID.darkened(0.18)
+	pressed.border_color = GOLD
+	pressed.set_border_width_all(5)
+	pressed.set_corner_radius_all(14)
+	pressed.content_margin_left = 18
+	pressed.content_margin_right = 18
+	pressed.content_margin_top = 10
+	pressed.content_margin_bottom = 10
+	button.add_theme_stylebox_override("pressed", pressed)
+	button.add_theme_color_override("font_color", Color("#FFF3D6"))
+	button.add_theme_color_override("font_outline_color", WOOD_DARK)
+	button.add_theme_constant_override("outline_size", 4)
+	button.add_theme_font_size_override("font_size", font_size)
+	button.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	return button
+
+static func make_progress_bar(value: int, max_value: int, fill: Color) -> Control:
+	var bar := ProgressBar.new()
+	bar.max_value = float(max_value)
+	bar.value = float(clampi(value, 0, max_value))
+	bar.show_percentage = true
+	var bg := StyleBoxFlat.new()
+	bg.bg_color = Color(0.15, 0.12, 0.06, 0.9)
+	bg.set_corner_radius_all(999)
+	bar.add_theme_stylebox_override("background", bg)
+	var fg := StyleBoxFlat.new()
+	fg.bg_color = fill
+	fg.set_corner_radius_all(999)
+	bar.add_theme_stylebox_override("fill", fg)
+	bar.add_theme_font_size_override("font_size", 22)
+	bar.custom_minimum_size = Vector2(0, 44)
+	return bar
+
+static func wrap_label(text: String, font_size: int, color: Color, align: HorizontalAlignment = HORIZONTAL_ALIGNMENT_LEFT) -> Label:
+	var label := make_label(text, font_size, color, align)
+	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	return label

@@ -269,12 +269,24 @@ func _build_hud() -> void:
 	root.add_child(banner)
 
 	# points chip, top-left
-	var points_chip := UIKit.make_chip("POINTS  ☆  %d" % SaveService.points(), UIKit.GOLD)
+	var points_chip := UIKit.make_chip("POINTS  ☆  %d" % SaveService.active_points(), UIKit.GOLD)
 	points_chip.name = "PointsChip"
 	points_chip.set_anchors_preset(Control.PRESET_TOP_LEFT)
 	points_chip.offset_left = 40
 	points_chip.offset_top = 30
 	root.add_child(points_chip)
+
+	# group pass-and-play indicator
+	var players := SaveService.group_players()
+	if SaveService.mode() == "group" and players.size() > 0:
+		var idx := SaveService.active_player_index()
+		var turn_name := String(players[idx].get("name", "Player %d" % (idx + 1))) if idx < players.size() else "Player"
+		var turn_chip := UIKit.make_chip("%s's turn (%d/%d)" % [turn_name, idx + 1, players.size()], UIKit.SKY)
+		turn_chip.name = "TurnChip"
+		turn_chip.set_anchors_preset(Control.PRESET_TOP_LEFT)
+		turn_chip.offset_left = 40
+		turn_chip.offset_top = 104
+		root.add_child(turn_chip)
 
 	# controls hint, top-right
 	var hint := UIKit.make_label("Drag to look · Scroll to zoom", 22, Color("#DFF3FF", 0.85), HORIZONTAL_ALIGNMENT_RIGHT)

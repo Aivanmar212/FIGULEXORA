@@ -1,0 +1,177 @@
+class_name SurvivorScreen
+extends FigulexoraScreen
+## SURVIVOR SELECTION — the eight client survivors (PDF p2: Adrian, Ruby, Kai, Aivan,
+## Dimple, Flor, Kate, Marie). SOLO: pick one. GROUP (D-19): pick 2–4, order defines roster.
+
+var _selected: Array[String] = []
+var _cards: Dictionary = {}
+var _is_group := false
+var _confirm: Button
+
+func _ready() -> void:
+	super()
+	add_backdrop("res://assets/art/backgrounds/bg_home.svg")
+	add_scrim(0.3)
+	AudioManager.play_open()
+	_is_group = SaveService.mode() == "group"
+	var m := safe_margins()
+
+	var margin := MarginContainer.new()
+	margin.set_anchors_preset(Control.PRESET_FULL_RECT)
+	margin.add_theme_constant_override("margin_left", m.left + 28)
+	margin.add_theme_constant_override("margin_right", m.right + 28)
+	margin.add_theme_constant_override("margin_top", m.top + 12)
+	margin.add_theme_constant_override("margin_bottom", m.bottom + 12)
+	add_child(margin)
+	var column := VBoxContainer.new()
+	column.add_theme_constant_override("separation", 4)
+	margin.add_child(column)
+
+	var top := HBoxContainer.new()
+	column.add_child(top)
+	var back := UIKit.make_medallion("←", UIKit.WOOD_LIGHT, 92.0)
+	back.name = "BackButton"
+	back.pressed.connect(func(): AudioManager.play_close(); change_scene("res://scenes/home/home.tscn"))
+	top.add_child(back)
+	top.add_child(_hspacer())
+	top.add_child(UIKit.make_label("CHOOSE YOUR SURVIVOR", 50, UIKit.GOLD))
+	top.add_child(_hspacer())
+	top.add_child(Control.new())  # balance the back button
+
+	var subtitle := UIKit.make_label(
+		"Meet the survivors who'll join you. Pick your survivor!" if not _is_group
+		else "Pass-and-play: pick 2–4 survivors. Each player gets a name and their own score.",
+		24, Color("#FFF3D6"))
+	column.add_child(subtitle)
+
+	var grid := GridContainer.new()
+	grid.columns = 8
+	grid.add_theme_constant_override("h_separation", 12)
+	grid.add_theme_constant_override("v_separation", 10)
+	grid.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	column.add_child(grid)
+	for entry in GameData.characters():
+		grid.add_child(_make_card(entry))
+
+	var footer := HBoxContainer.new()
+	footer.alignment = BoxContainer.ALIGNMENT_CENTER
+	footer.add_theme_constant_override("separation", 20)
+	column.add_child(footer)
+	var hint := UIKit.make_label(_hint_text(), 22, Color("#DFF3FF", 0.85))
+	hint.name = "SelectionHint"
+	footer.add_child(hint)
+	_confirm = UIKit.make_button("START", "orange", 38)
+	_confirm.name = "StartButton"
+	_confirm.custom_minimum_size = Vector2(340, 104)
+	_confirm.disabled = true
+	_confirm.pressed.connect(_on_confirm)
+	footer.add_child(_confirm)
+
+func _make_card(entry: Dictionary) -> Control:
+	var id := String(entry.get("id", ""))
+	var panel := PanelContainer.new()
+	panel.name = "SurvivorCard_" + id
+	var style := StyleBoxFlat.new()
+	style.bg_color = UIKit.CREAM
+	style.border_color = UIKit.PARCHMENT_EDGE
+	style.set_border_width_all(5)
+	style.set_corner_radius_all(20)
+	style.shadow_color = Color(0, 0, 0, 0.4)
+	style.shadow_size = 10
+	style.shadow_offset = Vector2(0, 6)
+	panel.add_theme_stylebox_override("panel", style)
+	panel.custom_minimum_size = Vector2(196, 385)
+	panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	panel.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	panel.mouse_filter = Control.MOUSE_FILTER_STOP
+	panel.gui_input.connect(func(event: InputEvent):
+		if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
+			_toggle_select(id)
+		elif event is InputEventScreenTouch and event.pressed:
+			_toggle_select(id))
+	var box := VBoxContainer.new()
+	box.alignment = BoxContainer.ALIGNMENT_CENTER
+	box.add_theme_constant_override("separation", 4)
+	panel.add_child(box)
+	var portrait := TextureRect.new()
+	portrait.texture = load(String(entry.get("portrait", "")))
+	portrait.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	portrait.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	portrait.custom_minimum_size = Vector2(164, 200)
+	portrait.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	box.add_child(portrait)
+	var name_label := UIKit.make_label(String(entry.get("name", id)), 34, UIKit.NAVY)
+	name_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	box.add_child(name_label)
+	var role := UIKit.make_label(String(entry.get("role", "")), 17, UIKit.WOOD_MID)
+	role.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	box.add_child(role)
+	_cards[id] = panel
+	return panel
+
+func _toggle_select(id: String) -> void:
+	AudioManager.play_click()
+	if _is_group:
+		if _selected.has(id):
+			_selected.erase(id)
+		else:
+			if _selected.size() >= 4:
+				AudioManager.play_wrong()
+				return
+			_selected.append(id)
+	else:
+		_selected = [id]
+	_refresh()
+
+func _refresh() -> void:
+	for id in _cards:
+		var panel: PanelContainer = _cards[id]
+		var chosen := _selected.has(id)
+		var suffix := "1" if _is_group else ""
+		var style := StyleBoxFlat.new()
+		style.bg_color = UIKit.CREAM if chosen else Color("#CBB98B")
+		style.border_color = UIKit.GOLD if chosen else UIKit.PARCHMENT_EDGE
+		style.set_border_width_all(8 if chosen else 5)
+		style.set_corner_radius_all(20)
+		style.shadow_color = Color(0, 0, 0, 0.4)
+		style.shadow_size = 14 if chosen else 8
+		style.shadow_offset = Vector2(0, 6)
+		panel.add_theme_stylebox_override("panel", style)
+	var hint := get_node_or_null("SelectionHint") as Label
+	if hint:
+		hint.text = _hint_text()
+	if _is_group:
+		_confirm.disabled = _selected.size() < 2
+	else:
+		_confirm.disabled = _selected.size() != 1
+
+func _hint_text() -> String:
+	if _is_group:
+		return "Picked: %d / 4  (need at least 2)" % _selected.size()
+	return "Tap a survivor" if _selected.is_empty() else "Selected: " + String(_entry(_selected[0]).get("name", _selected[0]))
+
+func _entry(id: String) -> Dictionary:
+	for entry in GameData.characters():
+		if String(entry.get("id", "")) == id:
+			return entry
+	return {}
+
+func _on_confirm() -> void:
+	AudioManager.play_select()
+	if _is_group:
+		var roster: Array = []
+		for id in _selected:
+			var entry := _entry(id)
+			roster.append({"name": "", "survivor": id})
+		SaveService.set_group_players(roster)
+		SaveService.set_identity("Player 1", _selected[0], "group")
+		change_scene("res://scenes/name/name.tscn")
+	else:
+		SaveService.set_identity(SaveService.player_name(), _selected[0], "solo")
+		change_scene("res://scenes/name/name.tscn")
+
+func _hspacer() -> Control:
+	var c := Control.new()
+	c.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	c.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return c

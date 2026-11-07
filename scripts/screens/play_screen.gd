@@ -1,8 +1,8 @@
 class_name PlayScreen
 extends FigulexoraScreen
-## FIGULEXORA PoC — one representative PLAY question (Simile, Level 1).
+## FIGULEXORA — one representative PLAY question (Simile, Level 1).
 ## Source: DOCX Session 1, LEVEL 1 (verbatim). 10-second timer, unlimited retries,
-## first-try correct awards 10 points, wrong answers never cost points.
+## first-try correct awards 10 points; wrong answers never cost points.
 const QUESTION := "The children ran through the farm path like fast deer. What two things are being compared?"
 const OPTIONS := ["Children and deer", "Deer and trees", "Children and farms"]
 const CORRECT_INDEX := 0
@@ -29,6 +29,7 @@ func _ready() -> void:
 	add_backdrop_gradient()
 	add_scrim(0.10)
 	_build_ui()
+	AudioManager.play_open()
 
 func add_backdrop_gradient() -> void:
 	var top := ColorRect.new()
@@ -38,15 +39,16 @@ func add_backdrop_gradient() -> void:
 	add_child(top)
 
 func _build_ui() -> void:
+	var m := safe_margins()
 	var margin := MarginContainer.new()
 	margin.set_anchors_preset(Control.PRESET_FULL_RECT)
-	margin.add_theme_constant_override("margin_left", 44)
-	margin.add_theme_constant_override("margin_right", 44)
-	margin.add_theme_constant_override("margin_top", 30)
-	margin.add_theme_constant_override("margin_bottom", 30)
+	margin.add_theme_constant_override("margin_left", m.left + 16)
+	margin.add_theme_constant_override("margin_right", m.right + 16)
+	margin.add_theme_constant_override("margin_top", m.top + 12)
+	margin.add_theme_constant_override("margin_bottom", m.bottom + 12)
 	add_child(margin)
 	var column := VBoxContainer.new()
-	column.add_theme_constant_override("separation", 18)
+	column.add_theme_constant_override("separation", 16)
 	margin.add_child(column)
 
 	# --- top bar ---
@@ -55,33 +57,31 @@ func _build_ui() -> void:
 	var mission := UIKit.make_label("SIMILE  ·  LEVEL 1 OF 10", 30, UIKit.GOLD, HORIZONTAL_ALIGNMENT_LEFT)
 	top.add_child(mission)
 	top.add_child(_spacer_h())
-	_points_chip = UIKit.make_chip("POINTS  ☆  %d" % SaveService.points(), UIKit.GOLD)
+	_points_chip = UIKit.make_chip("POINTS  ☆  %d" % SaveService.active_points(), UIKit.GOLD)
 	top.add_child(_points_chip)
 
 	# --- center row: question card + answers ---
 	var center := HBoxContainer.new()
 	center.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	center.add_theme_constant_override("separation", 28)
+	center.add_theme_constant_override("separation", 26)
 	column.add_child(center)
 
-	# question card (left)
 	var card := UIKit.make_parchment()
-	card.custom_minimum_size = Vector2(820, 0)
+	card.custom_minimum_size = Vector2(760, 0)
 	card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	var card_box := VBoxContainer.new()
 	card_box.alignment = BoxContainer.ALIGNMENT_CENTER
-	card_box.add_theme_constant_override("separation", 22)
+	card_box.add_theme_constant_override("separation", 20)
 	card.add_child(card_box)
 	card_box.add_child(UIKit.make_label("WHAT TWO THINGS ARE COMPARED?", 26, UIKit.SKY, HORIZONTAL_ALIGNMENT_CENTER))
 	_question_label = UIKit.make_label(QUESTION, 40, UIKit.INK)
 	_question_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	card_box.add_child(_question_label)
-	card_box.add_child(UIKit.make_label("Like / as → that's a simile.", 24, UIKit.WOOD_MID))
+	card_box.add_child(UIKit.make_label("Like / as — that's a simile.", 24, UIKit.WOOD_MID))
 	center.add_child(card)
 
-	# right column: timer + answers
 	var side := VBoxContainer.new()
-	side.custom_minimum_size = Vector2(640, 0)
+	side.custom_minimum_size = Vector2(620, 0)
 	side.add_theme_constant_override("separation", 14)
 	center.add_child(side)
 
@@ -89,7 +89,7 @@ func _build_ui() -> void:
 	timer_row.alignment = BoxContainer.ALIGNMENT_CENTER
 	side.add_child(timer_row)
 	_timer = TimerRing.new()
-	_timer.custom_minimum_size = Vector2(170, 170)
+	_timer.custom_minimum_size = Vector2(168, 168)
 	_timer.name = "TimerRing"
 	timer_row.add_child(_timer)
 
@@ -140,11 +140,12 @@ func _build_ui() -> void:
 	var foot := HBoxContainer.new()
 	column.add_child(foot)
 	var back := Button.new()
+	back.name = "BackToMapButton"
 	back.text = "← Back to the map"
 	back.flat = true
 	back.add_theme_font_size_override("font_size", 22)
 	back.add_theme_color_override("font_color", Color(0.9, 0.9, 0.9, 0.75))
-	back.pressed.connect(func(): get_tree().change_scene_to_file("res://scenes/world/world.tscn"))
+	back.pressed.connect(func(): AudioManager.play_close(); change_scene("res://scenes/world/world.tscn"))
 	foot.add_child(back)
 	foot.add_child(_spacer_h())
 	foot.add_child(UIKit.make_label("Wrong answers never cost points — try again!", 22, Color("#DFF3FF", 0.75)))
@@ -181,14 +182,14 @@ func _on_answer(index: int) -> void:
 	if correct:
 		var award := 10 if _answered_first_try else 0
 		SaveService.record_answer(true, award)
+		AudioManager.play_correct()
 		_show_feedback("Correct! +%d ☆" % award, EXPLANATION, "CONTINUE", true)
 	else:
 		_attempts += 1
 		_answered_first_try = false
 		SaveService.record_answer(false, 0)
-	var summary := SaveService.summary()
-	_points_chip.get_child(0).text = "POINTS  ☆  %d" % int(summary["points"])
-	print("PLAY: answer recorded (correct=%s); chip now %s" % [correct, _points_chip.get_child(0).text])
+		AudioManager.play_wrong()
+	_points_chip.get_child(0).text = "POINTS  ☆  %d" % SaveService.active_points()
 
 func _on_time_up() -> void:
 	if _locked:
@@ -197,7 +198,8 @@ func _on_time_up() -> void:
 	_attempts += 1
 	_answered_first_try = false
 	SaveService.record_answer(false, 0)
-	_points_chip.get_child(0).text = "POINTS  ☆  %d" % SaveService.points()
+	AudioManager.play_wrong()
+	_points_chip.get_child(0).text = "POINTS  ☆  %d" % SaveService.active_points()
 	_show_feedback("Time's up! Try again!", "Hint: look for the word \"like\" or \"as\" — it is comparing two things.", "TRY AGAIN", false)
 
 func _show_feedback(heading: String, body: String, button_text: String, was_correct: bool) -> void:
@@ -210,9 +212,9 @@ func _show_feedback(heading: String, body: String, button_text: String, was_corr
 func _on_feedback_button() -> void:
 	var was_correct := _feedback_button.text == "CONTINUE"
 	if was_correct:
-		get_tree().change_scene_to_file("res://scenes/world/world.tscn")
+		AudioManager.play_select()
+		change_scene("res://scenes/world/world.tscn")
 		return
-	# reset for unlimited retry
 	_locked = false
 	_time_left = TIME_LIMIT
 	_timer_running = true
@@ -221,4 +223,5 @@ func _on_feedback_button() -> void:
 		var btn := _answer_buttons[i]
 		btn.add_theme_stylebox_override("normal", UIKit.style_primary("blue"))
 		btn.add_theme_stylebox_override("hover", UIKit.style_primary("blue"))
+	AudioManager.play_click()
 	_feedback.visible = false
