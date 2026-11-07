@@ -5,7 +5,7 @@
 | Milestone | Scope | Status |
 |-----------|-------|--------|
 | M1 — Client alignment (traceability, audit, manifest, navigation, design system, credits, plan) | **THIS SESSION** | 🟢 deliverables written (10 docs incl. this one); pending user review |
-| M2 — Core experience (splash, intro, home, survivor selection (8), story, navigation, settings) | after M1 approval | ⬜ not started |
+| M2 — Core experience (splash, intro, home, survivor selection (8), story, navigation, settings) | **THIS SESSION — COMPLETE** | 🟢 implemented + 25/25 flow checks + 13 screenshots; on-device pending |
 | M3 — World & missions (island map, 3D dioramas, mission HUD) | after M2 | ⬜ not started |
 | M4 — Educational system (LEARN/EXPLORE/SIMULATE/PLAY, timers, endings, Mastery) | after M3 | ⬜ not started (manifest ready) |
 | M5 — Supporting screens (Progress, Badges, Bag, Mini Lessons, How to Play, finale) | after M4 | ⬜ not started |
@@ -31,6 +31,11 @@
 - Scripts run: path checks, headless boot, hash compare, manifest row generator (95 rows)
 - Files changed in the game: **none** (zero game code modified this session)
 - Source documents modified: **none**
+
+## M2 session addendum (this milestone)
+- Git 2.56.0.4 installed; repo initialized; baseline commit `cd7a4bb` (Phase-2 snapshot, 83 files) before any change; M2 commit `886e241` (95 files)
+- 13 new scenes/screens; 8 original survivor portraits; original explorer art; 10 synthesized SFX; AudioManager + buses; safe-area + fade transitions
+- Flow test 25/25 PASS; headless boot clean; 13 screenshots captured; on-device validation PENDING (no phone connected)
 
 ## What M1 surfaced (headline findings)
 1. **32 of 36 screens are missing.** PoC is a tech demo, not the client app — correct to plan, not yet to celebrate.
