@@ -90,6 +90,10 @@ func _ensure_defaults() -> void:
 		if not _cfg.has_section_key(PROFILE, key):
 			_cfg.set_value(PROFILE, key, DEFAULT_PROFILE[key])
 
+func flush() -> void:
+	## Public save barrier (atomic write). Safe to call after critical updates.
+	_flush()
+
 func _flush() -> void:
 	var tmp := SAVE_PATH + ".tmp"
 	var err := _cfg.save(tmp)
