@@ -3,7 +3,7 @@
 **Date:** 2026-11-08  
 **Workspace:** `D:\FIGURIXORA` (Godot 4.7.2, landscape 1920×1080, Mobile, Android)  
 **Start state:** M3 `60a04f4` (clean `main`). **Checkpoint:** local branch `checkpoint/m3-60a04f4-preM4`.  
-**End state:** commits through M7 on `main` (see git history). Working tree includes intended M5–M7 changes + reports (commit final state).
+**End state:** M4 `284ca96`, M5–M7 `8e6fc8b` on `main` (+ tracked pilot guide copy). Working tree clean at handoff.
 
 ## Objective
 Complete M4–M7 toward a polished, functional FIGULEXORA aligned to the client PDF (UI/UX) and DOCX (educational content), prepared for pilot testing — without modifying `D:\TAGORA_dev`, source PDF/DOCX, or previous releases.
