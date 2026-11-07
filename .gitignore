@@ -51,3 +51,7 @@ TAGORA_10_SESSIONS-REVISED.docx
 
 # Planning docs ARE committed (text only); raw capture scratch is not
 FIGULEXORA_PLANNING/**/screenshots_raw/
+
+# Visual-upgrade derived client-reference renders/extractions (regeneratable from local PDF; large)
+FIGULEXORA_PLANNING/VISUAL_UPGRADE/pdf_pages/
+FIGULEXORA_PLANNING/VISUAL_UPGRADE/pdf_images/
