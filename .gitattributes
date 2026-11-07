@@ -1,0 +1,17 @@
+# FIGULEXORA — Git attributes (planned; Git not installed locally yet)
+*.png    binary
+*.jpg    binary
+*.glb    binary
+*.gltf   binary
+*.ogg    binary
+*.wav    binary
+*.ttf    binary
+*.otf    binary
+*.kra    binary
+*.blend  binary
+*.svg    text
+*.gd     text eol=lf
+*.tscn   text eol=lf
+*.godot  text eol=lf
+*.md     text eol=lf
+*.json   text eol=lf

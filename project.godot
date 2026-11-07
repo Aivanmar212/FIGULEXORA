@@ -1,0 +1,60 @@
+; Engine configuration file.
+; It's best edited using the editor UI and not directly,
+; since the parameters that go here are not all obvious.
+;
+; Format:
+;   [section] ; section goes between []
+;   param=value ; assign values to the config keys in that section
+
+config_version=5
+
+[application]
+
+config/name="FIGULEXORA"
+config/description="FIGULEXORA — The Great Language Adventure. Learn simile, metaphor and personification through a jungle adventure."
+config/version="0.1.0"
+run/main_scene="res://scenes/splash/splash.tscn"
+config/features=PackedStringArray("4.7", "Mobile")
+config/icon="res://assets/ui/app_icon.svg"
+
+[autoload]
+
+SaveService="*res://scripts/services/save_service.gd"
+
+[display]
+
+window/size/viewport_width=1920
+window/size/viewport_height=1080
+window/size/window_width_override=960
+window/size/window_height_override=540
+window/stretch/mode="canvas_items"
+window/stretch/aspect="expand"
+window/handheld/orientation=0
+
+[input]
+
+move_forward={
+"deadzone": 0.2,
+"events": [Object(InputEventKey,"physical_keycode":87,"keycode":0,"key_label":0)
+]
+}
+move_back={
+"deadzone": 0.2,
+"events": [Object(InputEventKey,"physical_keycode":83,"keycode":0,"key_label":0)
+]
+}
+move_left={
+"deadzone": 0.2,
+"events": [Object(InputEventKey,"physical_keycode":65,"keycode":0,"key_label":0)
+]
+}
+move_right={
+"deadzone": 0.2,
+"events": [Object(InputEventKey,"physical_keycode":68,"keycode":0,"key_label":0)
+]
+}
+
+[rendering]
+
+renderer/rendering_method="mobile"
+textures/vram_compression/import_etc2_astc=true

@@ -1,0 +1,53 @@
+# FIGULEXORA — Git configuration
+# D-24: private repository. No secrets, keystores, credentials, builds or releases are committed.
+
+# Godot 4
+.godot/
+*.translation
+export_presets.cfg.bak
+
+# Builds and outputs (D-01; also covers the Phase-2 baseline backup under build/)
+build/
+*.apk
+*.aab
+*.idsig
+*.apk.idsig
+FIGULEXORA_RELEASES/
+
+# Android / Gradle
+.gradle/
+android/
+
+# Logs
+*.log
+
+# OS / editor
+Thumbs.db
+Desktop.ini
+.vscode/
+.idea/
+*.tmp
+*.bak
+
+# Secrets — NEVER commit
+*.keystore
+*.jks
+*.p12
+*.pem
+*.key
+ks.properties
+export_credentials*
+*.secret
+
+# Local prototype saves must never be committed (they may contain player names)
+figulexora.cfg
+*.cfg.tmp
+user://
+
+# Source reference documents are CLIENT property — kept in the workspace folder,
+# intentionally NOT committed/pushed without explicit owner approval (D-27).
+Blue Yellow Y2K Project Presentation.pdf
+TAGORA_10_SESSIONS-REVISED.docx
+
+# Planning docs ARE committed (text only); raw capture scratch is not
+FIGULEXORA_PLANNING/**/screenshots_raw/

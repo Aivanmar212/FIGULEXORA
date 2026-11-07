@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#7EC8F2"/>
+      <stop offset="0.55" stop-color="#3E8FC8"/>
+      <stop offset="1" stop-color="#1F5A8C"/>
+    </linearGradient>
+    <linearGradient id="wood" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#B07B3F"/>
+      <stop offset="0.5" stop-color="#8A5A2B"/>
+      <stop offset="1" stop-color="#5C3A1E"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFE98A"/>
+      <stop offset="0.45" stop-color="#FFC93C"/>
+      <stop offset="1" stop-color="#D89A1E"/>
+    </linearGradient>
+    <radialGradient id="chrome" cx="0.4" cy="0.35" r="0.75">
+      <stop offset="0" stop-color="#FFFFFF"/>
+      <stop offset="0.35" stop-color="#D9E4EC"/>
+      <stop offset="0.65" stop-color="#8FA8BB"/>
+      <stop offset="1" stop-color="#4E6575"/>
+    </radialGradient>
+  </defs>
+  <!-- rounded icon base -->
+  <rect x="8" y="8" width="496" height="496" rx="112" ry="112" fill="#0F3A5C"/>
+  <rect x="24" y="24" width="464" height="464" rx="96" ry="96" fill="url(#sky)"/>
+  <!-- jungle silhouette -->
+  <path d="M24 400 Q80 316 150 380 Q200 300 268 372 Q330 288 392 376 Q440 330 488 396 L488 488 L24 488 Z" fill="#124A2E"/>
+  <path d="M24 430 Q120 380 210 424 Q300 372 380 424 Q440 392 488 430 L488 488 L24 488 Z" fill="#1B5E3A"/>
+  <!-- compass -->
+  <circle cx="256" cy="212" r="132" fill="url(#wood)" stroke="#3B2410" stroke-width="14"/>
+  <circle cx="256" cy="212" r="102" fill="url(#chrome)" stroke="#2B3A44" stroke-width="6"/>
+  <circle cx="256" cy="212" r="10" fill="#1F3A93"/>
+  <polygon points="256,116 274,212 256,232 238,212" fill="#E2483C" stroke="#8A1F16" stroke-width="4" stroke-linejoin="round"/>
+  <polygon points="256,308 274,212 256,192 238,212" fill="#F5F1E6" stroke="#8A8578" stroke-width="4" stroke-linejoin="round"/>
+  <polygon points="150,212 256,192 276,212 256,232" fill="#1F3A93" opacity="0.22"/>
+  <!-- glint -->
+  <ellipse cx="215" cy="165" rx="42" ry="18" fill="#FFFFFF" opacity="0.45" transform="rotate(-24 215 165)"/>
+  <!-- title plank -->
+  <path d="M56 400 L456 400 L440 452 L72 452 Z" fill="url(#wood)" stroke="#3B2410" stroke-width="8" stroke-linejoin="round"/>
+  <text x="256" y="438" font-family="Arial Black, Arial, sans-serif" font-size="52" font-weight="900" fill="#FFD54A" stroke="#3B2410" stroke-width="3" text-anchor="middle" letter-spacing="4">FIGULEXORA</text>
+</svg>
