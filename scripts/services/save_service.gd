@@ -1,33 +1,49 @@
 extends Node
-## FIGULEXORA local save service (offline, user://figulexora.cfg).
-## Solo: single profile + points. Group (pass-and-play 2-4): roster with individual
-## names/scores; active player tracked. Settings persist here too.
-## Backup-then-write; atomic via tmp+rename; survives forced kills.
+## FIGULEXORA save service — schema v2 (offline; user://figulexora.cfg).
+##
+## Sections
+##   meta      schema version
+##   profile   name / survivor / mode / story_complete / intro_seen
+##   progress  points, correct, wrong, answered, streak, best_streak (solo aggregate)
+##   levels    <question_id> = {attempts, wrong, first_try, cleared, stars, best_time}
+##   sessions  <session_id> = {learn: bool, explore: bool, practice_stars: int}
+##   badges    <badge_id> = true once earned (never revoked)
+##   settings  audio / font / style / rank
+##   group     players[]{name,survivor,points,correct,wrong,answered,earned[]}, active
+##
+## Guarantees:
+##   * atomic writes (tmp + rename) and a one-time .bak of schema v1
+##   * completing an already-cleared level never awards points twice
+##   * grouped play keeps one score per named player; each player earns a
+##     question's points at most once (no farming), progress itself is shared
 
 const SAVE_PATH := "user://figulexora.cfg"
+const BACKUP_PATH := "user://figulexora.v1.bak.cfg"
+const SCHEMA_VERSION := 2
+
+const META := "meta"
 const PROGRESS := "progress"
 const SETTINGS := "settings"
 const PROFILE := "profile"
 const GROUP := "group"
+const LEVELS := "levels"
+const SESSIONS := "sessions"
+const BADGES := "badges"
 
 const DEFAULT_PROGRESS := {
 	"points": 0, "correct": 0, "wrong": 0, "answered": 0,
 	"streak": 0, "best_streak": 0,
-	"figure": "simile", "level": 1,
 }
 const DEFAULT_SETTINGS := {
 	"sfx_on": true, "music_on": true,
-	"sfx_vol": 0.8, "music_vol": 0.6,
+	"sfx_vol": 0.8, "music_vol": 0.55,
 	"font_step": 1,          # 0=small 1=normal 2=large
 	"hot_style": "default",  # default | colored
-	"rank": "Safe",          # cosmetic ONLY — no effect on gameplay (documented)
+	"rank": "Safe",          # cosmetic ONLY — no effect on gameplay
 }
 const DEFAULT_PROFILE := {
 	"name": "Explorer", "survivor": "aivan", "mode": "solo",
-	"story_complete": false,
-}
-const DEFAULT_GROUP := {
-	"players": [], "active": 0,
+	"story_complete": false, "intro_seen": false,
 }
 
 var _cfg := ConfigFile.new()
@@ -39,7 +55,19 @@ func _load() -> void:
 	var err := _cfg.load(SAVE_PATH)
 	if err != OK:
 		_set_defaults()
+		_cfg.set_value(META, "schema", SCHEMA_VERSION)
 		_flush()
+		return
+	var schema := int(_cfg.get_value(META, "schema", 1))
+	if schema < SCHEMA_VERSION:
+		# Keep the original file once so an upgrade can never lose a profile.
+		if not FileAccess.file_exists(BACKUP_PATH):
+			DirAccess.copy_absolute(
+				ProjectSettings.globalize_path(SAVE_PATH),
+				ProjectSettings.globalize_path(BACKUP_PATH))
+		_cfg.set_value(META, "schema", SCHEMA_VERSION)
+		_flush()
+	_ensure_defaults()
 
 func _set_defaults() -> void:
 	for key in DEFAULT_PROGRESS:
@@ -48,8 +76,19 @@ func _set_defaults() -> void:
 		_cfg.set_value(SETTINGS, key, DEFAULT_SETTINGS[key])
 	for key in DEFAULT_PROFILE:
 		_cfg.set_value(PROFILE, key, DEFAULT_PROFILE[key])
-	for key in DEFAULT_GROUP:
-		_cfg.set_value(GROUP, key, DEFAULT_GROUP[key])
+	_cfg.set_value(GROUP, "players", [])
+	_cfg.set_value(GROUP, "active", 0)
+
+func _ensure_defaults() -> void:
+	for key in DEFAULT_PROGRESS:
+		if not _cfg.has_section_key(PROGRESS, key):
+			_cfg.set_value(PROGRESS, key, DEFAULT_PROGRESS[key])
+	for key in DEFAULT_SETTINGS:
+		if not _cfg.has_section_key(SETTINGS, key):
+			_cfg.set_value(SETTINGS, key, DEFAULT_SETTINGS[key])
+	for key in DEFAULT_PROFILE:
+		if not _cfg.has_section_key(PROFILE, key):
+			_cfg.set_value(PROFILE, key, DEFAULT_PROFILE[key])
 
 func _flush() -> void:
 	var tmp := SAVE_PATH + ".tmp"
@@ -57,11 +96,13 @@ func _flush() -> void:
 	if err != OK:
 		push_warning("SaveService: save(tmp) failed: %s" % err)
 		return
-	var res := DirAccess.rename_absolute(ProjectSettings.globalize_path(tmp), ProjectSettings.globalize_path(SAVE_PATH))
+	var res := DirAccess.rename_absolute(
+		ProjectSettings.globalize_path(tmp),
+		ProjectSettings.globalize_path(SAVE_PATH))
 	if res != OK:
 		push_warning("SaveService: rename(tmp) failed: %s" % res)
 
-## ---------- solo / shared progress ----------
+## ---------------------------------------------------------------- progress
 func get_value(key: String) -> Variant:
 	return _cfg.get_value(PROGRESS, key, DEFAULT_PROGRESS.get(key))
 
@@ -77,7 +118,6 @@ func progress_summary() -> Dictionary:
 	return out
 
 func active_points() -> int:
-	## Group mode: points of the active player. Solo: shared points.
 	if mode() == "group":
 		var players := group_players()
 		var idx := active_player_index()
@@ -87,7 +127,8 @@ func active_points() -> int:
 	return points()
 
 func record_answer(is_correct: bool, award: int = 10) -> Dictionary:
-	## Routes to solo or active group player. Unlimited retries honored by callers.
+	## Raw counter update (kept for compatibility). complete_level() below is the
+	## gameplay path and guarantees rewards are never duplicated.
 	if mode() == "group":
 		var players := group_players()
 		var idx := active_player_index()
@@ -117,7 +158,208 @@ func record_answer(is_correct: bool, award: int = 10) -> Dictionary:
 	_flush()
 	return progress_summary()
 
-## ---------- profile / survivor ----------
+## ---------------------------------------------------------------- levels
+func level_state(qid: String) -> Dictionary:
+	var raw: Variant = _cfg.get_value(LEVELS, qid, {})
+	if raw is Dictionary:
+		return raw
+	return {}
+
+func is_cleared(qid: String) -> bool:
+	return bool(level_state(qid).get("cleared", false))
+
+func level_attempts(qid: String) -> int:
+	return int(level_state(qid).get("attempts", 0))
+
+func level_was_first_try(qid: String) -> bool:
+	return bool(level_state(qid).get("first_try", false))
+
+func level_stars(qid: String) -> int:
+	return int(level_state(qid).get("stars", 0))
+
+func mark_wrong(qid: String) -> void:
+	var st := level_state(qid)
+	st["attempts"] = int(st.get("attempts", 0)) + 1
+	st["wrong"] = int(st.get("wrong", 0)) + 1
+	st["cleared"] = bool(st.get("cleared", false))
+	st["first_try"] = false
+	_cfg.set_value(LEVELS, qid, st)
+	record_answer(false, 0)
+	_flush()
+
+func mark_timeout(qid: String) -> void:
+	var st := level_state(qid)
+	st["attempts"] = int(st.get("attempts", 0)) + 1
+	st["wrong"] = int(st.get("wrong", 0)) + 1
+	st["first_try"] = false
+	st["cleared"] = bool(st.get("cleared", false))
+	_cfg.set_value(LEVELS, qid, st)
+	record_answer(false, 0)
+	_flush()
+
+## Complete a level. Returns {awarded:int, first_clear:bool, first_try:bool, points:int}
+func complete_level(q: Dictionary, first_try: bool, elapsed: float = 0.0) -> Dictionary:
+	var qid := String(q.get("question_id", ""))
+	if qid.is_empty():
+		return {"awarded": 0, "first_clear": false, "first_try": first_try, "points": active_points()}
+	var st := level_state(qid)
+	var was_cleared := bool(st.get("cleared", false))
+	# progress itself is shared, but each named player may earn a question once.
+	var clean_first := first_try and int(st.get("wrong", 0)) == 0
+	if mode() == "group":
+		# The per-player `earned[]` list below is the duplicate guard; another
+		# player answering an already-cleared question still earns its points.
+		pass
+	else:
+		clean_first = clean_first and not was_cleared
+	var award := 0
+	var first_clear := not was_cleared
+	var earned_value := int(q.get("points", 10))
+	if clean_first:
+		if mode() == "group":
+			var players := group_players()
+			var idx := active_player_index()
+			if idx < players.size():
+				var p: Dictionary = players[idx]
+				var earned: Array = p.get("earned", [])
+				if not earned.has(qid):
+					award = earned_value
+					earned.append(qid)
+					p["earned"] = earned
+					players[idx] = p
+					_cfg.set_value(GROUP, "players", players)
+					record_answer(true, award)
+				else:
+					record_answer(true, 0)
+		elif not was_cleared:
+			award = earned_value
+			record_answer(true, award)
+		else:
+			record_answer(true, 0)
+	else:
+		record_answer(true, 0)
+	st["attempts"] = int(st.get("attempts", 0)) + 1
+	st["cleared"] = true
+	st["first_try"] = bool(st.get("first_try", false)) or clean_first
+	st["stars"] = maxi(int(st.get("stars", 0)), (5 if clean_first else 3))
+	if elapsed > 0.0:
+		var best := float(st.get("best_time", 0.0))
+		if best <= 0.0 or elapsed < best:
+			st["best_time"] = elapsed
+	_cfg.set_value(LEVELS, qid, st)
+	_evaluate_badges()
+	_flush()
+	return {
+		"awarded": award,
+		"first_clear": first_clear,
+		"first_try": clean_first,
+		"points": active_points(),
+	}
+
+func figure_cleared_count(figure: String) -> int:
+	var n := 0
+	if figure == "mastery":
+		for q in Content.mastery_questions():
+			if is_cleared(String(q.get("question_id", ""))):
+				n += 1
+		return n
+	for q in Content.questions(figure):
+		if is_cleared(String(q.get("question_id", ""))):
+			n += 1
+	return n
+
+func figure_total(figure: String) -> int:
+	return Content.mastery_questions().size() if figure == "mastery" else Content.questions(figure).size()
+
+func level_unlocked(figure: String, level: int) -> bool:
+	if level <= 1:
+		return true
+	var prev: Dictionary = Content.question(figure, level - 1)
+	if prev.is_empty():
+		return false
+	return is_cleared(String(prev.get("question_id", "")))
+
+func next_level(figure: String) -> int:
+	var total := figure_total(figure)
+	for lvl in range(1, total + 1):
+		if not is_cleared(String(Content.question(figure, lvl).get("question_id", ""))):
+			return lvl
+	return total
+
+## ---------------------------------------------------------------- sessions
+func mark_learned(sid: String) -> void:
+	var st := session_state(sid)
+	st["learn"] = true
+	_cfg.set_value(SESSIONS, sid, st)
+	_flush()
+
+func mark_explored(sid: String) -> void:
+	var st := session_state(sid)
+	st["explore"] = true
+	_cfg.set_value(SESSIONS, sid, st)
+	_flush()
+
+func session_state(sid: String) -> Dictionary:
+	var raw: Variant = _cfg.get_value(SESSIONS, sid, {})
+	if raw is Dictionary:
+		return raw
+	return {}
+
+func session_learned(sid: String) -> bool:
+	return bool(session_state(sid).get("learn", false))
+
+func session_explored(sid: String) -> bool:
+	return bool(session_state(sid).get("explore", false))
+
+func session_simulated(sid: String) -> bool:
+	return bool(session_state(sid).get("simulate", false))
+
+func mark_simulated(sid: String) -> void:
+	var st := session_state(sid)
+	st["simulate"] = true
+	_cfg.set_value(SESSIONS, sid, st)
+	_flush()
+
+## Session-complete interstitial is shown exactly once (including after restart).
+func ending_seen(sid: String) -> bool:
+	return bool(session_state(sid).get("ending_seen", false))
+
+func mark_ending_seen(sid: String) -> void:
+	var st := session_state(sid)
+	st["ending_seen"] = true
+	_cfg.set_value(SESSIONS, sid, st)
+	_flush()
+
+## Correct answers across solo + all group players (badge condition).
+func total_correct() -> int:
+	var n := correct()
+	for p in group_players():
+		n += int(p.get("correct", 0))
+	return n
+
+func practice_stars(sid: String) -> int:
+	return int(session_state(sid).get("practice_stars", 0))
+
+func set_practice_stars(sid: String, stars: int) -> void:
+	var st := session_state(sid)
+	st["practice_stars"] = maxi(int(st.get("practice_stars", 0)), clampi(stars, 0, 5))
+	_cfg.set_value(SESSIONS, sid, st)
+	_flush()
+
+func session_cleared_count(sess: Dictionary) -> int:
+	var n := 0
+	for q in Content.session_questions(sess):
+		if is_cleared(String(q.get("question_id", ""))):
+			n += 1
+	return n
+
+func session_complete(sess: Dictionary) -> bool:
+	var qs: Array = Content.session_questions(sess)
+	if qs.is_empty():
+		return false
+	return session_cleared_count(sess) >= qs.size()
+
+## ---------------------------------------------------------------- profile
 func mode() -> String:
 	return String(_cfg.get_value(PROFILE, "mode", "solo"))
 
@@ -130,6 +372,17 @@ func survivor() -> String:
 func story_complete() -> bool:
 	return bool(_cfg.get_value(PROFILE, "story_complete", false))
 
+func intro_seen() -> bool:
+	return bool(_cfg.get_value(PROFILE, "intro_seen", false))
+
+func set_intro_seen(v: bool) -> void:
+	_cfg.set_value(PROFILE, "intro_seen", v)
+	_flush()
+
+func has_profile() -> bool:
+	return String(_cfg.get_value(PROFILE, "name", "")) != "Explorer" \
+		and String(_cfg.get_value(PROFILE, "name", "")) != ""
+
 func set_identity(player_name_v: String, survivor_id: String, play_mode: String) -> void:
 	_cfg.set_value(PROFILE, "name", player_name_v.substr(0, 24))
 	_cfg.set_value(PROFILE, "survivor", survivor_id)
@@ -140,7 +393,7 @@ func set_story_complete(v: bool) -> void:
 	_cfg.set_value(PROFILE, "story_complete", v)
 	_flush()
 
-## ---------- group roster (pass-and-play 2-4) ----------
+## ---------------------------------------------------------------- group
 func group_players() -> Array:
 	var raw = _cfg.get_value(GROUP, "players", [])
 	return raw if raw is Array else []
@@ -148,15 +401,16 @@ func group_players() -> Array:
 func set_group_players(players: Array) -> void:
 	var clean: Array = []
 	for p in players:
-		var entry := {
+		var earned: Variant = p.get("earned", [])
+		clean.append({
 			"name": String(p.get("name", "Player")).substr(0, 24),
 			"survivor": String(p.get("survivor", "aivan")),
 			"points": int(p.get("points", 0)),
 			"correct": int(p.get("correct", 0)),
 			"wrong": int(p.get("wrong", 0)),
 			"answered": int(p.get("answered", 0)),
-		}
-		clean.append(entry)
+			"earned": earned if earned is Array else [],
+		})
 	_cfg.set_value(GROUP, "players", clean)
 	_cfg.set_value(GROUP, "active", 0)
 	_flush()
@@ -171,16 +425,18 @@ func active_player_index() -> int:
 	var players := group_players()
 	if players.is_empty():
 		return 0
-	_cfg_set_silent(GROUP, "active", clampi(idx, 0, players.size() - 1))
-	return idx
+	return clampi(idx, 0, players.size() - 1)
 
 func advance_active_player() -> void:
-	## Pass the device in group mode.
 	var players := group_players()
 	if players.is_empty():
 		return
 	var next := (active_player_index() + 1) % players.size()
 	_cfg.set_value(GROUP, "active", next)
+	_flush()
+
+func set_active_player(idx: int) -> void:
+	_cfg.set_value(GROUP, "active", clampi(idx, 0, maxi(0, group_players().size() - 1)))
 	_flush()
 
 func group_leaderboard() -> Array:
@@ -189,10 +445,43 @@ func group_leaderboard() -> Array:
 	sorted.sort_custom(func(a, b): return int(a.get("points", 0)) > int(b.get("points", 0)))
 	return sorted
 
-func _cfg_set_silent(section: String, key: String, value: Variant) -> void:
-	_cfg.set_value(section, key, value)
+func active_player_name() -> String:
+	if mode() != "group":
+		return player_name()
+	var players := group_players()
+	var idx := active_player_index()
+	if idx < players.size():
+		return String(players[idx].get("name", "Player %d" % (idx + 1)))
+	return "Player"
 
-## ---------- settings ----------
+## ---------------------------------------------------------------- badges
+func badge_earned(id: String) -> bool:
+	return bool(_cfg.get_value(BADGES, id, false))
+
+func award_badge(id: String) -> bool:
+	if badge_earned(id):
+		return false
+	_cfg.set_value(BADGES, id, true)
+	_flush()
+	return true
+
+func _evaluate_badges() -> void:
+	if figure_cleared_count("simile") >= 30:
+		_cfg.set_value(BADGES, "badge_jungle", true)
+	if figure_cleared_count("metaphor") >= 30:
+		_cfg.set_value(BADGES, "badge_river", true)
+	if correct() >= 15:
+		_cfg.set_value(BADGES, "badge_rookie", true)
+	if total_correct() >= 15:
+		_cfg.set_value(BADGES, "badge_rookie", true)
+	if figure_cleared_count("simile") >= 30 \
+		and figure_cleared_count("metaphor") >= 30 \
+		and figure_cleared_count("personification") >= 30:
+		_cfg.set_value(BADGES, "badge_mapmaster", true)
+	if figure_cleared_count("mastery") >= 5:
+		_cfg.set_value(BADGES, "badge_homehero", true)
+
+## ---------------------------------------------------------------- settings
 func setting(key: String) -> Variant:
 	return _cfg.get_value(SETTINGS, key, DEFAULT_SETTINGS.get(key))
 
@@ -209,15 +498,34 @@ func hot_style() -> String: return String(setting("hot_style"))
 func rank() -> String: return String(setting("rank"))
 
 func apply_audio_settings() -> void:
-	## Push stored volumes to the audio buses (Music / SFX).
 	var music_bus := AudioServer.get_bus_index("Music")
 	var sfx_bus := AudioServer.get_bus_index("SFX")
+	var ambience_bus := AudioServer.get_bus_index("Ambience")
 	if music_bus >= 0:
 		AudioServer.set_bus_mute(music_bus, not music_on())
 		AudioServer.set_bus_volume_db(music_bus, linear_to_db(clampf(music_volume(), 0.0, 1.0) + 0.0001))
 	if sfx_bus >= 0:
 		AudioServer.set_bus_mute(sfx_bus, not sfx_on())
 		AudioServer.set_bus_volume_db(sfx_bus, linear_to_db(clampf(sfx_volume(), 0.0, 1.0) + 0.0001))
+	if ambience_bus >= 0:
+		AudioServer.set_bus_mute(ambience_bus, not music_on())
+		AudioServer.set_bus_volume_db(ambience_bus, linear_to_db(clampf(music_volume(), 0.0, 1.0) + 0.0001) - 4.0)
+
+## ---------------------------------------------------------------- testing
 func reset_for_testing() -> void:
 	_set_defaults()
+	_cfg.set_value(META, "schema", SCHEMA_VERSION)
+	for section in [LEVELS, SESSIONS, BADGES, GROUP]:
+		if _cfg.has_section(section):
+			_cfg.erase_section(section)
+	_cfg.set_value(GROUP, "players", [])
+	_cfg.set_value(GROUP, "active", 0)
+	_flush()
+
+func reset_progress_keep_identity() -> void:
+	for key in DEFAULT_PROGRESS:
+		_cfg.set_value(PROGRESS, key, DEFAULT_PROGRESS[key])
+	for section in [LEVELS, SESSIONS, BADGES]:
+		if _cfg.has_section(section):
+			_cfg.erase_section(section)
 	_flush()

@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1080" width="1920" height="1080">
+  <defs>
+    <radialGradient id="teal" cx="0.5" cy="0.42" r="0.85">
+      <stop offset="0" stop-color="#145B57"/>
+      <stop offset="0.55" stop-color="#0B3B3C"/>
+      <stop offset="1" stop-color="#052225"/>
+    </radialGradient>
+    <linearGradient id="glow" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFE58A" stop-opacity="0.5"/>
+      <stop offset="1" stop-color="#FFE58A" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="1920" height="1080" fill="url(#teal)"/>
+  <ellipse cx="960" cy="250" rx="760" ry="420" fill="url(#glow)"/>
+
+  <!-- jungle silhouette -->
+  <g fill="#04292A">
+    <path d="M0 1080 V 840 Q 120 780 220 830 Q 300 720 420 790 Q 520 700 640 780 Q 760 690 880 780 Q 1000 700 1120 790 Q 1240 710 1360 790 Q 1480 720 1600 800 Q 1720 740 1920 830 V 1080 Z"/>
+  </g>
+  <g fill="#0A3E3C" opacity="0.9">
+    <path d="M0 1080 V 930 Q 180 860 360 920 Q 540 860 720 930 Q 900 870 1080 930 Q 1260 870 1440 930 Q 1620 880 1920 950 V 1080 Z"/>
+  </g>
+
+  <!-- stars -->
+  <g fill="#FFE58A">
+    <path d="M260 190 l 12 28 30 4 -22 20 7 30 -27 -15 -27 15 7 -30 -22 -20 30 -4 Z"/>
+    <path d="M1620 150 l 16 36 40 6 -30 26 9 38 -35 -20 -35 20 9 -38 -30 -26 40 -6 Z"/>
+    <path d="M1440 330 l 9 20 22 3 -16 15 5 22 -20 -11 -20 11 5 -22 -16 -15 22 -3 Z"/>
+    <path d="M430 380 l 8 18 20 3 -14 13 4 20 -18 -10 -18 10 4 -20 -14 -13 20 -3 Z"/>
+  </g>
+  <g fill="#FFFFFF" opacity="0.35">
+    <circle cx="180" cy="420" r="7"/><circle cx="360" cy="120" r="5"/><circle cx="720" cy="250" r="6"/>
+    <circle cx="1120" cy="130" r="5"/><circle cx="1320" cy="420" r="7"/><circle cx="1780" cy="470" r="6"/>
+    <circle cx="880" cy="90" r="4"/><circle cx="540" cy="520" r="5"/>
+  </g>
+  <g fill="#F7A8C4" opacity="0.85">
+    <path d="M1660 560 c 14 -24 48 -11 34 14 l -34 32 -34 -32 c -14 -25 20 -38 34 -14 Z"/>
+    <path d="M300 620 c 10 -18 36 -8 26 11 l -26 24 -26 -24 c -10 -19 16 -29 26 -11 Z"/>
+  </g>
+  <g fill="#8FC8EE" opacity="0.5">
+    <path d="M1240 560 l 10 22 24 3 -18 16 6 24 -22 -12 -22 12 6 -24 -18 -16 24 -3 Z"/>
+  </g>
+</svg>

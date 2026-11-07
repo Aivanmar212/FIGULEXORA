@@ -1,0 +1,359 @@
+{
+  "sessions": [
+    {
+      "id": "simile_1", "number": 1, "figure": "simile", "figure_title": "SIMILE", "title": "The Jungle Trail",
+      "competency": "Recognizing similes by identifying the signal words \"like\" and \"as\" and the two things being compared.",
+      "environment": "jungle", "background": "res://assets/backgrounds/jungle_mission.svg", "accent": "#58a84b",
+      "level_start": 1, "level_end": 10, "play_levels": 10, "badge": "",
+      "learn": {
+        "title": "The Plane Crash – Start of the Adventure",
+        "intro": [
+          "Welcome, Explorer! You and your friends were traveling over Tagongon, Tagbina, Surigao del Sur, when suddenly... CRASH!",
+          "Everyone is safe, but the aircraft is badly damaged and the survivors cannot go home yet. The only way to safety is to travel through Tagongon and complete the Figures of Speech challenges. Your mission: help the survivors find their way home.",
+          "The map shows three places: the Tagongon Jungle Trail for Simile, the Tagbina River for Metaphor, and the Rescue Site for Personification. You land on the Jungle Trail. The sign reads: \"Complete 10 Simile challenges to continue!\""
+        ],
+        "lesson": "A simile compares two things using \"like\" or \"as\". Look for the signal word, then name the two things being compared.",
+        "examples": [
+          {"sentence": "The path is like a long brown snake.", "signal": "like", "question": "Which word shows the comparison?", "answer": "like", "comparison": "The path and a long brown snake."},
+          {"sentence": "The coconut tree is as tall as a house.", "signal": "as", "question": "What two things are compared?", "answer": "The coconut tree and a house."},
+          {"sentence": "The hills are as green as grass.", "signal": "as", "question": "Which word shows the comparison?", "answer": "as"}
+        ],
+        "reminder": "A simile compares two things using \"like\" or \"as\"."
+      },
+      "explore": {
+        "mode": "hotspot", "title": "Explore the Jungle Trail", "instruction": "Tap each object. Find the simile, tap its signal word, then tap the two things being compared.",
+        "hint": "The two compared things are named in the sentence. A signal word is \"like\" or \"as\".",
+        "items": [
+          {"id": "bamboo", "label": "Bamboo", "sentence": "The bamboo is as straight as a ruler.", "signal": "as", "things": ["bamboo", "ruler"], "chips": ["bamboo", "ruler", "house", "river"]},
+          {"id": "coconut", "label": "Coconut Tree", "sentence": "The coconut tree is as tall as a house.", "signal": "as", "things": ["coconut tree", "house"], "chips": ["coconut tree", "house", "grass", "snake"]},
+          {"id": "path", "label": "Dirt Path", "sentence": "The path is like a long brown snake.", "signal": "like", "things": ["path", "snake"], "chips": ["path", "snake", "ruler", "sun"]},
+          {"id": "hills", "label": "Hills", "sentence": "The hills are as green as grass.", "signal": "as", "things": ["hills", "grass"], "chips": ["hills", "grass", "house", "glass"]},
+          {"id": "sun", "label": "Sun", "sentence": "The sun is like a golden ball.", "signal": "like", "things": ["sun", "golden ball"], "chips": ["sun", "golden ball", "snake", "river"]},
+          {"id": "river", "label": "River Water", "sentence": "The river water is as clear as glass.", "signal": "as", "things": ["river water", "glass"], "chips": ["river water", "glass", "grass", "ruler"]}
+        ]
+      },
+      "ending": {
+        "title": "Great job, Explorer!",
+        "lines": ["The trail continues. Progress is saved: 10 of 30 trail levels."],
+        "next_session": "simile_2", "next_label": "CONTINUE THE TRAIL"
+      }
+    },
+    {
+      "id": "simile_2", "number": 2, "figure": "simile", "figure_title": "SIMILE", "title": "Shared Qualities",
+      "competency": "Explaining how a simile works by identifying the two things compared, the signal word, and the quality they share.",
+      "environment": "jungle", "background": "res://assets/backgrounds/jungle_mission.svg", "accent": "#58a84b",
+      "level_start": 11, "level_end": 20, "play_levels": 10, "badge": "",
+      "learn": {
+        "title": "What Do They Share?",
+        "intro": [
+          "You are farther along the Tagongon Trail. A simile compares two things using \"like\" or \"as\" - but a good simile also tells us what the two things have in common.",
+          "The farmer is as strong as a carabao. An arrow connects \"farmer\" and \"carabao\", and a bubble shows the shared quality: strong."
+        ],
+        "lesson": "Ask two questions: Which two things are compared? What quality do they share?",
+        "examples": [
+          {"sentence": "Mara ran like the wind.", "signal": "like", "question": "What quality do Mara and the wind share?", "answer": "Speed - Mara ran very fast."},
+          {"sentence": "The river water was like ice.", "signal": "like", "question": "What quality do the river water and ice share?", "answer": "Coldness - the water was very cold."}
+        ],
+        "reminder": "Simile = two things + \"like\"/\"as\" + a shared quality."
+      },
+      "explore": {
+        "mode": "match", "title": "Meaning Match", "instruction": "Tap a simile card, then tap the meaning card that matches it.",
+        "hint": "Read the adjective in the simile. The meaning says the same thing in plain words.",
+        "pairs": [
+          {"statement": "as quiet as a mouse", "meaning": "very quiet"},
+          {"statement": "as bright as the sun", "meaning": "very bright"},
+          {"statement": "as steep as a ladder", "meaning": "very steep"}
+        ]
+      },
+      "ending": {"title": "Trail progress updated", "lines": ["You have reached 20 of 30 trail levels."], "next_session": "simile_3", "next_label": "KEEP GOING"}
+    },
+    {
+      "id": "simile_3", "number": 3, "figure": "simile", "figure_title": "SIMILE", "title": "Analyze and Construct",
+      "competency": "Analyzing similes in context to clarify meaning and constructing similes using \"like\" or \"as\".",
+      "environment": "jungle", "background": "res://assets/backgrounds/jungle_mission.svg", "accent": "#58a84b",
+      "level_start": 21, "level_end": 30, "play_levels": 10, "badge": "badge_jungle",
+      "learn": {
+        "title": "Almost There!",
+        "intro": [
+          "You reach the last part of the Tagongon Trail. Progress shows 20/30. The path is thick with plants and the sign reads: \"Almost there! Finish Levels 20–30.\"",
+          "To understand a simile in a sentence: (1) find the two things compared, (2) think about what they share, and (3) use the sentence around it to find the meaning."
+        ],
+        "lesson": "Use the three-step checklist every time you meet a simile in a passage.",
+        "examples": [
+          {"sentence": "The river was like a dancing ribbon.", "signal": "like", "question": "What does the simile tell us about the river?", "answer": "The river moved in a smooth, curling way, like a ribbon in the wind."}
+        ],
+        "reminder": "1. Find the two things. 2. Find the shared quality. 3. Use the context to explain the meaning."
+      },
+      "explore": {
+        "mode": "passage", "title": "Read the Trail", "instruction": "Tap the underlined simile to open its three-step analysis, then decide whether each highlighted sentence is a simile or a literal statement.",
+        "hint": "A literal statement tells a fact. A simile compares two things using \"like\" or \"as\".",
+        "passage": "The trail climbed toward the hills. The path was like a long brown snake, curling between the trees. Mara walked quietly, as quiet as a mouse, so the birds would not fly away.",
+        "expressions": [
+          {"text": "like a long brown snake", "things": "The path and a snake", "quality": "long and winding", "meaning": "The path curved through the trees."},
+          {"text": "as quiet as a mouse", "things": "Mara and a mouse", "quality": "very quiet", "meaning": "Mara moved silently so she would not scare the birds."}
+        ],
+        "classify": [
+          {"sentence": "She saw a mouse.", "is_simile": false, "explanation": "This is a plain fact. Nothing is compared."},
+          {"sentence": "She was as quiet as a mouse.", "is_simile": true, "explanation": "Mara is compared to a mouse using \"as\"."},
+          {"sentence": "The path was like a long brown snake.", "is_simile": true, "explanation": "The path is compared to a snake using \"like\"."}
+        ]
+      },
+      "ending": {
+        "title": "Simile Mission Complete!",
+        "lines": [
+          "Congratulations, Explorer! You completed your first mission and showed great improvement in understanding Simile. The path through the Tagongon Jungle Trail is now clear.",
+          "But your journey is not over yet. A river appears ahead, and the only way to cross it is by boat. Ten special fish are waiting, and each one holds a new language challenge.",
+          "Your next mission is METAPHOR. Are you ready to continue the adventure?"
+        ],
+        "next_session": "metaphor_1", "next_label": "START METAPHOR ADVENTURE"
+      }
+    },
+    {
+      "id": "metaphor_1", "number": 4, "figure": "metaphor", "figure_title": "METAPHOR", "title": "River Hunt",
+      "competency": "Recognizing metaphors as direct comparisons that do not use \"like\" or \"as\" and distinguishing them from similes.",
+      "environment": "river", "background": "res://assets/backgrounds/river_mission.svg", "accent": "#3fa9e0",
+      "level_start": 1, "level_end": 10, "play_levels": 10, "badge": "",
+      "learn": {
+        "title": "Catch 10 Fish to Cross the River",
+        "intro": [
+          "The Jungle Trail is clear. You arrive at the Tagbina River, where a small wooden boat waits at the shore. The journey tracker shows that Simile is complete.",
+          "A sign reads: \"Catch 10 fish to cross the river!\" The narrator says: \"Ten special fish are swimming here, and each one holds a new language challenge. Are you ready, Explorer?\""
+        ],
+        "lesson": "A metaphor compares two things without \"like\" or \"as\". It says that one thing IS another.",
+        "examples": [
+          {"sentence": "Her heart is a stone.", "signal": "is", "question": "Is there a signal word like \"like\" or \"as\"?", "answer": "No. The sentence says her heart IS a stone, so it is a metaphor."},
+          {"sentence": "The river is a silver road.", "signal": "is", "question": "What two things are compared?", "answer": "The river and a silver road."},
+          {"sentence": "The hills are green blankets.", "signal": "are", "question": "What two things are compared?", "answer": "The hills and green blankets."}
+        ],
+        "reminder": "Metaphors create a stronger, more creative comparison by saying one thing is another. Simile: \"The river is like a silver road.\" Metaphor: \"The river is a silver road.\""
+      },
+      "explore": {
+        "mode": "hotspot_classify", "title": "Explore the River", "instruction": "Tap each object. Decide whether its card is a simile or a metaphor, then tap the two things being compared.",
+        "hint": "If the card uses \"like\" or \"as\", it is a simile. If it says one thing IS another, it is a metaphor.",
+        "items": [
+          {"id": "stones", "label": "River Stones", "sentence": "The river stones are as smooth as eggs.", "type": "simile", "things": ["river stones", "eggs"], "chips": ["river stones", "eggs", "boat", "leaf"]},
+          {"id": "raft", "label": "Bamboo Raft", "sentence": "The bamboo raft is a leaf on the water.", "type": "metaphor", "things": ["bamboo raft", "leaf"], "chips": ["bamboo raft", "leaf", "stones", "eggs"]},
+          {"id": "banana", "label": "Banana Trees", "sentence": "The banana trees are green umbrellas.", "type": "metaphor", "things": ["banana trees", "umbrellas"], "chips": ["banana trees", "umbrellas", "river", "road"]},
+          {"id": "bridge", "label": "Small Bridge", "sentence": "The bridge is a wooden rainbow.", "type": "metaphor", "things": ["bridge", "rainbow"], "chips": ["bridge", "rainbow", "eggs", "boat"]},
+          {"id": "water", "label": "River Water", "sentence": "The river water is as clear as glass.", "type": "simile", "things": ["river water", "glass"], "chips": ["river water", "glass", "leaf", "mirror"]},
+          {"id": "boat", "label": "Wooden Boat", "sentence": "The boat is a tiny leaf on the river.", "type": "metaphor", "things": ["boat", "leaf"], "chips": ["boat", "leaf", "glass", "stones"]}
+        ]
+      },
+      "ending": {"title": "Great catch, Explorer!", "lines": ["The river keeps flowing. Progress is saved: 10 of 30 fish caught."], "next_session": "metaphor_2", "next_label": "CONTINUE THE RIVER HUNT"}
+    },
+    {
+      "id": "metaphor_2", "number": 5, "figure": "metaphor", "figure_title": "METAPHOR", "title": "Shared Qualities",
+      "competency": "Explaining how a metaphor works by identifying the two things compared and the quality they share.",
+      "environment": "river", "background": "res://assets/backgrounds/river_mission.svg", "accent": "#3fa9e0",
+      "level_start": 11, "level_end": 20, "play_levels": 10, "badge": "",
+      "learn": {
+        "title": "What Does the Metaphor Tell Us?",
+        "intro": [
+          "The boat floats farther down the Tagbina River. Progress shows 3/10 fish caught.",
+          "A recap reminds you that a metaphor says one thing is another without using \"like\" or \"as\". A metaphor also tells us what the two things have in common."
+        ],
+        "lesson": "My father is a rock. An arrow connects \"father\" and \"rock\", and a bubble shows the shared quality: strong and can be trusted.",
+        "examples": [
+          {"sentence": "The fish are silver arrows.", "signal": "are", "question": "What quality do the fish and arrows share?", "answer": "Speed - the fish move quickly and directly."},
+          {"sentence": "The river is a highway for boats.", "signal": "is", "question": "What does the metaphor tell us about the river?", "answer": "It is the path boats travel on."}
+        ],
+        "reminder": "Metaphor = one thing IS another + a shared quality."
+      },
+      "explore": {
+        "mode": "match", "title": "Meaning Match on the Riverbank", "instruction": "Tap a metaphor card, then tap the meaning card that matches it.",
+        "hint": "Think about what the second thing is like, then choose the meaning that fits.",
+        "pairs": [
+          {"statement": "The night is a black blanket.", "meaning": "dark and covers everything"},
+          {"statement": "Her voice is music.", "meaning": "nice to hear"},
+          {"statement": "The hill is a giant.", "meaning": "very big and tall"}
+        ]
+      },
+      "ending": {"title": "River progress updated", "lines": ["You have reached 20 of 30 fish caught."], "next_session": "metaphor_3", "next_label": "KEEP CATCHING FISH"}
+    },
+    {
+      "id": "metaphor_3", "number": 6, "figure": "metaphor", "figure_title": "METAPHOR", "title": "Analyze and Construct",
+      "competency": "Analyzing metaphors in context to clarify meaning and constructing metaphors about places, nature, people, and things.",
+      "environment": "river", "background": "res://assets/backgrounds/river_mission.svg", "accent": "#3fa9e0",
+      "level_start": 21, "level_end": 30, "play_levels": 10, "badge": "badge_river",
+      "learn": {
+        "title": "Almost There! Catch Fish 7–10",
+        "intro": [
+          "You reach the last part of the Tagbina River. Progress shows 6/10. The water moves faster and the sign reads: \"Almost there! Catch Fish 7–10.\"",
+          "To understand a metaphor: (1) find the two things compared, (2) think about what they share, and (3) use the sentence around it to find the meaning."
+        ],
+        "lesson": "If one thing is said to BE another thing and it is not really true, it is a metaphor.",
+        "examples": [
+          {"sentence": "The boat is a tiny leaf on the river.", "signal": "is", "question": "What makes this a metaphor?", "answer": "The boat is said to be a leaf. It is a direct comparison without \"like\" or \"as\"."}
+        ],
+        "reminder": "1. Find the two things. 2. Find the shared quality. 3. Use the context to explain the meaning. If one thing IS another, it is a metaphor."
+      },
+      "explore": {
+        "mode": "passage", "title": "Metaphors on the River", "instruction": "Tap the underlined metaphor for its three-step analysis, then classify each highlighted sentence.",
+        "hint": "A plain statement tells what really happened. A metaphor says one thing IS another.",
+        "passage": "The boat slipped past the bank. The river was a silver road leading the survivors forward. The forest was a green blanket over the hills, and the clouds were cotton pillows above.",
+        "expressions": [
+          {"text": "The river was a silver road", "things": "The river and a road", "quality": "a path that leads somewhere", "meaning": "The river showed the survivors the way forward."},
+          {"text": "The forest was a green blanket", "things": "The forest and a blanket", "quality": "it covers the hills", "meaning": "Trees and plants covered the hills completely."}
+        ],
+        "classify": [
+          {"sentence": "The boat is made of wood.", "is_metaphor": false, "type_key": "metaphor", "explanation": "This is a plain fact. Nothing is compared."},
+          {"sentence": "The boat is a tiny leaf on the river.", "is_metaphor": true, "type_key": "metaphor", "explanation": "The boat is directly called a leaf, so it is a metaphor."},
+          {"sentence": "The clouds are cotton pillows.", "is_metaphor": true, "type_key": "metaphor", "explanation": "The clouds are directly called cotton pillows."}
+        ]
+      },
+      "ending": {
+        "title": "Metaphor Mission Complete!",
+        "lines": [
+          "Amazing work, Explorer! You caught all 10 fish and successfully completed the Metaphor Mission. Your efforts helped the survivors safely cross the Tagongon River.",
+          "But just when the journey seemed easier... something surprising happens! A broken car appears near the riverbank. The car could help the survivors travel farther, but it is very broken and some of its parts are missing.",
+          "Every missing car part has a Personification Challenge. Your next mission is PERSONIFICATION. Keep going, Explorer! The survivors are counting on you!"
+        ],
+        "next_session": "personification_1", "next_label": "START PERSONIFICATION"
+      }
+    },
+    {
+      "id": "personification_1", "number": 7, "figure": "personification", "figure_title": "PERSONIFICATION", "title": "Repair Mission",
+      "competency": "Recognizing personification by identifying the non-human thing and the human action or quality given to it.",
+      "environment": "repair", "background": "res://assets/backgrounds/repair_mission.svg", "accent": "#f28c28",
+      "level_start": 1, "level_end": 10, "play_levels": 10, "badge": "",
+      "learn": {
+        "title": "Find and Fix All 10 Car Parts",
+        "intro": [
+          "You follow the dirt road beside the river and find a broken blue car with its hood open and its parts scattered on the ground.",
+          "A sign reads: \"Repair Mission – Find and fix all 10 car parts!\" Mission card: (1) Find a broken part. (2) Tap the part to reveal a question. (3) A correct answer repairs the part. (4) Complete all 10 parts to continue."
+        ],
+        "lesson": "Personification is when we give human qualities to animals, objects, or things.",
+        "examples": [
+          {"sentence": "The wind whispered through the trees.", "signal": "whispered", "question": "Which thing is acting like a person?", "answer": "The wind."},
+          {"sentence": "The sun smiled down on the farm.", "signal": "smiled", "question": "What human action is shown?", "answer": "Smiling."},
+          {"sentence": "The old car coughed and groaned.", "signal": "coughed", "question": "What human actions is the car given?", "answer": "Coughing and groaning."}
+        ],
+        "reminder": "Personification helps make writing more interesting and creative by giving non-living things human qualities."
+      },
+      "explore": {
+        "mode": "hotspot_personification", "title": "Explore the Repair Yard", "instruction": "Tap each object. Tap the human action, then tap the non-human thing that is given that action.",
+        "hint": "A human action is something a person can do - yawn, complain, wink, dance.",
+        "items": [
+          {"id": "battery", "label": "Battery", "sentence": "The tired battery yawned.", "action": "yawned", "thing": "battery", "options": ["yawned", "ran", "swam"]},
+          {"id": "tire", "label": "Tire", "sentence": "The old tire complained about the rocky road.", "action": "complained", "thing": "tire", "options": ["complained", "slept", "flew"]},
+          {"id": "engine", "label": "Engine", "sentence": "The engine coughed and refused to start.", "action": "coughed", "thing": "engine", "options": ["coughed", "painted", "read"]},
+          {"id": "mirror", "label": "Side Mirror", "sentence": "The side mirror winked in the sun.", "action": "winked", "thing": "side mirror", "options": ["winked", "walked", "cooked"]},
+          {"id": "toolbox", "label": "Toolbox", "sentence": "The toolbox grumbled when it was opened.", "action": "grumbled", "thing": "toolbox", "options": ["grumbled", "danced", "sang"]},
+          {"id": "plant", "label": "Plants", "sentence": "The plants danced in the breeze.", "action": "danced", "thing": "plants", "options": ["danced", "wrote", "drove"]}
+        ]
+      },
+      "ending": {"title": "Well done, Explorer!", "lines": ["The car is getting better. Progress is saved: 10 of 30 parts repaired."], "next_session": "personification_2", "next_label": "CONTINUE REPAIRS"}
+    },
+    {
+      "id": "personification_2", "number": 8, "figure": "personification", "figure_title": "PERSONIFICATION", "title": "What It Really Means",
+      "competency": "Explaining how personification works by identifying the non-human thing, the human action or feeling, and what it means.",
+      "environment": "repair", "background": "res://assets/backgrounds/repair_mission.svg", "accent": "#f28c28",
+      "level_start": 11, "level_end": 20, "play_levels": 10, "badge": "",
+      "learn": {
+        "title": "The Repair Yard, Continued",
+        "intro": [
+          "You return to the Repair Yard. Progress shows 3/10 parts repaired.",
+          "A recap reminds you that personification gives human qualities to animals, objects, or things. Personification also tells what the writer really means."
+        ],
+        "lesson": "The old engine coughed and refused to start. An arrow connects \"engine\" and \"coughed\", and a bubble shows the meaning: the engine was weak and had a hard time starting.",
+        "examples": [
+          {"sentence": "The flowers danced in the breeze.", "signal": "danced", "question": "What does the sentence tell us?", "answer": "The flowers swayed gently in the breeze."},
+          {"sentence": "The thunder grumbled in the sky.", "signal": "grumbled", "question": "What does the sentence tell us?", "answer": "The thunder made a low, rumbling sound."}
+        ],
+        "reminder": "Find the non-human thing, the human action or feeling, and what it means."
+      },
+      "explore": {
+        "mode": "match", "title": "Action Match on the Workbench", "instruction": "Tap a personification card, then tap the meaning card that matches it.",
+        "hint": "Ask what the human action would look like in real life.",
+        "pairs": [
+          {"statement": "The leaves danced in the wind.", "meaning": "moved lightly"},
+          {"statement": "The thunder grumbled in the sky.", "meaning": "made a low rumbling sound"},
+          {"statement": "The sun peeked through the clouds.", "meaning": "slowly showed up"}
+        ]
+      },
+      "ending": {"title": "Repair progress updated", "lines": ["You have reached 20 of 30 parts repaired."], "next_session": "personification_3", "next_label": "KEEP REPAIRING"}
+    },
+    {
+      "id": "personification_3", "number": 9, "figure": "personification", "figure_title": "PERSONIFICATION", "title": "Analyze and Construct",
+      "competency": "Analyzing personification in context to clarify meaning and constructing personification sentences.",
+      "environment": "repair", "background": "res://assets/backgrounds/repair_mission.svg", "accent": "#f28c28",
+      "level_start": 21, "level_end": 30, "play_levels": 10, "badge": "badge_repair",
+      "learn": {
+        "title": "Almost Done! Fix Parts 21–30",
+        "intro": [
+          "You reach the last parts of the Repair Mission. Progress shows 20/30. The engine is almost ready and the sign reads: \"Almost done! Fix Parts 21–30.\"",
+          "To understand personification: (1) find the non-human thing, (2) find the human action or feeling it is given, and (3) use the sentence around it to find the meaning."
+        ],
+        "lesson": "Simile uses \"like\" or \"as\". Metaphor says one thing \"is\" another. Personification gives human qualities to a non-human thing.",
+        "examples": [
+          {"sentence": "The old gate cried when we opened it.", "signal": "cried", "question": "What is the non-human thing, and what human action is it given?", "answer": "The gate is given the human action of crying."}
+        ],
+        "reminder": "Find the non-human thing, find the human action or feeling, then use the sentence around it to find the meaning."
+      },
+      "explore": {
+        "mode": "passage", "title": "The Tagongon Road", "instruction": "Tap the underlined personification for its three-step analysis, then classify each highlighted sentence.",
+        "hint": "If a non-human thing does something only a person can do, it is personification.",
+        "passage": "The survivors drove along the Tagongon road. The old gate cried when they opened it, and the little car groaned as it climbed. The moon followed them, and the flowers smiled at the morning sun.",
+        "expressions": [
+          {"text": "The old gate cried", "things": "The gate and a person crying", "quality": "a complaining sound", "meaning": "The gate made a long, sad sound when it opened."},
+          {"text": "The little car groaned", "things": "The car and a person groaning", "quality": "a strained sound", "meaning": "The car struggled as it climbed the road."}
+        ],
+        "classify": [
+          {"sentence": "The dog barked at the stranger.", "is_personification": false, "type_key": "personification", "explanation": "Barking is a normal dog action, not a human quality given to a non-human thing."},
+          {"sentence": "The old gate cried when we opened it.", "is_personification": true, "type_key": "personification", "explanation": "Crying is a human action given to the gate."},
+          {"sentence": "The flowers smiled at the morning sun.", "is_personification": true, "type_key": "personification", "explanation": "Smiling is a human action given to the flowers."}
+        ]
+      },
+      "ending": {
+        "title": "Personification Mission Complete!",
+        "lines": [
+          "Fantastic, Explorer! You repaired all 10 car parts and showed great improvement in understanding Personification. Because of your hard work, the car is finally ready to drive.",
+          "But suddenly... Oh no! The map is torn! Without the map, the survivors cannot find the right route home.",
+          "This is your final challenge. The map was made from everything you have learned: Simile, Metaphor, and Personification. Complete the final challenges and fix the map. Are you ready to finish the journey?"
+        ],
+        "next_session": "mastery_1", "next_label": "START MASTERY"
+      }
+    },
+    {
+      "id": "mastery_1", "number": 10, "figure": "mastery", "figure_title": "MASTERY", "title": "The Torn Map",
+      "competency": "Distinguishing and constructing similes, metaphors, and personification to get and clarify meaning.",
+      "environment": "summit", "background": "res://assets/backgrounds/mastery_mission.svg", "accent": "#ffc93c",
+      "level_start": 1, "level_end": 5, "play_levels": 5, "badge": "badge_tagora",
+      "learn": {
+        "title": "Let's Fix the Map!",
+        "intro": [
+          "The survivors reach the car. Inside, the map lies torn into five pieces. Five locked map-piece cards appear: Level 1 – Simile, Level 2 – Metaphor, Level 3 – Personification, Level 4 – Personification, and Level 5 – Metaphor.",
+          "The narrator says: \"Let's fix the map!\""
+        ],
+        "lesson": "Simile compares two things using \"like\" or \"as\". Metaphor says one thing IS another. Personification gives human qualities to non-human things.",
+        "examples": [
+          {"sentence": "Her smile is like the sun.", "signal": "like", "question": "Which figure of speech is this?", "answer": "Simile - it compares two things using \"like\"."},
+          {"sentence": "Her heart is a stone.", "signal": "is", "question": "Which figure of speech is this?", "answer": "Metaphor - it says one thing IS another."},
+          {"sentence": "The wind whispered through the trees.", "signal": "whispered", "question": "Which figure of speech is this?", "answer": "Personification - it gives a human action to the wind."}
+        ],
+        "reminder": "Simile: like/as. Metaphor: is. Personification: human qualities. Now put your knowledge to the test!"
+      },
+      "explore": {
+        "mode": "sort", "title": "Sort the Map Pieces", "instruction": "Read each torn map piece and tap the bin it belongs to. Then tap the clue that helped you.",
+        "hint": "Look for \"like/as\" for simile, \"is/are\" for metaphor, and a human action for personification.",
+        "items": [
+          {"sentence": "The helicopter flew like a bird.", "type": "simile", "clue": "like/as"},
+          {"sentence": "The sky is a blue sea.", "type": "metaphor", "clue": "is"},
+          {"sentence": "The engine hummed a happy tune.", "type": "personification", "clue": "human action"},
+          {"sentence": "The river is a silver ribbon.", "type": "metaphor", "clue": "is"},
+          {"sentence": "The wind whispered through the trees.", "type": "personification", "clue": "human action"},
+          {"sentence": "The clouds are like cotton.", "type": "simile", "clue": "like/as"}
+        ]
+      },
+      "ending": {
+        "title": "The Journey Home Is Complete!",
+        "lines": [
+          "Congratulations, Explorer! You did it! You completed the Great Tagongon Language Adventure and successfully helped the survivors find their way home. Throughout your journey, you showed what you have learned: Simile, Metaphor, and Personification. Because of your hard work, the survivors can finally go home.",
+          "Mission Complete! You are now a Tagongon Language Explorer!",
+          "The survivors are safe and ready to go home."
+        ],
+        "next_session": "", "next_label": "FINISH"
+      }
+    }
+  ]
+}

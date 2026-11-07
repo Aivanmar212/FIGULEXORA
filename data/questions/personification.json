@@ -1,0 +1,236 @@
+{
+  "figure": "personification",
+  "questions": [
+    {
+      "question_id": "personification_01", "figure": "personification", "session": 7, "level": 1, "type": "mcq",
+      "prompt": "The trees danced in the wind. What figure of speech is used?",
+      "choices": ["Simile", "Metaphor", "Personification"], "correct_answer": 2,
+      "explanation": "The trees are given the human action of dancing.",
+      "hint": "Dancing is something people do, but here the trees are doing it.", "time_limit": 10, "points": 10
+    },
+    {
+      "question_id": "personification_02", "figure": "personification", "session": 7, "level": 2, "type": "mcq",
+      "prompt": "The river whispered to the travelers. What human action is given to the river?",
+      "choices": ["Whispering", "Swimming", "Running"], "correct_answer": 0,
+      "explanation": "Whispering is a human action given to the river.",
+      "hint": "It is the quiet way people speak.", "time_limit": 10, "points": 10
+    },
+    {
+      "question_id": "personification_03", "figure": "personification", "session": 7, "level": 3, "type": "mcq",
+      "prompt": "The flowers smiled at the explorers. Who is given a human action?",
+      "choices": ["Explorers", "Flowers", "Trees"], "correct_answer": 1,
+      "explanation": "The flowers are described as smiling, which is a human action.",
+      "hint": "Which thing in the sentence is doing the smiling?", "time_limit": 10, "points": 10
+    },
+    {
+      "question_id": "personification_04", "figure": "personification", "session": 7, "level": 4, "type": "mcq",
+      "prompt": "The wind sang through the trees. What human action is given to the wind?",
+      "choices": ["Sleeping", "Singing", "Writing"], "correct_answer": 1,
+      "explanation": "The wind is given the human ability to sing.",
+      "hint": "It is something people do with their voices and music.", "time_limit": 10, "points": 10
+    },
+    {
+      "question_id": "personification_05", "figure": "personification", "session": 7, "level": 5, "type": "mcq",
+      "prompt": "The sun smiled down on Tagongon. What figure of speech is used?",
+      "choices": ["Metaphor", "Simile", "Personification"], "correct_answer": 2,
+      "explanation": "The sun is described as smiling, a human action.",
+      "hint": "The sun is doing something only a person can really do.", "time_limit": 10, "points": 10
+    },
+    {
+      "question_id": "personification_06", "figure": "personification", "session": 7, "level": 6, "type": "mcq",
+      "prompt": "The angry storm shouted across the village. What human action is given to the storm?",
+      "choices": ["Shouting", "Walking", "Reading"], "correct_answer": 0,
+      "explanation": "The storm is given the human action of shouting to describe its loud and powerful sound.",
+      "hint": "It is a very loud way of using your voice.", "time_limit": 10, "points": 10
+    },
+    {
+      "question_id": "personification_07", "figure": "personification", "session": 7, "level": 7, "type": "mcq",
+      "prompt": "The old bridge welcomed the travelers. Which object is given a human action?",
+      "choices": ["Travelers", "River", "Bridge"], "correct_answer": 2,
+      "explanation": "The bridge is described as welcoming people, an action usually performed by humans.",
+      "hint": "Which non-human thing is doing the welcoming?", "time_limit": 10, "points": 10
+    },
+    {
+      "question_id": "personification_08", "figure": "personification", "session": 7, "level": 8, "type": "mcq",
+      "prompt": "The leaves waved goodbye to the explorers. What makes this sentence an example of personification?",
+      "choices": ["The leaves are green.", "The leaves are given the human action of waving goodbye.", "The explorers are walking."],
+      "correct_answer": 1,
+      "explanation": "Waving goodbye is a human action given to the leaves.",
+      "hint": "Which choice explains the human action given to a non-human thing?", "time_limit": 10, "points": 10
+    },
+    {
+      "question_id": "personification_09", "figure": "personification", "session": 7, "level": 9, "type": "mcq",
+      "prompt": "The moon followed the boat along the river. What human-like action is given to the moon?",
+      "choices": ["Following", "Cooking", "Drawing"], "correct_answer": 0,
+      "explanation": "The moon is described as following the boat, making it seem as if the moon is deliberately moving with it.",
+      "hint": "The moon seems to move along behind the boat.", "time_limit": 10, "points": 10
+    },
+    {
+      "question_id": "personification_10", "figure": "personification", "session": 7, "level": 10, "type": "mcq",
+      "prompt": "The little stream laughed as it flowed over the rocks. What figure of speech is used?",
+      "choices": ["Simile", "Personification", "Metaphor"], "correct_answer": 1,
+      "explanation": "The stream is described as laughing, a human action that makes the scene more lively.",
+      "hint": "Laughing is a human action given to the stream.", "time_limit": 10, "points": 10
+    },
+    {
+      "question_id": "personification_11", "figure": "personification", "session": 8, "level": 11, "type": "typed",
+      "prompt": "The wind whispered through the trees. What human action is given to the wind?",
+      "accepted": ["whispered"], "answer_text": "Whispered",
+      "explanation": "The wind is given the human action of whispering.",
+      "hint": "It is the quiet way people speak.", "time_limit": 30, "points": 15
+    },
+    {
+      "question_id": "personification_12", "figure": "personification", "session": 8, "level": 12, "type": "typed",
+      "prompt": "The sun smiled brightly over Tagongon. What thing is given a human action?",
+      "accepted": ["sun", "the sun"], "answer_text": "Sun",
+      "explanation": "The sun is described as smiling, which is a human action.",
+      "hint": "Name the object in the sky that is doing the smiling.", "time_limit": 30, "points": 15
+    },
+    {
+      "question_id": "personification_13", "figure": "personification", "session": 8, "level": 13, "type": "typed",
+      "prompt": "The river sang a gentle song as the boat moved along. Identify the figure of speech used in the sentence.",
+      "accepted": ["personification"], "answer_text": "Personification",
+      "explanation": "The river is given the human ability to sing.",
+      "hint": "A non-human thing is doing something only a person can do.", "time_limit": 30, "points": 15
+    },
+    {
+      "question_id": "personification_14", "figure": "personification", "session": 8, "level": 14, "type": "typed",
+      "prompt": "The old bridge welcomed the tired explorers. What human action is given to the bridge?",
+      "accepted": ["welcomed", "welcomed them"], "answer_text": "Welcomed",
+      "explanation": "The bridge is described as welcoming people, which is a human action.",
+      "hint": "It is what a host does when guests arrive.", "time_limit": 30, "points": 15
+    },
+    {
+      "question_id": "personification_15", "figure": "personification", "session": 8, "level": 15, "type": "typed",
+      "prompt": "The little car groaned as it climbed the rocky road. What thing is described as performing a human action?",
+      "accepted": ["the little car", "little car", "car"], "answer_text": "Little car",
+      "explanation": "The car is described as groaning, as if it were a person struggling.",
+      "hint": "Name the vehicle that is climbing the road.", "time_limit": 30, "points": 15
+    },
+    {
+      "question_id": "personification_16", "figure": "personification", "session": 8, "level": 16, "type": "typed",
+      "prompt": "The leaves waved goodbye to the travelers. What human action is given to the leaves?",
+      "accepted": ["waved goodbye", "waved"], "answer_text": "Waved goodbye",
+      "explanation": "The leaves are given the human action of waving goodbye.",
+      "hint": "It is a gesture people make when someone leaves.", "time_limit": 30, "points": 15
+    },
+    {
+      "question_id": "personification_17", "figure": "personification", "session": 8, "level": 17, "type": "typed",
+      "prompt": "The river laughed over the rocks. What human action is given to the river?",
+      "accepted": ["laughed"], "answer_text": "Laughed",
+      "explanation": "The river is described as laughing, making the scene more lively.",
+      "hint": "It is the sound people make when something is funny.", "time_limit": 30, "points": 15
+    },
+    {
+      "question_id": "personification_18", "figure": "personification", "session": 8, "level": 18, "type": "typed",
+      "prompt": "The angry storm shouted across the village. What word describes the storm as having a human emotion?",
+      "accepted": ["angry"], "answer_text": "Angry",
+      "explanation": "The word \"angry\" gives the storm a human emotion.",
+      "hint": "It is the feeling word at the start of the sentence.", "time_limit": 30, "points": 15
+    },
+    {
+      "question_id": "personification_19", "figure": "personification", "session": 8, "level": 19, "type": "typed",
+      "prompt": "The flowers smiled at the morning sun. What human action is given to the flowers?",
+      "accepted": ["smiled"], "answer_text": "Smiled",
+      "explanation": "The flowers are described as smiling, which is a human action.",
+      "hint": "It is what people do with their faces when they are happy.", "time_limit": 30, "points": 15
+    },
+    {
+      "question_id": "personification_20", "figure": "personification", "session": 8, "level": 20, "type": "typed",
+      "prompt": "The moon followed the explorers along the Tagongon road. What human-like action is given to the moon?",
+      "accepted": ["followed"], "answer_text": "Followed",
+      "explanation": "The moon is described as following the explorers as if it could intentionally travel with them.",
+      "hint": "The moon seems to move behind the explorers.", "time_limit": 30, "points": 15
+    },
+    {
+      "question_id": "personification_21", "figure": "personification", "session": 9, "level": 21, "type": "arrange",
+      "prompt": "Arrange the words to make a personification sentence.",
+      "tiles": ["The wind", "whispered", "through", "the trees"],
+      "answer_text": "The wind whispered through the trees.",
+      "accepted_texts": ["the wind whispered through the trees"],
+      "explanation": "The wind is given the human action of whispering.",
+      "hint": "Start with the thing that is acting like a person.", "time_limit": 30, "points": 20
+    },
+    {
+      "question_id": "personification_22", "figure": "personification", "session": 9, "level": 22, "type": "arrange",
+      "prompt": "Arrange the words to make a personification sentence.",
+      "tiles": ["The sun", "smiled", "over", "the village"],
+      "answer_text": "The sun smiled over the village.",
+      "accepted_texts": ["the sun smiled over the village"],
+      "explanation": "The sun is given the human action of smiling.",
+      "hint": "The place phrase \"over the village\" comes last.", "time_limit": 30, "points": 20
+    },
+    {
+      "question_id": "personification_23", "figure": "personification", "session": 9, "level": 23, "type": "arrange",
+      "prompt": "Arrange the words to make a personification sentence.",
+      "tiles": ["The river", "sang", "a gentle song", "beside the boat"],
+      "answer_text": "The river sang a gentle song beside the boat.",
+      "accepted_texts": ["the river sang a gentle song beside the boat"],
+      "explanation": "The river is given the human ability to sing.",
+      "hint": "\"A gentle song\" is one chunk after the verb.", "time_limit": 30, "points": 20
+    },
+    {
+      "question_id": "personification_24", "figure": "personification", "session": 9, "level": 24, "type": "arrange",
+      "prompt": "Arrange the words to make a personification sentence.",
+      "tiles": ["The old bridge", "welcomed", "the travelers"],
+      "answer_text": "The old bridge welcomed the travelers.",
+      "accepted_texts": ["the old bridge welcomed the travelers"],
+      "explanation": "The bridge is described as welcoming people, a human action.",
+      "hint": "The bridge does the action; the travelers receive it.", "time_limit": 30, "points": 20
+    },
+    {
+      "question_id": "personification_25", "figure": "personification", "session": 9, "level": 25, "type": "arrange",
+      "prompt": "Arrange the words to make a personification sentence.",
+      "tiles": ["The little car", "groaned", "on", "the rocky road"],
+      "answer_text": "The little car groaned on the rocky road.",
+      "accepted_texts": ["the little car groaned on the rocky road"],
+      "explanation": "The car is described as groaning, as if it were a person struggling.",
+      "hint": "The road is rocky, so where does the car groan?", "time_limit": 30, "points": 20
+    },
+    {
+      "question_id": "personification_26", "figure": "personification", "session": 9, "level": 26, "type": "arrange",
+      "prompt": "Arrange the words to make a personification sentence.",
+      "tiles": ["The leaves", "waved goodbye", "to", "the explorers"],
+      "answer_text": "The leaves waved goodbye to the explorers.",
+      "accepted_texts": ["the leaves waved goodbye to the explorers"],
+      "explanation": "The leaves are given the human action of waving goodbye.",
+      "hint": "\"Waved goodbye\" stays together as one action.", "time_limit": 30, "points": 20
+    },
+    {
+      "question_id": "personification_27", "figure": "personification", "session": 9, "level": 27, "type": "arrange",
+      "prompt": "Arrange the words to make a personification sentence.",
+      "tiles": ["The angry storm", "shouted", "across", "the village"],
+      "answer_text": "The angry storm shouted across the village.",
+      "accepted_texts": ["the angry storm shouted across the village"],
+      "explanation": "The storm is described as shouting, a human action.",
+      "hint": "\"The angry storm\" is one subject chunk.", "time_limit": 30, "points": 20
+    },
+    {
+      "question_id": "personification_28", "figure": "personification", "session": 9, "level": 28, "type": "arrange",
+      "prompt": "Arrange the words to make a personification sentence.",
+      "tiles": ["The flowers", "smiled", "at", "the morning sun"],
+      "answer_text": "The flowers smiled at the morning sun.",
+      "accepted_texts": ["the flowers smiled at the morning sun"],
+      "explanation": "The flowers are given the human action of smiling.",
+      "hint": "Who or what are the flowers smiling at?", "time_limit": 30, "points": 20
+    },
+    {
+      "question_id": "personification_29", "figure": "personification", "session": 9, "level": 29, "type": "arrange",
+      "prompt": "Arrange the words to make a personification sentence.",
+      "tiles": ["The moon", "followed", "the explorers", "along the road"],
+      "answer_text": "The moon followed the explorers along the road.",
+      "accepted_texts": ["the moon followed the explorers along the road"],
+      "explanation": "The moon is described as following the explorers as if it could intentionally move with them.",
+      "hint": "The moon follows whom? Put that after the verb.", "time_limit": 30, "points": 20
+    },
+    {
+      "question_id": "personification_30", "figure": "personification", "session": 9, "level": 30, "type": "arrange",
+      "prompt": "Arrange the word tiles to make a personification sentence.",
+      "tiles": ["The waterfall", "laughed", "as", "it", "fell"],
+      "answer_text": "The waterfall laughed as it fell.",
+      "accepted_texts": ["the waterfall laughed as it fell"],
+      "explanation": "The waterfall is given the human action of laughing, making the description more vivid.",
+      "hint": "\"As it fell\" is a phrase that comes after the action.", "time_limit": 30, "points": 20
+    }
+  ]
+}

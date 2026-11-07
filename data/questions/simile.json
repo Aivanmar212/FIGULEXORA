@@ -1,0 +1,248 @@
+{
+  "figure": "simile",
+  "questions": [
+    {
+      "question_id": "simile_01", "figure": "simile", "session": 1, "level": 1, "type": "mcq",
+      "prompt": "The children ran through the farm path like fast deer. What two things are being compared?",
+      "choices": ["Children and deer", "Deer and trees", "Children and farms"],
+      "correct_answer": 0,
+      "explanation": "The children and deer are compared because the children run fast like deer.",
+      "hint": "Find the two things joined by the word \"like\".", "time_limit": 10, "points": 10
+    },
+    {
+      "question_id": "simile_02", "figure": "simile", "session": 1, "level": 2, "type": "mcq",
+      "prompt": "The river water was as clear as glass. Which word tells you that it is a simile?",
+      "choices": ["Clear", "As", "River"],
+      "correct_answer": 1,
+      "explanation": "The word \"as\" helps compare the river water's clarity to glass.",
+      "hint": "Look for the comparison word just before \"clear\".", "time_limit": 10, "points": 10
+    },
+    {
+      "question_id": "simile_03", "figure": "simile", "session": 1, "level": 3, "type": "mcq",
+      "prompt": "Which sentence contains a simile?",
+      "choices": ["The hill is a giant.", "The wind danced in the trees.", "The clouds are like cotton."],
+      "correct_answer": 2,
+      "explanation": "The clouds are compared to cotton using the word \"like.\"",
+      "hint": "A simile needs the word \"like\" or \"as\".", "time_limit": 10, "points": 10
+    },
+    {
+      "question_id": "simile_04", "figure": "simile", "session": 1, "level": 4, "type": "mcq",
+      "prompt": "The boy was as brave as a lion. What two things are being compared?",
+      "choices": ["Boy and lion", "Boy and tiger", "Lion and forest"],
+      "correct_answer": 0,
+      "explanation": "The boy is compared to a lion to show that he is brave.",
+      "hint": "The comparison is between the boy and the animal he is like.", "time_limit": 10, "points": 10
+    },
+    {
+      "question_id": "simile_05", "figure": "simile", "session": 1, "level": 5, "type": "mcq",
+      "prompt": "Her smile was like sunshine. Which word tells you that it is a simile?",
+      "choices": ["Smile", "Like", "Sunshine"],
+      "correct_answer": 1,
+      "explanation": "The word \"like\" compares her smile to sunshine.",
+      "hint": "The signal word sits between the two things compared.", "time_limit": 10, "points": 10
+    },
+    {
+      "question_id": "simile_06", "figure": "simile", "session": 1, "level": 6, "type": "mcq",
+      "prompt": "Which sentence contains a simile?",
+      "choices": ["The stars are diamonds.", "The leaves danced in the wind.", "The baby slept like a kitten."],
+      "correct_answer": 2,
+      "explanation": "The baby is compared to a kitten using the word \"like.\"",
+      "hint": "Only one sentence uses \"like\" to compare.", "time_limit": 10, "points": 10
+    },
+    {
+      "question_id": "simile_07", "figure": "simile", "session": 1, "level": 7, "type": "mcq",
+      "prompt": "The girl's voice was as sweet as honey. What two things are being compared?",
+      "choices": ["Girl and honey", "Voice and honey", "Voice and sugar"],
+      "correct_answer": 1,
+      "explanation": "The voice is compared to honey to describe its sweetness.",
+      "hint": "The quality belongs to the voice, and it is compared to something sweet.", "time_limit": 10, "points": 10
+    },
+    {
+      "question_id": "simile_08", "figure": "simile", "session": 1, "level": 8, "type": "mcq",
+      "prompt": "Which word completes the simile? The rabbit runs _____ a speedy car.",
+      "choices": ["like", "under", "beside"],
+      "correct_answer": 0,
+      "explanation": "The word \"like\" compares the rabbit's speed to a speedy car.",
+      "hint": "Which word means \"similar to\"?", "time_limit": 10, "points": 10
+    },
+    {
+      "question_id": "simile_09", "figure": "simile", "session": 1, "level": 9, "type": "mcq",
+      "prompt": "The water sparkled like diamonds under the sun. What two things are being compared?",
+      "choices": ["Water and diamonds", "Sun and water", "Diamonds and sun"],
+      "correct_answer": 0,
+      "explanation": "The sparkling water is compared to diamonds because both shine brightly.",
+      "hint": "The water is being compared to something that sparkles.", "time_limit": 10, "points": 10
+    },
+    {
+      "question_id": "simile_10", "figure": "simile", "session": 1, "level": 10, "type": "mcq",
+      "prompt": "Which sentence uses the word as to form a simile?",
+      "choices": ["The sun is a golden ball.", "The boy is as strong as an ox.", "The flowers danced in the breeze."],
+      "correct_answer": 1,
+      "explanation": "The boy's strength is compared to an ox using the word \"as.\"",
+      "hint": "Look for the sentence with \"as ... as\".", "time_limit": 10, "points": 10
+    },
+    {
+      "question_id": "simile_11", "figure": "simile", "session": 2, "level": 11, "type": "typed2",
+      "prompt": "The Tagongon River was as shiny as silver. Write the two things being compared.",
+      "accepted": [["tagongon river", "silver"], ["river", "silver"]],
+      "answer_text": "Tagongon River and silver",
+      "explanation": "The Tagongon River is compared to silver because both can appear shiny.",
+      "hint": "One answer is the river; the other is the shiny metal.", "time_limit": 30, "points": 15
+    },
+    {
+      "question_id": "simile_12", "figure": "simile", "session": 2, "level": 12, "type": "typed",
+      "prompt": "The farmers worked like busy ants. What word makes the sentence a simile?",
+      "accepted": ["like"], "answer_text": "Like",
+      "explanation": "The word \"like\" compares the farmers' hardworking behavior to busy ants.",
+      "hint": "It is one short word that introduces the comparison.", "time_limit": 30, "points": 15
+    },
+    {
+      "question_id": "simile_13", "figure": "simile", "session": 2, "level": 13, "type": "typed",
+      "prompt": "The mountain stood as strong as a giant. What figure of speech is used?",
+      "accepted": ["simile"], "answer_text": "Simile",
+      "explanation": "The sentence compares the mountain's strength to a giant using the word \"as.\"",
+      "hint": "It compares two things using \"as\".", "time_limit": 30, "points": 15
+    },
+    {
+      "question_id": "simile_14", "figure": "simile", "session": 2, "level": 14, "type": "typed",
+      "prompt": "The bamboo is as straight as a ruler. What word makes the sentence a simile?",
+      "accepted": ["as"], "answer_text": "As",
+      "explanation": "The word \"as\" compares the straightness of the bamboo to a ruler.",
+      "hint": "Look at the word before \"straight\".", "time_limit": 30, "points": 15
+    },
+    {
+      "question_id": "simile_15", "figure": "simile", "session": 2, "level": 15, "type": "typed2",
+      "prompt": "The dirt path was like a long brown snake. What two things are being compared?",
+      "accepted": [["dirt path", "snake"], ["path", "snake"]],
+      "answer_text": "Dirt path and snake",
+      "explanation": "The dirt path is compared to a snake because of its long, winding shape.",
+      "hint": "One is the path; the other is the long, winding animal.", "time_limit": 30, "points": 15
+    },
+    {
+      "question_id": "simile_16", "figure": "simile", "session": 2, "level": 16, "type": "typed",
+      "prompt": "The coconut tree was as tall as a house. What word signals the simile?",
+      "accepted": ["as"], "answer_text": "As",
+      "explanation": "The word \"as\" helps compare the height of the coconut tree to a house.",
+      "hint": "The signal word comes just before \"tall\".", "time_limit": 30, "points": 15
+    },
+    {
+      "question_id": "simile_17", "figure": "simile", "session": 2, "level": 17, "type": "typed2",
+      "prompt": "The hills were as green as grass. What two things are being compared?",
+      "accepted": [["hills", "grass"]], "answer_text": "Hills and grass",
+      "explanation": "The hills are compared to grass because both are green.",
+      "hint": "Both things in the sentence are green.", "time_limit": 30, "points": 15
+    },
+    {
+      "question_id": "simile_18", "figure": "simile", "session": 2, "level": 18, "type": "typed",
+      "prompt": "The river flowed like a dancing ribbon. What figure of speech is used?",
+      "accepted": ["simile"], "answer_text": "Simile",
+      "explanation": "The river is compared to a ribbon using the word \"like.\"",
+      "hint": "A comparison using \"like\" is which figure of speech?", "time_limit": 30, "points": 15
+    },
+    {
+      "question_id": "simile_19", "figure": "simile", "session": 2, "level": 19, "type": "typed",
+      "prompt": "The explorer was as quiet as a mouse. What word signals the simile?",
+      "accepted": ["as"], "answer_text": "As",
+      "explanation": "The word \"as\" compares the explorer's quietness to a mouse.",
+      "hint": "It is the word before \"quiet\".", "time_limit": 30, "points": 15
+    },
+    {
+      "question_id": "simile_20", "figure": "simile", "session": 2, "level": 20, "type": "typed2",
+      "prompt": "The Tagongon trees swayed like dancers in the wind. What two things are being compared?",
+      "accepted": [["trees", "dancers"], ["tagongon trees", "dancers"]],
+      "answer_text": "Trees and dancers",
+      "explanation": "The trees are compared to dancers because they sway and move in the wind.",
+      "hint": "One thing is in the forest; the other moves to music.", "time_limit": 30, "points": 15
+    },
+    {
+      "question_id": "simile_21", "figure": "simile", "session": 3, "level": 21, "type": "arrange",
+      "prompt": "Construct your own sentence using a simile with the words \"like\" or \"as\".",
+      "tiles": ["The sun", "was", "as bright", "as gold"],
+      "answer_text": "The sun was as bright as gold.",
+      "accepted_texts": ["the sun was as bright as gold"],
+      "explanation": "The sun is compared to gold using the word \"as\" to describe its brightness.",
+      "hint": "Start with the thing being described: The sun.", "time_limit": 30, "points": 20
+    },
+    {
+      "question_id": "simile_22", "figure": "simile", "session": 3, "level": 22, "type": "arrange",
+      "prompt": "Construct your own sentence using a simile with the words \"like\" or \"as\".",
+      "tiles": ["The river", "flowed", "like", "a ribbon"],
+      "answer_text": "The river flowed like a ribbon.",
+      "accepted_texts": ["the river flowed like a ribbon"],
+      "explanation": "The river is compared to a ribbon using the word \"like.\"",
+      "hint": "The river moves, and the comparison comes after the verb.", "time_limit": 30, "points": 20
+    },
+    {
+      "question_id": "simile_23", "figure": "simile", "session": 3, "level": 23, "type": "arrange",
+      "prompt": "Construct your own sentence using a simile with the words \"like\" or \"as\".",
+      "tiles": ["The coconut tree", "is", "as tall", "as", "a house"],
+      "answer_text": "The coconut tree is as tall as a house.",
+      "accepted_texts": ["the coconut tree is as tall as a house"],
+      "explanation": "The height of the coconut tree is compared to the height of a house.",
+      "hint": "The pattern is \"as tall as\".", "time_limit": 30, "points": 20
+    },
+    {
+      "question_id": "simile_24", "figure": "simile", "session": 3, "level": 24, "type": "arrange",
+      "prompt": "Construct your own sentence using a simile with the words \"like\" or \"as\".",
+      "tiles": ["The clouds", "are", "soft", "like", "cotton"],
+      "answer_text": "The clouds are soft like cotton.",
+      "accepted_texts": ["the clouds are soft like cotton"],
+      "explanation": "The clouds are compared to cotton to describe their soft appearance.",
+      "hint": "The describing word comes before \"like\".", "time_limit": 30, "points": 20
+    },
+    {
+      "question_id": "simile_25", "figure": "simile", "session": 3, "level": 25, "type": "arrange",
+      "prompt": "Construct your own sentence using a simile with the words \"like\" or \"as\".",
+      "tiles": ["The explorer", "was", "as brave", "as", "a lion"],
+      "answer_text": "The explorer was as brave as a lion.",
+      "accepted_texts": ["the explorer was as brave as a lion"],
+      "explanation": "The explorer's bravery is compared to a lion's bravery.",
+      "hint": "Use the pattern \"as brave as\".", "time_limit": 30, "points": 20
+    },
+    {
+      "question_id": "simile_26", "figure": "simile", "session": 3, "level": 26, "type": "arrange",
+      "prompt": "Construct your own sentence using a simile with the words \"like\" or \"as\".",
+      "tiles": ["The bamboo", "is", "straight", "like", "a ruler"],
+      "answer_text": "The bamboo is straight like a ruler.",
+      "accepted_texts": ["the bamboo is straight like a ruler"],
+      "explanation": "The bamboo is compared to a ruler because both can be straight.",
+      "hint": "The bamboo is the subject, and \"straight\" describes it.", "time_limit": 30, "points": 20
+    },
+    {
+      "question_id": "simile_27", "figure": "simile", "session": 3, "level": 27, "type": "arrange",
+      "prompt": "Construct your own sentence using a simile with the words \"like\" or \"as\".",
+      "tiles": ["The river water", "was", "as clear", "as", "glass"],
+      "answer_text": "The river water was as clear as glass.",
+      "accepted_texts": ["the river water was as clear as glass"],
+      "explanation": "The river water is compared to glass to describe its clarity.",
+      "hint": "Use the pattern \"as clear as\".", "time_limit": 30, "points": 20
+    },
+    {
+      "question_id": "simile_28", "figure": "simile", "session": 3, "level": 28, "type": "arrange",
+      "prompt": "Construct your own sentence using a simile with the words \"like\" or \"as\".",
+      "tiles": ["The river", "was", "as clear", "as crystal"],
+      "answer_text": "The river was as clear as crystal.",
+      "accepted_texts": ["the river was as clear as crystal"],
+      "explanation": "The river is compared to crystal because both can appear clear and transparent.",
+      "hint": "The comparison word is \"as\", and the second thing is crystal.", "time_limit": 30, "points": 20
+    },
+    {
+      "question_id": "simile_29", "figure": "simile", "session": 3, "level": 29, "type": "arrange",
+      "prompt": "Construct your own sentence using a simile with the words \"like\" or \"as\".",
+      "tiles": ["The hills", "are", "like", "green blankets"],
+      "answer_text": "The hills are like green blankets.",
+      "accepted_texts": ["the hills are like green blankets"],
+      "explanation": "The hills are compared to green blankets because their green covering resembles a blanket.",
+      "hint": "This one uses \"like\", not \"as\".", "time_limit": 30, "points": 20
+    },
+    {
+      "question_id": "simile_30", "figure": "simile", "session": 3, "level": 30, "type": "arrange",
+      "prompt": "Construct your own sentence using a simile with the words \"like\" or \"as\".",
+      "tiles": ["Mara", "was", "as quiet", "as", "a mouse"],
+      "answer_text": "Mara was as quiet as a mouse.",
+      "accepted_texts": ["mara was as quiet as a mouse"],
+      "explanation": "Mara's quietness is compared to a mouse's quiet behavior using the word \"as.\"",
+      "hint": "Start with the person's name.", "time_limit": 30, "points": 20
+    }
+  ]
+}

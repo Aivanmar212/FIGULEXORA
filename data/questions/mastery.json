@@ -1,0 +1,48 @@
+{
+  "figure": "mastery",
+  "questions": [
+    {
+      "question_id": "mastery_01", "figure": "mastery", "session": 10, "level": 1, "type": "arrange",
+      "prompt": "Arrange the words to build a simile and repair map piece 1.",
+      "tiles": ["The trees", "are", "as tall as", "towers"],
+      "answer_text": "The trees are as tall as towers.",
+      "accepted_texts": ["the trees are as tall as towers"],
+      "explanation": "The trees are compared to towers using \"as tall as\", so this is a simile.",
+      "hint": "The comparison uses the pattern \"as tall as\".", "time_limit": 10, "points": 25
+    },
+    {
+      "question_id": "mastery_02", "figure": "mastery", "session": 10, "level": 2, "type": "arrange",
+      "prompt": "Arrange the words to build a metaphor and repair map piece 2.",
+      "tiles": ["The Tagongon river", "is", "a mirror"],
+      "answer_text": "The Tagongon river is a mirror.",
+      "accepted_texts": ["the tagongon river is a mirror"],
+      "explanation": "The river is said to BE a mirror, which is a direct comparison and therefore a metaphor.",
+      "hint": "A metaphor says one thing IS another, using \"is\".", "time_limit": 10, "points": 25
+    },
+    {
+      "question_id": "mastery_03", "figure": "mastery", "session": 10, "level": 3, "type": "arrange",
+      "prompt": "Arrange the words to build a personification sentence and repair map piece 3.",
+      "tiles": ["The wind", "whispered", "through the trees"],
+      "answer_text": "The wind whispered through the trees.",
+      "accepted_texts": ["the wind whispered through the trees"],
+      "explanation": "Whispering is a human action given to the wind, so this is personification.",
+      "hint": "A human action is given to something non-human.", "time_limit": 10, "points": 25
+    },
+    {
+      "question_id": "mastery_04", "figure": "mastery", "session": 10, "level": 4, "type": "mcq",
+      "prompt": "Plants are moving gently because of the wind. Which figure of speech fits?",
+      "choices": ["Simile", "Metaphor", "Personification"], "correct_answer": 2,
+      "explanation": "The plants are described as if they move on their own, like living people, so the fit is personification.",
+      "hint": "A non-human thing is given a human-like action.", "time_limit": 10, "points": 25
+    },
+    {
+      "question_id": "mastery_05", "figure": "mastery", "session": 10, "level": 5, "type": "arrange",
+      "prompt": "Arrange the words to build a metaphor and repair the last map piece.",
+      "tiles": ["the", "man", "is", "a giant"],
+      "answer_text": "The man is a giant.",
+      "accepted_texts": ["the man is a giant"],
+      "explanation": "The man is directly called a giant, which is a metaphor.",
+      "hint": "Start with \"The\", then the person, then \"is\".", "time_limit": 10, "points": 25
+    }
+  ]
+}

@@ -1,0 +1,235 @@
+{
+  "figure": "metaphor",
+  "questions": [
+    {
+      "question_id": "metaphor_01", "figure": "metaphor", "session": 4, "level": 1, "type": "mcq",
+      "prompt": "The Tagongon River is a silver ribbon. What figure of speech is used?",
+      "choices": ["Simile", "Metaphor", "Personification"], "correct_answer": 1,
+      "explanation": "The river is directly described as a silver ribbon without using \"like\" or \"as.\"",
+      "hint": "The sentence says one thing IS another, with no \"like\" or \"as\".", "time_limit": 10, "points": 10
+    },
+    {
+      "question_id": "metaphor_02", "figure": "metaphor", "session": 4, "level": 2, "type": "mcq",
+      "prompt": "The boat is a tiny leaf on the river. What two things are compared?",
+      "choices": ["The boat and a leaf", "The river and a leaf", "The fisherman and a boat"], "correct_answer": 0,
+      "explanation": "The boat is compared to a tiny leaf because it looks small on the river.",
+      "hint": "The subject of the sentence is being called something small.", "time_limit": 10, "points": 10
+    },
+    {
+      "question_id": "metaphor_03", "figure": "metaphor", "session": 4, "level": 3, "type": "mcq",
+      "prompt": "The river is a mirror. Which word helps show the metaphor?",
+      "choices": ["River", "Is", "Mirror"], "correct_answer": 1,
+      "explanation": "The word \"is\" directly connects the river to a mirror.",
+      "hint": "A metaphor uses a form of \"to be\" to say one thing is another.", "time_limit": 10, "points": 10
+    },
+    {
+      "question_id": "metaphor_04", "figure": "metaphor", "session": 4, "level": 4, "type": "mcq",
+      "prompt": "The mountain is a giant guarding Tagongon. What figure of speech is used?",
+      "choices": ["Simile", "Metaphor", "Personification"], "correct_answer": 1,
+      "explanation": "The mountain is directly compared to a giant.",
+      "hint": "It calls the mountain a giant, not \"like\" a giant.", "time_limit": 10, "points": 10
+    },
+    {
+      "question_id": "metaphor_05", "figure": "metaphor", "session": 4, "level": 5, "type": "mcq",
+      "prompt": "The green fields are carpets of nature. What two things are compared?",
+      "choices": ["Fields and carpets", "Nature and rivers", "Trees and mountains"], "correct_answer": 0,
+      "explanation": "The green fields are compared to carpets because they cover the ground.",
+      "hint": "The fields are said to be something that covers a floor.", "time_limit": 10, "points": 10
+    },
+    {
+      "question_id": "metaphor_06", "figure": "metaphor", "session": 4, "level": 6, "type": "mcq",
+      "prompt": "The sun is a golden ball in the sky. What figure of speech is used?",
+      "choices": ["Metaphor", "Simile", "Personification"], "correct_answer": 0,
+      "explanation": "The sun is directly described as a golden ball.",
+      "hint": "No \"like\" or \"as\" appears; the sun IS the other thing.", "time_limit": 10, "points": 10
+    },
+    {
+      "question_id": "metaphor_07", "figure": "metaphor", "session": 4, "level": 7, "type": "mcq",
+      "prompt": "The forest is a green blanket over the hills. Which word connects the two things being compared?",
+      "choices": ["Forest", "Is", "Hills"], "correct_answer": 1,
+      "explanation": "The word \"is\" directly compares the forest to a green blanket.",
+      "hint": "Look for the linking verb between the forest and the blanket.", "time_limit": 10, "points": 10
+    },
+    {
+      "question_id": "metaphor_08", "figure": "metaphor", "session": 4, "level": 8, "type": "mcq",
+      "prompt": "The clouds are cotton pillows in the sky. What two things are compared?",
+      "choices": ["Clouds and pillows", "Sky and cotton", "Clouds and trees"], "correct_answer": 0,
+      "explanation": "The clouds are compared to cotton pillows because they look soft and fluffy.",
+      "hint": "The clouds are being called something soft.", "time_limit": 10, "points": 10
+    },
+    {
+      "question_id": "metaphor_09", "figure": "metaphor", "session": 4, "level": 9, "type": "mcq",
+      "prompt": "The river is a road for the boats. What figure of speech is used?",
+      "choices": ["Personification", "Metaphor", "Simile"], "correct_answer": 1,
+      "explanation": "The river is directly compared to a road because boats travel along it.",
+      "hint": "The river IS a road; there is no \"like\" or \"as\".", "time_limit": 10, "points": 10
+    },
+    {
+      "question_id": "metaphor_10", "figure": "metaphor", "session": 4, "level": 10, "type": "mcq",
+      "prompt": "The Tagongon hills are green waves across the land. What two things are compared?",
+      "choices": ["Hills and waves", "Land and rivers", "Trees and boats"], "correct_answer": 0,
+      "explanation": "The hills are compared to waves because their shapes may resemble waves across the land.",
+      "hint": "The hills are being called something that rises and falls.", "time_limit": 10, "points": 10
+    },
+    {
+      "question_id": "metaphor_11", "figure": "metaphor", "session": 5, "level": 11, "type": "typed2",
+      "prompt": "The Tagongon River is a mirror. What two things are compared?",
+      "accepted": [["tagongon river", "mirror"], ["river", "mirror"]], "answer_text": "Tagongon River and mirror",
+      "explanation": "The river is compared to a mirror because its surface can reflect the things around it.",
+      "hint": "The river is called something you can see your face in.", "time_limit": 30, "points": 15
+    },
+    {
+      "question_id": "metaphor_12", "figure": "metaphor", "session": 5, "level": 12, "type": "typed2",
+      "prompt": "The fisherman is a patient hunter. What two things are compared?",
+      "accepted": [["fisherman", "hunter"]], "answer_text": "Fisherman and hunter",
+      "explanation": "The fisherman is compared to a hunter because both search carefully for something.",
+      "hint": "One catches fish; the other hunts animals.", "time_limit": 30, "points": 15
+    },
+    {
+      "question_id": "metaphor_13", "figure": "metaphor", "session": 5, "level": 13, "type": "mcq",
+      "prompt": "The boat is a small bird on the water. What figure of speech is used?",
+      "choices": ["Simile", "Metaphor", "Personification"], "correct_answer": 1,
+      "explanation": "The boat is directly compared to a small bird without using \"like\" or \"as.\"",
+      "hint": "The sentence says the boat IS a bird.", "time_limit": 10, "points": 15
+    },
+    {
+      "question_id": "metaphor_14", "figure": "metaphor", "session": 5, "level": 14, "type": "typed2",
+      "prompt": "The jungle is a green umbrella. What two things are compared?",
+      "accepted": [["jungle", "umbrella"]], "answer_text": "Jungle and umbrella",
+      "explanation": "The jungle is compared to an umbrella because its trees and leaves can provide shade.",
+      "hint": "Both the jungle and this object give shade.", "time_limit": 30, "points": 15
+    },
+    {
+      "question_id": "metaphor_15", "figure": "metaphor", "session": 5, "level": 15, "type": "mcq",
+      "prompt": "The mountain is a giant beside the village. What figure of speech is used?",
+      "choices": ["Simile", "Metaphor", "Personification"], "correct_answer": 1,
+      "explanation": "The mountain is compared to a giant to emphasize its large size.",
+      "hint": "The mountain is called a giant, not \"like\" a giant.", "time_limit": 10, "points": 15
+    },
+    {
+      "question_id": "metaphor_16", "figure": "metaphor", "session": 5, "level": 16, "type": "typed2",
+      "prompt": "The green fields are carpets of nature. What two things are compared?",
+      "accepted": [["green fields", "carpets"], ["fields", "carpets"]], "answer_text": "Green fields and carpets",
+      "explanation": "The fields are compared to carpets because they cover the land with green grass and plants.",
+      "hint": "The fields cover the ground like something you walk on indoors.", "time_limit": 30, "points": 15
+    },
+    {
+      "question_id": "metaphor_17", "figure": "metaphor", "session": 5, "level": 17, "type": "mcq",
+      "prompt": "The sun is a golden ball in the sky. What figure of speech is used?",
+      "choices": ["Metaphor", "Simile", "Personification"], "correct_answer": 0,
+      "explanation": "The sun is directly compared to a golden ball because of its round shape and golden appearance.",
+      "hint": "There is no \"like\" or \"as\" - the sun IS the other thing.", "time_limit": 10, "points": 15
+    },
+    {
+      "question_id": "metaphor_18", "figure": "metaphor", "session": 5, "level": 18, "type": "typed2",
+      "prompt": "The forest is a green blanket over the hills. What two things are compared?",
+      "accepted": [["forest", "green blanket"], ["forest", "blanket"]], "answer_text": "Forest and green blanket",
+      "explanation": "The forest is compared to a green blanket because the trees and plants cover the hills.",
+      "hint": "The forest covers the hills like something warm on a bed.", "time_limit": 30, "points": 15
+    },
+    {
+      "question_id": "metaphor_19", "figure": "metaphor", "session": 5, "level": 19, "type": "typed2",
+      "prompt": "The clouds are cotton pillows in the sky. What two things are compared?",
+      "accepted": [["clouds", "cotton pillows"], ["clouds", "pillows"]], "answer_text": "Clouds and cotton pillows",
+      "explanation": "The clouds are compared to cotton pillows because they look soft and fluffy.",
+      "hint": "Both the clouds and this object look soft.", "time_limit": 30, "points": 15
+    },
+    {
+      "question_id": "metaphor_20", "figure": "metaphor", "session": 5, "level": 20, "type": "mcq",
+      "prompt": "The Tagongon hills are green waves across the land. What figure of speech is used?",
+      "choices": ["Personification", "Simile", "Metaphor"], "correct_answer": 2,
+      "explanation": "The hills are compared to green waves because their shapes rise and fall across the land.",
+      "hint": "The hills ARE waves; there is no \"like\" or \"as\".", "time_limit": 10, "points": 15
+    },
+    {
+      "question_id": "metaphor_21", "figure": "metaphor", "session": 6, "level": 21, "type": "arrange",
+      "prompt": "Arrange the given words in the correct order to form a meaningful metaphor.",
+      "tiles": ["The mountain", "is", "a", "giant", "beside the village"],
+      "answer_text": "The mountain is a giant beside the village.",
+      "accepted_texts": ["the mountain is a giant beside the village"],
+      "explanation": "The mountain is compared to a giant to show its enormous size.",
+      "hint": "Start with the thing being described, then the linking word \"is\".", "time_limit": 30, "points": 20
+    },
+    {
+      "question_id": "metaphor_22", "figure": "metaphor", "session": 6, "level": 22, "type": "arrange",
+      "prompt": "Arrange the given words in the correct order to form a meaningful metaphor.",
+      "tiles": ["The forest", "is", "a", "green blanket", "over the hills"],
+      "answer_text": "The forest is a green blanket over the hills.",
+      "accepted_texts": ["the forest is a green blanket over the hills"],
+      "explanation": "The forest is compared to a green blanket because the trees cover the hills.",
+      "hint": "The phrase \"over the hills\" belongs at the end.", "time_limit": 30, "points": 20
+    },
+    {
+      "question_id": "metaphor_23", "figure": "metaphor", "session": 6, "level": 23, "type": "arrange",
+      "prompt": "Arrange the given words in the correct order to form a meaningful metaphor.",
+      "tiles": ["The sun", "is", "a", "golden ball", "in the sky"],
+      "answer_text": "The sun is a golden ball in the sky.",
+      "accepted_texts": ["the sun is a golden ball in the sky"],
+      "explanation": "The sun is compared to a golden ball because of its round shape and golden color.",
+      "hint": "Where does something in the sky belong in the sentence?", "time_limit": 30, "points": 20
+    },
+    {
+      "question_id": "metaphor_24", "figure": "metaphor", "session": 6, "level": 24, "type": "arrange",
+      "prompt": "Arrange the given words in the correct order to form a meaningful metaphor.",
+      "tiles": ["The fisherman", "is", "a", "patient hunter", "on the river"],
+      "answer_text": "The fisherman is a patient hunter on the river.",
+      "accepted_texts": ["the fisherman is a patient hunter on the river"],
+      "explanation": "The fisherman is compared to a hunter because both search carefully for what they want to catch.",
+      "hint": "The place phrase comes after the comparison.", "time_limit": 30, "points": 20
+    },
+    {
+      "question_id": "metaphor_25", "figure": "metaphor", "session": 6, "level": 25, "type": "arrange",
+      "prompt": "Arrange the given words in the correct order to form a meaningful metaphor.",
+      "tiles": ["The green fields", "are", "carpets", "of nature"],
+      "answer_text": "The green fields are carpets of nature.",
+      "accepted_texts": ["the green fields are carpets of nature"],
+      "explanation": "The green fields are compared to carpets because they cover the land.",
+      "hint": "The fields are plural, so use \"are\".", "time_limit": 30, "points": 20
+    },
+    {
+      "question_id": "metaphor_26", "figure": "metaphor", "session": 6, "level": 26, "type": "arrange",
+      "prompt": "Arrange the given words in the correct order to form a meaningful metaphor.",
+      "tiles": ["The boat", "is", "a", "little leaf", "on the water"],
+      "answer_text": "The boat is a little leaf on the water.",
+      "accepted_texts": ["the boat is a little leaf on the water"],
+      "explanation": "The boat is compared to a little leaf because it appears small as it floats on the water.",
+      "hint": "\"A little leaf\" is one chunk and follows \"is\".", "time_limit": 30, "points": 20
+    },
+    {
+      "question_id": "metaphor_27", "figure": "metaphor", "session": 6, "level": 27, "type": "arrange",
+      "prompt": "Arrange the given words in the correct order to form a meaningful metaphor.",
+      "tiles": ["The river", "is", "a", "highway", "for boats"],
+      "answer_text": "The river is a highway for boats.",
+      "accepted_texts": ["the river is a highway for boats"],
+      "explanation": "The river is compared to a highway because boats use it as a path for traveling.",
+      "hint": "Boats travel on it, so it is like a road.", "time_limit": 30, "points": 20
+    },
+    {
+      "question_id": "metaphor_28", "figure": "metaphor", "session": 6, "level": 28, "type": "arrange",
+      "prompt": "Arrange the given words in the correct order to form a meaningful metaphor.",
+      "tiles": ["The clouds", "are", "cotton pillows", "in the sky"],
+      "answer_text": "The clouds are cotton pillows in the sky.",
+      "accepted_texts": ["the clouds are cotton pillows in the sky"],
+      "explanation": "The clouds are compared to cotton pillows because they look soft and fluffy.",
+      "hint": "The clouds are plural, so use \"are\".", "time_limit": 30, "points": 20
+    },
+    {
+      "question_id": "metaphor_29", "figure": "metaphor", "session": 6, "level": 29, "type": "arrange",
+      "prompt": "Arrange the given words in the correct order to form a meaningful metaphor.",
+      "tiles": ["The Tagongon hills", "are", "green waves", "across the land"],
+      "answer_text": "The Tagongon hills are green waves across the land.",
+      "accepted_texts": ["the tagongon hills are green waves across the land"],
+      "explanation": "The hills are compared to green waves because their shapes rise and fall across the land.",
+      "hint": "\"Across the land\" describes where the waves are.", "time_limit": 30, "points": 20
+    },
+    {
+      "question_id": "metaphor_30", "figure": "metaphor", "session": 6, "level": 30, "type": "arrange",
+      "prompt": "Arrange the given words in the correct order to form a meaningful metaphor.",
+      "tiles": ["My father", "is", "a", "rock", "because he is strong and trustworthy"],
+      "answer_text": "My father is a rock because he is strong and trustworthy.",
+      "accepted_texts": ["my father is a rock because he is strong and trustworthy"],
+      "explanation": "The father is compared to a rock to show that he is strong, dependable, and someone his family can trust.",
+      "hint": "The reason comes last, after \"because\".", "time_limit": 30, "points": 20
+    }
+  ]
+}

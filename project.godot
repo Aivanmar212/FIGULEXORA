@@ -20,6 +20,8 @@ config/icon="res://assets/ui/app_icon.svg"
 [autoload]
 
 SaveService="*res://scripts/services/save_service.gd"
+Content="*res://scripts/data/content.gd"
+ThemeBootstrap="*res://scripts/ui/theme_bootstrap.gd"
 AudioManager="*res://scripts/services/audio_manager.gd"
 
 [display]

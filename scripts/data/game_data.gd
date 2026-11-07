@@ -26,27 +26,31 @@ static func badges() -> Array:
 	]
 
 static func bag_items() -> Array:
-	## Explorer Bag catalog, grouped per the PDF. Statuses come from the save/progress.
+	## Explorer Bag catalog, grouped per the PDF. Statuses are derived from the
+	## live save: "collected" = earned, "next" = available now, "locked" = later.
+	var simile := Progress.cleared("simile")
+	var metaphor := Progress.cleared("metaphor")
+	var person := Progress.cleared("personification")
+	var mastery := Progress.cleared("mastery")
+	var started := SaveService.intro_seen() or Progress.total_cleared() > 0
 	return [
 		{"id": "compass", "group": "ADVENTURE TOOLS", "name": "Compass", "desc": "Helps you find your way.", "status": "collected"},
-		{"id": "map", "group": "ADVENTURE TOOLS", "name": "Adventure Map", "desc": "Shows your journey progress.", "status": "collected"},
-		{"id": "flashlight", "group": "ADVENTURE TOOLS", "name": "Explorer Flashlight", "desc": "Lights dark corners of the trail.", "status": "next"},
+		{"id": "map", "group": "ADVENTURE TOOLS", "name": "Adventure Map", "desc": "Shows your journey progress.", "status": "collected" if started else "next"},
+		{"id": "flashlight", "group": "ADVENTURE TOOLS", "name": "Explorer Flashlight", "desc": "Lights dark corners of the trail.", "status": _bag_status(simile, 10, simile > 0 or started)},
 		{"id": "guide", "group": "ADVENTURE TOOLS", "name": "Language Guide", "desc": "Simile, metaphor and personification in one card.", "status": "collected"},
-		{"id": "card_simile", "group": "LANGUAGE CARDS", "name": "Simile Card", "desc": "Figurative comparisons with like or as.", "status": "collected"},
-		{"id": "card_metaphor", "group": "LANGUAGE CARDS", "name": "Metaphor Card", "desc": "One thing is another.", "status": "next"},
-		{"id": "card_personification", "group": "LANGUAGE CARDS", "name": "Personification Card", "desc": "Human qualities for non-human things.", "status": "locked"},
-		{"id": "token_jungle", "group": "JOURNEY ITEMS", "name": "Jungle Trail Token", "desc": "A token from the Tagongon Jungle Trail.", "status": "collected"},
-		{"id": "token_river", "group": "JOURNEY ITEMS", "name": "River Token", "desc": "A token from the Tagbina River.", "status": "collected"},
-		{"id": "helicopter", "group": "JOURNEY ITEMS", "name": "Helicopter Part", "desc": "Help fix the ride home.", "status": "next"},
-		{"id": "map_pieces", "group": "JOURNEY ITEMS", "name": "Map Pieces", "desc": "Complete the torn map!", "status": "locked"},
+		{"id": "card_simile", "group": "LANGUAGE CARDS", "name": "Simile Card", "desc": "Figurative comparisons with like or as.", "status": _bag_status(simile, 30, true)},
+		{"id": "card_metaphor", "group": "LANGUAGE CARDS", "name": "Metaphor Card", "desc": "One thing is another.", "status": _bag_status(metaphor, 30, Progress.region_unlocked("metaphor"))},
+		{"id": "card_personification", "group": "LANGUAGE CARDS", "name": "Personification Card", "desc": "Human qualities for non-human things.", "status": _bag_status(person, 30, Progress.region_unlocked("personification"))},
+		{"id": "token_jungle", "group": "JOURNEY ITEMS", "name": "Jungle Trail Token", "desc": "A token from the Tagongon Jungle Trail.", "status": _bag_status(simile, 30, started)},
+		{"id": "token_river", "group": "JOURNEY ITEMS", "name": "River Token", "desc": "A token from the Tagbina River.", "status": _bag_status(metaphor, 30, Progress.region_unlocked("metaphor"))},
+		{"id": "helicopter", "group": "JOURNEY ITEMS", "name": "Helicopter Part", "desc": "Help fix the ride home.", "status": _bag_status(person, 30, Progress.region_unlocked("personification"))},
+		{"id": "map_pieces", "group": "JOURNEY ITEMS", "name": "Map Pieces", "desc": "Complete the torn map!", "status": _bag_status(mastery, 5, Progress.region_unlocked("mastery"))},
 	]
 
+static func _bag_status(cleared: int, target: int, available: bool) -> String:
+	if cleared >= target:
+		return "collected"
+	return "next" if available else "locked"
+
 static func badge_earned(id: String) -> bool:
-	var p = SaveService.progress_summary()
-	match id:
-		"badge_rookie":
-			return int(p.get("correct", 0)) >= 15
-		_:
-			# Per-figure completion ledgers land in Phase 4 (save schema v2). Until then,
-			# these badges stay visibly locked with their real earning conditions.
-			return false
+	return SaveService.badge_earned(id)

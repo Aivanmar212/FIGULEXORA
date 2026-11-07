@@ -5,13 +5,32 @@ extends Node
 
 var _failures := 0
 var _checks := 0
+var _elapsed := 0.0
+var _done := false
 
 func _ready() -> void:
 	# Dev-only harness; inert unless launched with -- --flow-test.
 	if OS.get_cmdline_user_args().find("--flow-test") == -1:
 		set_process(false)
 		return
+	# Keep the harness alive across scene swaps: hand "current scene" status to an
+	# empty anchor, deferred because root is still setting up children in _ready().
+	_bootstrap.call_deferred()
+
+func _bootstrap() -> void:
+	var anchor := Node.new()
+	anchor.name = "FlowTestAnchor"
+	get_tree().root.add_child(anchor)
+	get_tree().current_scene = anchor
 	_run()
+
+func _process(delta: float) -> void:
+	if _done:
+		return
+	_elapsed += delta
+	if _elapsed > 150.0:
+		print("FLOW TEST FAIL: watchdog timeout (a step never completed)")
+		get_tree().quit(2)
 
 func _check(cond: bool, label: String) -> void:
 	_checks += 1
@@ -107,4 +126,5 @@ func _run() -> void:
 	_check(SaveService.points() == 0 and SaveService.correct() == 0, "save reset restores zeros")
 
 	print("FLOW TEST SUMMARY: %d checks, %d failed" % [_checks, _failures])
+	_done = true
 	get_tree().quit(0 if _failures == 0 else 1)

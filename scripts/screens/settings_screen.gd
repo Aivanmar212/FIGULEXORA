@@ -213,16 +213,18 @@ func _open_category_panel() -> void:
 	box.add_theme_constant_override("separation", 12)
 	panel.add_child(box)
 	box.add_child(UIKit.make_label("CATEGORY LEVELS", 38, UIKit.NAVY))
-	# Real per-figure ledgers land with the Phase-4 save schema; until then every track reads 0/30 (or 0/5) — never faked.
-	for entry in [["SIMILE", 0, 30, UIKit.JUNGLE], ["METAPHOR", 0, 30, UIKit.SKY], ["PERSONIFICATION", 0, 30, UIKit.ORANGE], ["MASTERY", 0, 5, UIKit.GOLD]]:
+	# Live per-figure ledgers from the M3 save schema.
+	for entry in [["SIMILE", "simile", 30, UIKit.JUNGLE], ["METAPHOR", "metaphor", 30, UIKit.SKY], ["PERSONIFICATION", "personification", 30, UIKit.ORANGE], ["MASTERY", "mastery", 5, UIKit.GOLD]]:
 		var line := HBoxContainer.new()
 		line.add_theme_constant_override("separation", 14)
 		var name := UIKit.make_label(String(entry[0]), 24, UIKit.INK, HORIZONTAL_ALIGNMENT_LEFT)
 		name.custom_minimum_size = Vector2(240, 0)
 		line.add_child(name)
-		line.add_child(UIKit.make_progress_bar(int(entry[1]), int(entry[2]), entry[3] as Color))
+		var cleared := Progress.cleared(String(entry[1]))
+		line.add_child(UIKit.make_progress_bar(cleared, int(entry[2]), entry[3] as Color))
+		line.add_child(UIKit.make_label("%d / %d" % [cleared, int(entry[2])], 22, UIKit.NAVY, HORIZONTAL_ALIGNMENT_RIGHT))
 		box.add_child(line)
-	box.add_child(UIKit.make_label("Per-category totals are wired to your save in Phase 4.", 19, UIKit.INK))
+	box.add_child(UIKit.make_label("Category levels mirror your live save.", 19, UIKit.INK))
 	var close := UIKit.make_button("GOT IT!", "green", 30)
 	close.pressed.connect(func(): AudioManager.play_close(); overlay.queue_free())
 	box.add_child(close)

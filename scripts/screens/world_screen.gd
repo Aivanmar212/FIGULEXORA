@@ -296,38 +296,61 @@ func _build_hud() -> void:
 	hint.offset_top = 42
 	root.add_child(hint)
 
-	# YOUR JOURNEY panel, bottom-left
+	# MISSION BRIEFING, top-centre under the banner (verbatim session-1 intro)
+	var intro_lines: Array = Content.session(1).get("learn", {}).get("intro", [])
+	var brief := UIKit.make_parchment()
+	brief.set_anchors_preset(Control.PRESET_CENTER_TOP)
+	brief.offset_left = -520
+	brief.offset_right = 520
+	brief.offset_top = 108
+	brief.offset_bottom = 290
+	var bbox := VBoxContainer.new()
+	bbox.add_theme_constant_override("separation", 4)
+	brief.add_child(bbox)
+	bbox.add_child(UIKit.make_label("MISSION BRIEFING", 22, UIKit.WOOD_MID))
+	bbox.add_child(UIKit.wrap_label(String(intro_lines[1]) if intro_lines.size() > 1 else "Help the survivors find their way home.", 20, UIKit.INK))
+	root.add_child(brief)
+
+	# YOUR JOURNEY panel, bottom-left (live lock chain)
 	var journey := UIKit.make_parchment()
 	var jbox := VBoxContainer.new()
 	jbox.add_theme_constant_override("separation", 6)
 	jbox.add_child(UIKit.make_label("YOUR JOURNEY", 28, UIKit.NAVY))
-	jbox.add_child(UIKit.make_label("SIMILE ●     METAPHOR ○\nPERSONIFICATION ○     MASTERY ○", 26, UIKit.INK, HORIZONTAL_ALIGNMENT_LEFT))
-	jbox.add_child(UIKit.make_label("0 / 30 LEVELS", 22, UIKit.INK, HORIZONTAL_ALIGNMENT_LEFT))
+	var journey_row := HBoxContainer.new()
+	journey_row.add_theme_constant_override("separation", 8)
+	for pair in [["simile", "SIMILE", UIKit.JUNGLE], ["metaphor", "METAPHOR", UIKit.SKY], ["personification", "PERSONIFICATION", UIKit.ORANGE], ["mastery", "MASTERY", UIKit.GOLD]]:
+		var figure := String(pair[0])
+		var state := Progress.region_state(figure)
+		var glyph := "★" if state == "complete" else ("●" if state == "open" else "○")
+		journey_row.add_child(UIKit.make_chip("%s %s" % [glyph, pair[1]], pair[2] as Color, 16))
+	jbox.add_child(journey_row)
+	jbox.add_child(UIKit.make_label("%d / %d CHALLENGES CLEARED" % [Progress.total_cleared(), Progress.total_questions()], 22, UIKit.INK, HORIZONTAL_ALIGNMENT_LEFT))
 	journey.add_child(jbox)
 	journey.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
 	journey.offset_left = 40
 	journey.offset_bottom = -34
-	journey.offset_top = -214
-	journey.offset_right = 440
+	journey.offset_top = -216
+	journey.offset_right = 900
 	root.add_child(journey)
 
 	# Start mission + home, bottom-right / bottom-center
 	var cta_bar := HBoxContainer.new()
 	cta_bar.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
-	cta_bar.offset_left = -1010
+	cta_bar.offset_left = -1060
 	cta_bar.offset_right = -40
 	cta_bar.offset_top = -156
 	cta_bar.offset_bottom = -34
 	cta_bar.alignment = BoxContainer.ALIGNMENT_END
 	cta_bar.add_theme_constant_override("separation", 18)
 	var home_btn := UIKit.make_button("HOME", "blue", 30)
+	home_btn.name = "HomeButton"
 	home_btn.custom_minimum_size = Vector2(200, 96)
-	home_btn.pressed.connect(func(): get_tree().change_scene_to_file("res://scenes/home/home.tscn"))
+	home_btn.pressed.connect(func(): AudioManager.play_close(); get_tree().change_scene_to_file("res://scenes/home/home.tscn"))
 	cta_bar.add_child(home_btn)
-	var mission_btn := UIKit.make_button("START SIMILE MISSION — LEVEL 1", "orange", 32)
+	var mission_btn := UIKit.make_button("CONTINUE TO THE MAP", "orange", 32)
 	mission_btn.name = "StartMissionButton"
 	mission_btn.custom_minimum_size = Vector2(520, 116)
-	mission_btn.pressed.connect(func(): get_tree().change_scene_to_file("res://scenes/play/play.tscn"))
+	mission_btn.pressed.connect(func(): AudioManager.play_select(); get_tree().change_scene_to_file("res://scenes/world_map/world_map.tscn"))
 	cta_bar.add_child(mission_btn)
 	root.add_child(cta_bar)
 

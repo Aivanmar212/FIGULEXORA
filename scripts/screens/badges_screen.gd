@@ -1,7 +1,7 @@
 class_name BadgesScreen
 extends FigulexoraScreen
 ## MY BADGES — the five badges (PDF names, ratified D-11). Earned/locked from the save.
-## Rookie Helper earns at 15 correct (real now); figure badges wire to the Phase-4 ledgers.
+## Every badge is evaluated from the live M3 save (missions, correct answers, mastery).
 
 func _ready() -> void:
 	super()
@@ -32,7 +32,7 @@ func _ready() -> void:
 
 	var earned_count := 0
 	for badge in GameData.badges():
-		if GameData.badge_earned(String(badge["id"])):
+		if SaveService.badge_earned(String(badge["id"])):
 			earned_count += 1
 	var medallion := UIKit.make_chip("BADGES EARNED:  %d / 5" % earned_count, UIKit.GOLD)
 	var row := HBoxContainer.new()
@@ -50,7 +50,7 @@ func _ready() -> void:
 		grid.add_child(_badge_card(badge))
 
 func _badge_card(badge: Dictionary) -> PanelContainer:
-	var earned := GameData.badge_earned(String(badge["id"]))
+	var earned := SaveService.badge_earned(String(badge["id"]))
 	var card := UIKit.make_parchment()
 	card.custom_minimum_size = Vector2(310, 400)
 	card.size_flags_horizontal = Control.SIZE_EXPAND_FILL

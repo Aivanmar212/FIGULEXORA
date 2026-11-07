@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1080" width="1920" height="1080">
+  <defs>
+    <linearGradient id="paper" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#F9F0D8"/><stop offset="0.6" stop-color="#F1E1B8"/><stop offset="1" stop-color="#E2C994"/>
+    </linearGradient>
+    <linearGradient id="water" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#BFEAF7"/><stop offset="0.45" stop-color="#5FB6E8"/><stop offset="1" stop-color="#2E8BD0"/>
+    </linearGradient>
+  </defs>
+  <rect width="1920" height="1080" fill="#2E8BD0"/>
+  <rect x="56" y="46" width="1808" height="988" rx="46" fill="url(#paper)" stroke="#4A2C14" stroke-width="16"/>
+  <rect x="88" y="78" width="1744" height="924" rx="34" fill="none" stroke="#C9A85C" stroke-width="5" stroke-dasharray="14 14"/>
+
+  <!-- river banks -->
+  <path d="M90 250 Q 400 160 720 300 Q 1040 440 1360 330 Q 1600 250 1830 330 L 1830 1080 L 90 1080 Z" fill="#3FA34D"/>
+  <path d="M90 250 Q 400 160 720 300 Q 1040 440 1360 330 Q 1600 250 1830 330" fill="none" stroke="#237347" stroke-width="18"/>
+  <path d="M90 420 Q 380 330 700 450 Q 1020 580 1340 470 Q 1580 390 1830 470 L 1830 760 Q 1600 690 1340 770 Q 1020 870 700 740 Q 380 620 90 710 Z" fill="url(#water)" stroke="#1C6E9E" stroke-width="10"/>
+  <path d="M90 470 Q 380 380 700 500 Q 1020 630 1340 520 Q 1580 440 1830 520" fill="none" stroke="#DFF3FF" stroke-width="5" opacity="0.5"/>
+  <path d="M90 650 Q 380 560 700 680 Q 1020 800 1340 690 Q 1580 620 1830 700" fill="none" stroke="#DFF3FF" stroke-width="5" opacity="0.4"/>
+  <!-- rapids rocks -->
+  <g fill="#8D99A4" stroke="#4B5560" stroke-width="6">
+    <ellipse cx="420" cy="560" rx="54" ry="30"/><ellipse cx="520" cy="620" rx="36" ry="22"/>
+    <ellipse cx="1180" cy="620" rx="60" ry="32"/><ellipse cx="1290" cy="680" rx="40" ry="24"/>
+    <ellipse cx="820" cy="700" rx="46" ry="26"/>
+  </g>
+  <!-- bottom bank -->
+  <path d="M90 760 Q 340 700 620 780 Q 960 880 1300 790 Q 1580 716 1830 800 L 1830 1080 L 90 1080 Z" fill="#2C7F43"/>
+  <g fill="#5FC06A" opacity="0.6">
+    <circle cx="260" cy="930" r="72"/><circle cx="470" cy="880" r="56"/><circle cx="700" cy="950" r="66"/>
+    <circle cx="960" cy="900" r="58"/><circle cx="1200" cy="950" r="70"/><circle cx="1440" cy="900" r="56"/>
+  </g>
+
+  <!-- banana / bamboo banks -->
+  <g stroke="#237347" stroke-width="10" fill="none" stroke-linecap="round">
+    <path d="M180 300 q 60 -40 110 20 q -50 40 -110 10"/>
+    <path d="M230 330 q 80 -20 120 40 q -60 30 -120 4"/>
+    <path d="M1660 380 q -60 -40 -110 20 q 50 40 110 10"/>
+    <path d="M1620 410 q -80 -20 -120 40 q 60 30 120 4"/>
+  </g>
+
+  <!-- boat and fisherman -->
+  <g transform="translate(700,560)">
+    <path d="M-110 30 Q 0 92 110 30 L 86 66 Q 0 110 -86 66 Z" fill="#A0622D" stroke="#4A2C14" stroke-width="7"/>
+    <rect x="-6" y="-70" width="10" height="100" fill="#6B4220"/>
+    <path d="M10 -60 Q 84 -20 10 18 Z" fill="#F7E1B8" stroke="#8A5A2B" stroke-width="5"/>
+    <circle cx="-46" cy="-10" r="20" fill="#EFC298" stroke="#4A2C14" stroke-width="5"/>
+    <path d="M-66 12 q 20 -16 40 0 l 8 34 q -28 16 -56 0 Z" fill="#2E5FA3" stroke="#4A2C14" stroke-width="5"/>
+    <path d="M-62 22 q -40 8 -62 38" stroke="#4A2C14" stroke-width="4" fill="none"/>
+  </g>
+
+  <!-- fish silhouettes -->
+  <g fill="#2E8BD0" opacity="0.55">
+    <path d="M340 500 q 18 -16 36 0 q -18 16 -36 0 Z M374 500 l 14 -12 v 24 Z"/>
+    <path d="M1500 620 q 18 -16 36 0 q -18 16 -36 0 Z M1534 620 l 14 -12 v 24 Z"/>
+    <path d="M1020 470 q 18 -16 36 0 q -18 16 -36 0 Z M1054 470 l 14 -12 v 24 Z"/>
+  </g>
+
+  <!-- reeds -->
+  <g stroke="#1E5C34" stroke-width="7" fill="none" stroke-linecap="round">
+    <path d="M150 800 q 10 -70 4 -110"/><path d="M188 810 q 14 -60 10 -96"/><path d="M1700 830 q -10 -70 -4 -110"/><path d="M1740 840 q -14 -60 -10 -96"/>
+  </g>
+</svg>

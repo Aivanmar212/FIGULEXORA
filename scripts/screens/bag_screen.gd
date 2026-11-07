@@ -48,7 +48,7 @@ func _ready() -> void:
 	for item in GameData.bag_items():
 		if String(item["status"]) == "collected":
 			collected += 1
-	var footer := UIKit.make_label("Items collected: %d / %d · unlocks sync with progress in Phase 4." % [collected, GameData.bag_items().size()], 20, Color("#DFF3FF", 0.75))
+	var footer := UIKit.make_label("Items collected: %d / %d · items unlock as you clear missions." % [collected, GameData.bag_items().size()], 20, Color("#DFF3FF", 0.75))
 	column.add_child(footer)
 
 func _item_card(item: Dictionary) -> PanelContainer:

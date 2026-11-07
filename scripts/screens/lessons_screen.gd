@@ -167,8 +167,8 @@ func _on_next() -> void:
 	if _page < PAGES.size() - 1:
 		_show_page(_page + 1)
 		return
-	# Lessons complete — mark the story beat and hand off to the crash site.
-	SaveService.set_story_complete(true)
+	# Lessons complete — mark the briefing as seen and hand off to the crash site.
+	SaveService.set_intro_seen(true)
 	AudioManager.play_complete()
 	change_scene("res://scenes/world/world.tscn")
 

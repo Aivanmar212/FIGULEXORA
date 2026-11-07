@@ -1,0 +1,24 @@
+class_name Flow
+extends RefCounted
+## Tiny cross-scene navigation state (no autoload, no serialization).
+## Set by the map/hub before opening a learning screen; read by that screen.
+
+static var figure := "simile"
+static var session_index := 1
+static var entry_level := 0          # 0 = start at the first uncleared level
+static var return_scene := "res://scenes/world_map/world_map.tscn"
+
+static func set_session(session_number: int) -> void:
+	session_index = session_number
+	var sess: Dictionary = Content.session(session_number)
+	if not sess.is_empty():
+		figure = String(sess.get("figure", figure))
+
+static func session() -> Dictionary:
+	return Content.session(session_index)
+
+static func session_number() -> int:
+	return session_index
+
+static func clear_entry() -> void:
+	entry_level = 0

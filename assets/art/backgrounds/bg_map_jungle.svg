@@ -1,0 +1,84 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1080" width="1920" height="1080">
+  <defs>
+    <linearGradient id="paper" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#F9F0D8"/><stop offset="0.6" stop-color="#F1E1B8"/><stop offset="1" stop-color="#E2C994"/>
+    </linearGradient>
+    <radialGradient id="pool" cx="0.5" cy="0.5" r="0.6">
+      <stop offset="0" stop-color="#BFEAF7"/><stop offset="1" stop-color="#5BB8DE"/>
+    </radialGradient>
+    <linearGradient id="fall" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#E8FAFF"/><stop offset="1" stop-color="#8FD3F4"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="1920" height="1080" fill="#2E8BD0"/>
+  <rect x="56" y="46" width="1808" height="988" rx="46" fill="url(#paper)" stroke="#4A2C14" stroke-width="16"/>
+  <rect x="88" y="78" width="1744" height="924" rx="34" fill="none" stroke="#C9A85C" stroke-width="5" stroke-dasharray="14 14"/>
+
+  <!-- jungle ground masses -->
+  <path d="M120 1000 Q 150 760 320 660 Q 470 570 620 620 Q 760 520 940 570 Q 1100 500 1200 610 Q 1380 600 1450 760 Q 1560 840 1620 1000 Z" fill="#2C7F43" opacity="0.9"/>
+  <path d="M120 1000 Q 200 820 380 760 Q 540 700 700 760 Q 860 700 1020 760 Q 1180 700 1330 790 Q 1450 850 1500 1000 Z" fill="#3FA34D"/>
+  <g fill="#5FC06A" opacity="0.55">
+    <circle cx="300" cy="880" r="70"/><circle cx="470" cy="820" r="58"/><circle cx="640" cy="900" r="66"/>
+    <circle cx="820" cy="840" r="54"/><circle cx="1000" cy="880" r="70"/><circle cx="1180" cy="830" r="58"/>
+    <circle cx="1340" cy="900" r="64"/>
+  </g>
+
+  <!-- winding trail -->
+  <path d="M250 930 Q 330 800 470 806 Q 620 812 700 730 Q 780 650 900 676 Q 1020 700 1100 610 Q 1180 520 1310 548 Q 1430 574 1460 470 Q 1490 366 1370 330 Q 1250 296 1190 220"
+        fill="none" stroke="#C99B5A" stroke-width="46" stroke-linecap="round"/>
+  <path d="M250 930 Q 330 800 470 806 Q 620 812 700 730 Q 780 650 900 676 Q 1020 700 1100 610 Q 1180 520 1310 548 Q 1430 574 1460 470 Q 1490 366 1370 330 Q 1250 296 1190 220"
+        fill="none" stroke="#7A4A21" stroke-width="8" stroke-dasharray="6 26" stroke-linecap="round" opacity="0.55"/>
+
+  <!-- waterfall, top-right -->
+  <g>
+    <path d="M1520 120 Q 1600 140 1620 240 L 1670 240 Q 1650 130 1570 104 Z" fill="#8A9AA5" stroke="#4B5560" stroke-width="7"/>
+    <path d="M1618 210 Q 1610 320 1596 420 L 1668 430 Q 1676 320 1670 212 Z" fill="url(#fall)" stroke="#4B8FB8" stroke-width="6"/>
+    <ellipse cx="1632" cy="452" rx="120" ry="46" fill="url(#pool)" stroke="#4B8FB8" stroke-width="7"/>
+    <path d="M1540 440 q 40 -18 90 0 M1580 470 q 50 -16 100 4" stroke="#FFFFFF" stroke-width="6" fill="none" opacity="0.55"/>
+  </g>
+
+  <!-- hut on stilts -->
+  <g transform="translate(1460,710)">
+    <rect x="0" y="70" width="170" height="90" fill="#F1D9A8" stroke="#5C3A1E" stroke-width="7"/>
+    <path d="M-24 74 L 85 -4 L 196 74 Z" fill="#B5543A" stroke="#5C3A1E" stroke-width="7"/>
+    <rect x="18" y="96" width="34" height="40" fill="#5C3A1E"/>
+    <rect x="112" y="96" width="34" height="40" fill="#5C3A1E"/>
+    <rect x="16" y="160" width="12" height="80" fill="#6B4220"/>
+    <rect x="140" y="160" width="12" height="80" fill="#6B4220"/>
+  </g>
+
+  <!-- toucan -->
+  <g transform="translate(1300,180) rotate(-8)">
+    <ellipse cx="0" cy="0" rx="40" ry="28" fill="#2B2B2B"/>
+    <circle cx="28" cy="-18" r="18" fill="#2B2B2B"/>
+    <path d="M42 -22 q 40 2 54 22 q -34 8 -56 -6 Z" fill="#F2A33C" stroke="#8A5A2B" stroke-width="5"/>
+    <circle cx="34" cy="-24" r="4" fill="#FFFFFF"/>
+  </g>
+
+  <!-- monkey -->
+  <g transform="translate(330,300)">
+    <circle cx="0" cy="0" r="40" fill="#8A5A2B"/>
+    <circle cx="0" cy="4" r="28" fill="#D9AE7A"/>
+    <circle cx="-34" cy="-24" r="14" fill="#8A5A2B"/><circle cx="34" cy="-24" r="14" fill="#8A5A2B"/>
+    <circle cx="-10" cy="-4" r="5" fill="#2A2418"/><circle cx="10" cy="-4" r="5" fill="#2A2418"/>
+    <path d="M-10 14 q 10 8 20 0" stroke="#2A2418" stroke-width="3" fill="none"/>
+  </g>
+
+  <!-- signpost start -->
+  <g transform="translate(170,860)">
+    <rect x="34" y="0" width="14" height="150" fill="#6B4220"/>
+    <path d="M-10 6 H 100 L 124 28 L 100 50 H -10 Z" fill="#B07B3F" stroke="#4A2C14" stroke-width="6"/>
+  </g>
+
+  <!-- foliage edges -->
+  <g fill="#237347" opacity="0.9">
+    <path d="M56 200 q 60 -70 120 0 q -30 60 -120 46 Z"/>
+    <path d="M56 360 q 80 -60 140 10 q -50 54 -140 36 Z"/>
+    <path d="M1760 700 q 60 -60 100 10 q -40 56 -100 36 Z"/>
+    <path d="M1700 900 q 80 -50 140 12 q -50 50 -140 32 Z"/>
+  </g>
+  <g stroke="#4A2C14" stroke-width="18" fill="none" opacity="0.4">
+    <rect x="56" y="46" width="1808" height="988" rx="46"/>
+  </g>
+</svg>

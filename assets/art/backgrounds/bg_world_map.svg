@@ -1,0 +1,107 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1080" width="1920" height="1080">
+  <defs>
+    <linearGradient id="sea" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#8FD3F4"/><stop offset="0.5" stop-color="#5FB6E8"/><stop offset="1" stop-color="#2E8BD0"/>
+    </linearGradient>
+    <linearGradient id="paper" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#F8EFD6"/><stop offset="0.55" stop-color="#F1E2BA"/><stop offset="1" stop-color="#E4CF9C"/>
+    </linearGradient>
+    <linearGradient id="jungle" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#5FBF63"/><stop offset="1" stop-color="#2C7F43"/>
+    </linearGradient>
+    <linearGradient id="river" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#9BD9F5"/><stop offset="0.5" stop-color="#5FB6E8"/><stop offset="1" stop-color="#3C97CF"/>
+    </linearGradient>
+    <radialGradient id="sand" cx="0.5" cy="0.5" r="0.6">
+      <stop offset="0" stop-color="#F8E7B0"/><stop offset="1" stop-color="#E8CE8A"/>
+    </radialGradient>
+  </defs>
+
+  <!-- sea -->
+  <rect width="1920" height="1080" fill="url(#sea)"/>
+  <!-- Y2K wave bands -->
+  <g opacity="0.25" fill="#FFFFFF">
+    <path d="M0 120 Q 240 60 480 120 T 960 120 T 1440 120 T 1920 120 V 180 Q 1680 240 1440 180 T 960 180 T 480 180 T 0 180 Z"/>
+    <path d="M0 960 Q 240 900 480 960 T 960 960 T 1440 960 T 1920 960 V 1020 Q 1680 1080 1440 1020 T 960 1020 T 480 1020 T 0 1020 Z"/>
+  </g>
+
+  <!-- island shadow -->
+  <path d="M300 640 Q 250 470 390 388 Q 520 306 700 330 Q 820 236 1010 268 Q 1170 190 1318 300 Q 1462 260 1552 372 Q 1690 424 1666 566 Q 1748 686 1630 776 Q 1560 906 1402 882 Q 1272 972 1104 900 Q 952 962 824 878 Q 660 902 586 796 Q 430 792 388 682 Q 316 706 300 640 Z"
+        fill="#1C6E9E" opacity="0.35" transform="translate(16,22)"/>
+  <!-- island -->
+  <path d="M300 640 Q 250 470 390 388 Q 520 306 700 330 Q 820 236 1010 268 Q 1170 190 1318 300 Q 1462 260 1552 372 Q 1690 424 1666 566 Q 1748 686 1630 776 Q 1560 906 1402 882 Q 1272 972 1104 900 Q 952 962 824 878 Q 660 902 586 796 Q 430 792 388 682 Q 316 706 300 640 Z"
+        fill="url(#paper)" stroke="#8A5A2B" stroke-width="14" stroke-linejoin="round"/>
+
+  <!-- sandy rim -->
+  <path d="M330 646 Q 286 486 414 410 Q 534 336 700 358 Q 818 266 1006 296 Q 1164 222 1304 326 Q 1436 288 1520 388 Q 1644 436 1624 566 Q 1698 676 1594 756 Q 1530 868 1394 850 Q 1268 934 1110 866 Q 960 924 840 848 Q 690 868 620 772 Q 470 770 432 670 Q 360 690 330 646 Z"
+        fill="none" stroke="#F5DE9E" stroke-width="26" opacity="0.85"/>
+  <!-- beach along south-east -->
+  <path d="M1110 866 Q 1268 934 1394 850 Q 1450 900 1330 940 Q 1190 980 1080 920 Z" fill="url(#sand)" opacity="0.9"/>
+
+  <!-- jungle mass -->
+  <path d="M400 560 Q 420 428 560 430 Q 640 350 780 386 Q 880 330 980 398 Q 1100 350 1120 470 Q 1200 520 1150 610 Q 1080 690 980 650 Q 880 720 760 654 Q 640 700 560 640 Q 470 660 400 560 Z"
+        fill="url(#jungle)" stroke="#1E5C34" stroke-width="10"/>
+  <!-- canopy blobs -->
+  <g fill="#3E9B4F" stroke="#1E5C34" stroke-width="6">
+    <circle cx="520" cy="470" r="56"/><circle cx="610" cy="430" r="48"/><circle cx="700" cy="470" r="60"/>
+    <circle cx="790" cy="420" r="52"/><circle cx="890" cy="442" r="62"/><circle cx="990" cy="410" r="50"/>
+    <circle cx="1060" cy="480" r="58"/><circle cx="920" cy="520" r="54"/><circle cx="800" cy="540" r="46"/>
+  </g>
+  <g fill="#5FC06A" opacity="0.9">
+    <circle cx="560" cy="500" r="34"/><circle cx="740" cy="500" r="30"/><circle cx="960" cy="500" r="36"/>
+  </g>
+
+  <!-- river across the island -->
+  <path d="M1130 420 Q 1180 500 1120 560 Q 1030 610 980 660 Q 930 720 990 790 Q 1040 830 1010 900"
+        fill="none" stroke="url(#river)" stroke-width="54" stroke-linecap="round"/>
+  <path d="M1130 420 Q 1180 500 1120 560 Q 1030 610 980 660 Q 930 720 990 790 Q 1040 830 1010 900"
+        fill="none" stroke="#DFF3FF" stroke-width="8" opacity="0.5" stroke-linecap="round"/>
+
+  <!-- mountains (mastery) top-right -->
+  <g>
+    <path d="M1262 366 L 1342 210 L 1422 366 Z" fill="#9AA6B2" stroke="#4B5560" stroke-width="9"/>
+    <path d="M1342 210 L 1374 262 L 1330 250 L 1358 300 L 1316 290 L 1342 340 L 1306 326 Z" fill="#F2F6FA"/>
+    <path d="M1380 380 L 1462 258 L 1540 380 Z" fill="#7F8B98" stroke="#4B5560" stroke-width="9"/>
+    <path d="M1462 258 L 1490 300 L 1452 292 L 1478 330 L 1444 322 L 1462 356 L 1432 344 Z" fill="#F2F6FA"/>
+  </g>
+
+  <!-- repair site road -->
+  <path d="M1180 760 Q 1240 700 1330 706 Q 1420 712 1452 660" fill="none" stroke="#A6793D" stroke-width="34" stroke-linecap="round"/>
+  <path d="M1180 760 Q 1240 700 1330 706 Q 1420 712 1452 660" fill="none" stroke="#E8D3A0" stroke-width="6" stroke-dasharray="18 22" stroke-linecap="round"/>
+
+  <!-- home village, bottom-right -->
+  <g>
+    <rect x="1470" y="720" width="96" height="70" rx="6" fill="#F7E1B8" stroke="#8A5A2B" stroke-width="6"/>
+    <path d="M1458 724 L 1518 676 L 1578 724 Z" fill="#D94F45" stroke="#8A5A2B" stroke-width="6"/>
+    <rect x="1500" y="750" width="26" height="40" fill="#8A5A2B"/>
+    <rect x="1588" y="740" width="72" height="56" rx="6" fill="#F7E1B8" stroke="#8A5A2B" stroke-width="6"/>
+    <path d="M1580 744 L 1624 706 L 1668 744 Z" fill="#E8A33B" stroke="#8A5A2B" stroke-width="6"/>
+  </g>
+
+  <!-- crash site marks, top-left -->
+  <g transform="translate(430,352)">
+    <path d="M0 30 L 78 -14 L 122 26 L 44 66 Z" fill="#D9D4C4" stroke="#4A4740" stroke-width="7"/>
+    <path d="M18 36 L 62 14" stroke="#8A8578" stroke-width="6"/>
+    <path d="M58 22 L 96 4 L 104 18 L 68 38 Z" fill="#B9B3A3" stroke="#4A4740" stroke-width="6"/>
+    <path d="M6 54 q 30 -18 58 -2" stroke="#4A4740" stroke-width="5" fill="none" opacity="0.6"/>
+  </g>
+
+  <!-- decorative compass -->
+  <g transform="translate(190,190)" opacity="0.95">
+    <circle r="86" fill="#F8EFD6" stroke="#8A5A2B" stroke-width="10"/>
+    <circle r="66" fill="none" stroke="#C9A85C" stroke-width="4"/>
+    <path d="M0 -58 L 16 0 L 0 58 L -16 0 Z" fill="#D93B32"/>
+    <path d="M-58 0 L 0 -14 L 58 0 L 0 14 Z" fill="#17357F"/>
+    <circle r="9" fill="#8A5A2B"/>
+  </g>
+
+  <!-- decorative stars/hearts (Y2K) -->
+  <g fill="#FFE58A" stroke="#B07B3F" stroke-width="4">
+    <path d="M1660 150 l 14 32 34 4 -26 24 8 34 -30 -18 -30 18 8 -34 -26 -24 34 -4 Z"/>
+    <path d="M1780 240 l 10 22 24 3 -18 17 6 24 -22 -13 -22 13 6 -24 -18 -17 24 -3 Z"/>
+  </g>
+  <path d="M1560 170 c 18 -30 62 -14 44 18 l -44 42 -44 -42 c -18 -32 26 -48 44 -18 Z" fill="#F7A8C4" stroke="#8A5A2B" stroke-width="5"/>
+
+  <!-- torn map corner vignette -->
+  <path d="M0 0 H 1920 V 1080 H 0 Z" fill="none" stroke="#4A2C14" stroke-width="18" opacity="0.35"/>
+</svg>

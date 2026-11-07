@@ -97,6 +97,24 @@ func _ready() -> void:
 	ctas.add_child(group)
 	ctas.add_child(_vspacer(1.6))
 
+	# ---------- resume bar (only once the adventure has started) ----------
+	if SaveService.intro_seen():
+		var resume_row := HBoxContainer.new()
+		resume_row.alignment = BoxContainer.ALIGNMENT_CENTER
+		resume_row.add_theme_constant_override("separation", 14)
+		column.add_child(resume_row)
+		var next_region := Progress.next_region()
+		var resume_label := "CONTINUE ADVENTURE"
+		if next_region == "home":
+			resume_label = "GO HOME — FINALE"
+		elif next_region != "":
+			resume_label = "CONTINUE — %s" % Content.figure_title(next_region)
+		var resume := UIKit.make_button(resume_label, "green", 26)
+		resume.name = "ContinueButton"
+		resume.custom_minimum_size = Vector2(620, 78)
+		resume.pressed.connect(func(): AudioManager.play_select(); change_scene("res://scenes/world_map/world_map.tscn"))
+		resume_row.add_child(resume)
+
 	# ---------- bottom plank bar ----------
 	var plank := PanelContainer.new()
 	var plank_style := StyleBoxFlat.new()

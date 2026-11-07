@@ -1,36 +1,78 @@
 extends Node
-## Dev-only capture harness for M2. Activated via temporary autoload in dev sessions,
-## inert otherwise (no --capture arg → set_process(false) and no file system writes).
-## Captures the M2 screen set in order; writes PNGs to FIGULEXORA_PLANNING/PHASE3/screenshots/m2/.
+## Dev-only screenshot harness.
+##   -- --capture     : M2 screen set  -> PHASE3/screenshots/m2
+##   -- --capture-m3  : M3 screen set  -> PHASE3/screenshots/m3
+## Inert without an argument (no file writes). Launched either as an autoload or
+## directly via res://tools/shot_runner.tscn; the current scene is handed to an
+## empty anchor so scene swaps never free this node.
 
-const OUT := "res://FIGULEXORA_PLANNING/PHASE3/screenshots/m2"
-var _targets: Array = [
-	{"scene": "res://scenes/splash/splash.tscn", "out": "01_splash", "frames": 60},
-	{"scene": "res://scenes/home/home.tscn", "out": "02_home", "frames": 60},
-	{"scene": "res://scenes/settings/settings.tscn", "out": "03_settings", "frames": 60},
-	{"scene": "res://scenes/survivor/survivor.tscn", "out": "04_survivor", "frames": 75},
-	{"scene": "res://scenes/name/name.tscn", "out": "05_name", "frames": 60},
-	{"scene": "res://scenes/story/story.tscn", "out": "06_story", "frames": 60},
-	{"scene": "res://scenes/lessons/lessons.tscn", "out": "07_lessons", "frames": 60},
-	{"scene": "res://scenes/world/world.tscn", "out": "08_world", "frames": 120},
-	{"scene": "res://scenes/play/play.tscn", "out": "09_play", "frames": 60},
-	{"scene": "res://scenes/how_to/how_to.tscn", "out": "10_how_to", "frames": 60},
-	{"scene": "res://scenes/badges/badges.tscn", "out": "11_badges", "frames": 60},
-	{"scene": "res://scenes/progress/progress.tscn", "out": "12_progress", "frames": 60},
-	{"scene": "res://scenes/bag/bag.tscn", "out": "13_bag", "frames": 60},
-]
+const OUT_M2 := "res://FIGULEXORA_PLANNING/PHASE3/screenshots/m2"
+const OUT_M3 := "res://FIGULEXORA_PLANNING/PHASE3/screenshots/m3"
+
+var _mode := ""
+var _out := ""
 var _queue: Array = []
 var _current: Dictionary = {}
 var _frames := 0
 
 func _ready() -> void:
-	# Dev-only capture tool; inert unless launched with -- --capture.
-	if OS.get_cmdline_user_args().find("--capture") == -1:
+	var args := OS.get_cmdline_user_args()
+	if args.find("--capture-m3") != -1:
+		_mode = "m3"
+		_out = OUT_M3
+	elif args.find("--capture") != -1:
+		_mode = "m2"
+		_out = OUT_M2
+	else:
 		set_process(false)
 		return
-	DirAccess.make_dir_recursive_absolute(OUT)
-	_queue = _targets.duplicate(true)
+	_bootstrap.call_deferred()
+
+func _bootstrap() -> void:
+	var anchor := Node.new()
+	anchor.name = "ShotRunnerAnchor"
+	get_tree().root.add_child(anchor)
+	get_tree().current_scene = anchor
+	DirAccess.make_dir_recursive_absolute(_out)
+	_queue = _m3_targets() if _mode == "m3" else _m2_targets()
 	_start_next()
+
+func _m2_targets() -> Array:
+	return [
+		{"scene": "res://scenes/splash/splash.tscn", "out": "01_splash", "frames": 60},
+		{"scene": "res://scenes/home/home.tscn", "out": "02_home", "frames": 60},
+		{"scene": "res://scenes/settings/settings.tscn", "out": "03_settings", "frames": 60},
+		{"scene": "res://scenes/survivor/survivor.tscn", "out": "04_survivor", "frames": 75},
+		{"scene": "res://scenes/name/name.tscn", "out": "05_name", "frames": 60},
+		{"scene": "res://scenes/story/story.tscn", "out": "06_story", "frames": 60},
+		{"scene": "res://scenes/lessons/lessons.tscn", "out": "07_lessons", "frames": 60},
+		{"scene": "res://scenes/world/world.tscn", "out": "08_world", "frames": 120},
+		{"scene": "res://scenes/play/play.tscn", "out": "09_play", "frames": 60},
+		{"scene": "res://scenes/how_to/how_to.tscn", "out": "10_how_to", "frames": 60},
+		{"scene": "res://scenes/badges/badges.tscn", "out": "11_badges", "frames": 60},
+		{"scene": "res://scenes/progress/progress.tscn", "out": "12_progress", "frames": 60},
+		{"scene": "res://scenes/bag/bag.tscn", "out": "13_bag", "frames": 60},
+	]
+
+func _m3_targets() -> Array:
+	return [
+		{"scene": "res://scenes/world_map/world_map.tscn", "out": "01_world_map", "frames": 60, "setup": "early"},
+		{"scene": "res://scenes/mission_map/mission_map.tscn", "out": "02_mission_map", "frames": 60, "setup": "early", "session": 1},
+		{"scene": "res://scenes/session_hub/session_hub.tscn", "out": "03_session_hub", "frames": 60, "setup": "early", "session": 1},
+		{"scene": "res://scenes/learn/learn.tscn", "out": "04_learn", "frames": 60, "setup": "early", "session": 1},
+		{"scene": "res://scenes/explore/explore.tscn", "out": "05_explore_hotspot", "frames": 60, "setup": "early", "session": 1},
+		{"scene": "res://scenes/simulate/simulate.tscn", "out": "06_simulate", "frames": 70, "setup": "early", "session": 1},
+		{"scene": "res://scenes/play/play.tscn", "out": "07_play", "frames": 70, "setup": "play_ready", "session": 1},
+		{"scene": "res://scenes/session_end/session_end.tscn", "out": "08_session_end", "frames": 60, "setup": "session_done", "session": 1},
+		{"scene": "res://scenes/explore/explore.tscn", "out": "09_explore_sort", "frames": 60, "setup": "mastery_ready", "session": 10},
+		{"scene": "res://scenes/mastery/mastery.tscn", "out": "10_mastery", "frames": 60, "setup": "mastery_ready"},
+		{"scene": "res://scenes/finale/finale.tscn", "out": "11_finale", "frames": 60, "setup": "finale_ready"},
+		{"scene": "res://scenes/home/home.tscn", "out": "12_home_continue", "frames": 60, "setup": "mid"},
+		{"scene": "res://scenes/progress/progress.tscn", "out": "13_progress", "frames": 60, "setup": "mid"},
+		{"scene": "res://scenes/badges/badges.tscn", "out": "14_badges", "frames": 60, "setup": "mid"},
+		{"scene": "res://scenes/bag/bag.tscn", "out": "15_bag", "frames": 60, "setup": "mid"},
+		{"scene": "res://scenes/settings/settings.tscn", "out": "16_settings", "frames": 60, "setup": "mid"},
+	]
 
 func _start_next() -> void:
 	if _queue.is_empty():
@@ -39,10 +81,21 @@ func _start_next() -> void:
 		return
 	_current = _queue.pop_front()
 	_frames = 0
-	var packed: PackedScene = load(_current["scene"])
+	if _current.has("setup"):
+		_apply_setup(String(_current["setup"]))
+	if _current.has("session"):
+		Flow.set_session(int(_current["session"]))
+	Flow.entry_level = 0
+	var packed: PackedScene = load(String(_current["scene"]))
+	if packed == null:
+		printerr("SHOT RUNNER: cannot load ", String(_current["scene"]))
+		get_tree().quit(2)
+		return
 	get_tree().change_scene_to_packed.call_deferred(packed)
 
 func _process(_delta: float) -> void:
+	if _current.is_empty():
+		return
 	_frames += 1
 	if _frames >= int(_current.get("frames", 60)):
 		_capture()
@@ -54,6 +107,55 @@ func _capture() -> void:
 		printerr("SHOT RUNNER: viewport image is null")
 		get_tree().quit(2)
 		return
-	var path := OUT + "/" + String(_current["out"]) + ".png"
+	var path := _out + "/" + String(_current["out"]) + ".png"
 	var err := image.save_png(path)
 	print("SHOT RUNNER: saved ", path, " err=", err)
+
+## ---------------------------------------------------------------- state setups
+func _apply_setup(name: String) -> void:
+	SaveService.reset_for_testing()
+	SaveService.set_identity("Explorer", "aivan", "solo")
+	SaveService.set_intro_seen(true)
+	match name:
+		"early":
+			_clear("simile", 6)
+			_mark_session_stages(1)
+		"play_ready":
+			_mark_session_stages(1)
+		"session_done":
+			_clear("simile", 10)
+			_mark_session_stages(1)
+		"mid":
+			_clear("simile", 30)
+			_clear("metaphor", 12)
+			_mark_session_stages(1)
+			_mark_session_stages(2)
+			_mark_session_stages(3)
+			_mark_session_stages(4)
+		"mastery_ready":
+			_clear("simile", 30)
+			_clear("metaphor", 30)
+			_clear("personification", 30)
+			_clear("mastery", 2)
+			_mark_session_stages(10)
+		"finale_ready":
+			_clear("simile", 30)
+			_clear("metaphor", 30)
+			_clear("personification", 30)
+			_clear("mastery", 5)
+			_mark_session_stages(10)
+
+func _clear(figure: String, count: int) -> void:
+	var questions: Array = Content.questions(figure)
+	var limit: int = mini(count, questions.size())
+	for i in range(limit):
+		SaveService.complete_level(questions[i], true, 3.4)
+
+func _mark_session_stages(number: int) -> void:
+	var sess: Dictionary = Content.session(number)
+	var sid := String(sess.get("id", ""))
+	if sid == "":
+		return
+	SaveService.mark_learned(sid)
+	SaveService.mark_explored(sid)
+	SaveService.mark_simulated(sid)
