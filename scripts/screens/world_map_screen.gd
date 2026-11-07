@@ -21,6 +21,7 @@ func _ready() -> void:
 	add_backdrop("res://assets/art/backgrounds/bg_world_map.svg")
 	add_scrim(0.10)
 	AudioManager.play_open()
+	AudioManager.play_context("adventure")
 	BuildWorldUI()
 	_build_markers()
 	_build_journey()

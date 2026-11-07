@@ -15,9 +15,14 @@ var _queue: Array = []
 var _current: Dictionary = {}
 var _frames := 0
 
+const OUT_M5 := "res://FIGULEXORA_PLANNING/PHASE3/screenshots/m5"
+
 func _ready() -> void:
 	var args := OS.get_cmdline_user_args()
-	if args.find("--capture-m3") != -1:
+	if args.find("--capture-m5") != -1:
+		_mode = "m5"
+		_out = OUT_M5
+	elif args.find("--capture-m3") != -1:
 		_mode = "m3"
 		_out = OUT_M3
 	elif args.find("--capture") != -1:
@@ -34,7 +39,12 @@ func _bootstrap() -> void:
 	get_tree().root.add_child(anchor)
 	get_tree().current_scene = anchor
 	DirAccess.make_dir_recursive_absolute(_out)
-	_queue = _m3_targets() if _mode == "m3" else _m2_targets()
+	if _mode == "m5":
+		_queue = _m5_targets()
+	elif _mode == "m3":
+		_queue = _m3_targets()
+	else:
+		_queue = _m2_targets()
 	_start_next()
 
 func _m2_targets() -> Array:
@@ -68,6 +78,26 @@ func _m3_targets() -> Array:
 		{"scene": "res://scenes/mastery/mastery.tscn", "out": "10_mastery", "frames": 60, "setup": "mastery_ready"},
 		{"scene": "res://scenes/finale/finale.tscn", "out": "11_finale", "frames": 60, "setup": "finale_ready"},
 		{"scene": "res://scenes/home/home.tscn", "out": "12_home_continue", "frames": 60, "setup": "mid"},
+		{"scene": "res://scenes/progress/progress.tscn", "out": "13_progress", "frames": 60, "setup": "mid"},
+		{"scene": "res://scenes/badges/badges.tscn", "out": "14_badges", "frames": 60, "setup": "mid"},
+		{"scene": "res://scenes/bag/bag.tscn", "out": "15_bag", "frames": 60, "setup": "mid"},
+		{"scene": "res://scenes/settings/settings.tscn", "out": "16_settings", "frames": 60, "setup": "mid"},
+	]
+
+func _m5_targets() -> Array:
+	return [
+		{"scene": "res://scenes/splash/splash.tscn", "out": "01_splash", "frames": 50},
+		{"scene": "res://scenes/home/home.tscn", "out": "02_home", "frames": 60, "setup": "mid"},
+		{"scene": "res://scenes/survivor/survivor.tscn", "out": "03_survivor", "frames": 70, "setup": "early"},
+		{"scene": "res://scenes/how_to/how_to.tscn", "out": "04_how_to", "frames": 60, "setup": "early"},
+		{"scene": "res://scenes/world_map/world_map.tscn", "out": "05_world_map", "frames": 60, "setup": "mid"},
+		{"scene": "res://scenes/mission_map/mission_map.tscn", "out": "06_mission_map_simile", "frames": 60, "setup": "mid", "session": 1},
+		{"scene": "res://scenes/mission_map/mission_map.tscn", "out": "07_mission_map_metaphor", "frames": 60, "setup": "mid", "session": 4},
+		{"scene": "res://scenes/session_hub/session_hub.tscn", "out": "08_session_hub", "frames": 60, "setup": "mid", "session": 4},
+		{"scene": "res://scenes/learn/learn.tscn", "out": "09_learn", "frames": 60, "setup": "mid", "session": 4},
+		{"scene": "res://scenes/play/play.tscn", "out": "10_play", "frames": 70, "setup": "play_ready", "session": 4},
+		{"scene": "res://scenes/mastery/mastery.tscn", "out": "11_mastery", "frames": 60, "setup": "mastery_ready"},
+		{"scene": "res://scenes/finale/finale.tscn", "out": "12_finale", "frames": 60, "setup": "finale_ready"},
 		{"scene": "res://scenes/progress/progress.tscn", "out": "13_progress", "frames": 60, "setup": "mid"},
 		{"scene": "res://scenes/badges/badges.tscn", "out": "14_badges", "frames": 60, "setup": "mid"},
 		{"scene": "res://scenes/bag/bag.tscn", "out": "15_bag", "frames": 60, "setup": "mid"},

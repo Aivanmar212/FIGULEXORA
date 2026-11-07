@@ -74,27 +74,103 @@ func play_star() -> void: play("star")
 func play_transition() -> void: play("transition")
 func play_complete() -> void: play("complete")
 
-## Music (Phase 6). Accepts an AudioStream path once licensed assets land.
-func play_music(stream_path: String, loop: bool = true, volume_db: float = -6.0) -> void:
+const MUSIC := {
+	"menu": "res://assets/audio/music/menu_theme.wav",
+	"adventure": "res://assets/audio/music/adventure_theme.wav",
+	"mastery": "res://assets/audio/music/mastery_theme.wav",
+}
+const AMBIENCE := {
+	"jungle": "res://assets/audio/ambience/jungle_ambience.wav",
+	"river": "res://assets/audio/ambience/river_ambience.wav",
+}
+
+var _music_path := ""
+var _ambience_player: AudioStreamPlayer = null
+var _ambience_path := ""
+
+## Context-aware music for M6 (original synthesized loops, documented in asset credits).
+func play_context(context: String) -> void:
+	match context:
+		"menu", "home", "support":
+			play_music(MUSIC["menu"], true, -10.0)
+			stop_ambience()
+		"adventure", "jungle", "repair":
+			play_music(MUSIC["adventure"], true, -11.0)
+			play_ambience(AMBIENCE.get("jungle", ""))
+		"river":
+			play_music(MUSIC["adventure"], true, -11.0)
+			play_ambience(AMBIENCE.get("river", ""))
+		"mastery", "finale":
+			play_music(MUSIC["mastery"], true, -10.0)
+			stop_ambience()
+		"silent":
+			stop_music()
+			stop_ambience()
+		_:
+			play_music(MUSIC["menu"], true, -10.0)
+			stop_ambience()
+
+func play_music(stream_path: String, loop: bool = true, volume_db: float = -8.0) -> void:
+	if stream_path == "" or not SaveService.music_on():
+		if _music_player == null or not _music_player.playing:
+			_music_path = stream_path
+		return
+	if _music_path == stream_path and _music_player != null and _music_player.playing:
+		return
 	var stream := load(stream_path) as AudioStream
 	if stream == null:
 		push_warning("AudioManager: music not found %s" % stream_path)
 		return
 	if stream is AudioStreamWAV:
 		var wav: AudioStreamWAV = stream
-		wav.loop_mode = AudioStreamWAV.LOOP_FORWARD
-		wav.loop_end = wav.data.size() / 2
-	stop_music()
+		wav.loop_mode = AudioStreamWAV.LOOP_FORWARD if loop else AudioStreamWAV.LOOP_DISABLED
+		if loop:
+			# generator outputs 16-bit mono PCM
+			wav.loop_end = int(wav.data.size() / 2)
+	stop_music_player()
 	_music_player = AudioStreamPlayer.new()
 	_music_player.stream = stream
 	_music_player.bus = "Music"
 	_music_player.volume_db = volume_db
 	add_child(_music_player)
 	_music_player.play()
+	_music_path = stream_path
 
-func stop_music() -> void:
-	if _music_player and _music_player.playing:
+func play_ambience(stream_path: String, volume_db: float = -16.0) -> void:
+	if stream_path == "" or not SaveService.music_on():
+		stop_ambience()
+		return
+	if _ambience_path == stream_path and _ambience_player != null and _ambience_player.playing:
+		return
+	var stream := load(stream_path) as AudioStream
+	if stream == null:
+		return
+	if stream is AudioStreamWAV:
+		var wav: AudioStreamWAV = stream
+		wav.loop_mode = AudioStreamWAV.LOOP_FORWARD
+	stop_ambience()
+	_ambience_player = AudioStreamPlayer.new()
+	_ambience_player.stream = stream
+	_ambience_player.bus = "Music"
+	_ambience_player.volume_db = volume_db
+	add_child(_ambience_player)
+	_ambience_player.play()
+	_ambience_path = stream_path
+
+func stop_music_player() -> void:
+	if _music_player and is_instance_valid(_music_player):
 		_music_player.stop()
-	if _music_player:
 		_music_player.queue_free()
 	_music_player = null
+	_music_path = ""
+
+func stop_music() -> void:
+	stop_music_player()
+	stop_ambience()
+
+func stop_ambience() -> void:
+	if _ambience_player and is_instance_valid(_ambience_player):
+		_ambience_player.stop()
+		_ambience_player.queue_free()
+	_ambience_player = null
+	_ambience_path = ""

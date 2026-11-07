@@ -1,37 +1,32 @@
-# PHASE 3 — TEST RESULTS (MILESTONE 1)
+# PHASE 3 — TEST RESULTS (Consolidated through M7)
 
-**Honesty rule:** only executed checks are marked PASS with evidence; everything else is NOT RUN.
+**Honesty rule:** only executed checks are reported with evidence. Windows engine output ≠ Android device proof.
 
-## 1. Executed this session
-| # | Check | Command/tool | Result |
-|---|-------|--------------|--------|
-| T-01 | Path resolution (11 paths) | PowerShell Test-Path | ✅ all True |
-| T-02 | Headless boot of unmodified project | `godot --headless --quit-after 300` | ✅ ran; zero script errors |
-| T-03 | Phase-2 APK unchanged | `Get-FileHash` SHA-256 vs Phase-2 release record `567A8A…D906B7` | ✅ identical |
-| T-04 | Content manifest generation | python row-gen: 95 rows emitted | ✅ 95/95 records; timers/types match Phase-1 verified matrix |
-| T-05 | Mastery S10 L2 mapping documented (D-16) | manual review of rows | ✅ designation preserved; mapping documented in manifest |
-| T-06 | Baseline backup integrity | file count + size | ✅ 35 files ≈ 62 KB copy in build/ |
+## Summary
+| Suite / check | Result | Evidence |
+|---|---:|---|
+| M4 gameplay hardening (conformance matrix, engine edges, timers/scoring, save v2, **all 10 endings + once-only/routing**, group pass-and-play/no-farm, **all 95 via real PLAY/QuestionCard**) | **155 pass / 0 fail** (exit 0) | `tools/m4_test.gd` — `C:\Users\aivan\AppData\Local\Temp\opencode\m4_test.log`, `m4_reg2.log` |
+| M3 systems/integration | **146 pass / 0 fail** (exit 0) | `tools/m3_test.gd` |
+| M2 navigation regression (scene-swap safe) | **25 pass / 0 fail** (exit 0) | `tools/flow_test.gd` |
+| Headless import/boot (post M5/M6) | pass, clean scripts | Godot 4.7.2 console |
+| M3 screenshots (engine output) | 16/16 saved (`err=0`) | `PHASE3/screenshots/m3/` |
+| M5 screenshots (engine output) | 16/16 saved (`err=0`) | `PHASE3/screenshots/m5/` |
+| Android export (debug/testing signed) | **built** | `build/android/FIGULEXORA_v1.0.0_PILOT_android.apk` |
+| APK valid zip (DEX + arm64 lib present) | **pass** | archive inspection |
+| `apksigner verify --print-certs` | **pass** | debug signer (Godot) |
+| APK package/version/SDK | `ph.educ.figulexora`, code 3, `1.0.0-pilot`, min 24, target 36 | `aapt dump badging` |
+| APK SHA-256 | `90104F00311F0722646CB13A1FF828D88ACEF426D92F5B5044165BCD21D036B6` | `Get-FileHash` / release copy |
 
-## 2. NOT RUN / NOT POSSIBLE this session (explicit)
-| # | Check | Why |
-|---|-------|-----|
-| T-10 | Any on-screen redesign | no UI code written yet |
-| T-11 | Any 3D Blender export | pipeline not started |
-| T-12 | Any audio playback | no audio assets yet |
-| T-13 | Android install/runtime | no device connected (as before) |
-| T-14 | Performance measurement | no runtime change since Phase-2 PoC |
-| T-15 | Save migration v1→v2 | no port applied yet |
-| T-16 | content_diff (95 verbatim CI) | validator spec'd; implementation in Phase 4 |
-| T-17 | End-to-end playthrough | impossible (content unported) |
-| T-18 | Accessibility audit | post-UI implementation |
-| T-19 | Editor/APK rebuild after doc edits | docs don't affect the build |
+## Content conformance note (M4)
+- Validated **95 questions / 10 sessions / 5 mastery**: counts, unique IDs, required fields, valid answers, every arrange solvable, timer matrix (MCQ 10s; typed/typed2/arrange 30s; mastery 10s), session mapping/routing, ending presence, manifest spot-checks. **Automated full 95 playthrough** via real `QuestionCard`/PLAY.
+- **Not executed:** live **DOCX-binary row diff** in this environment (content treated as the authoritative ported JSON + manifest).
 
-## 3. Baseline freeze evidence (for the record)
-- Backup: `D:\FIGURIXORA\build\backup_phase2_baseline_20261107\` (project.godot, export_presets.cfg, .gitignore, .gitattributes, assets/, scenes/, scripts/, shaders/, tools/, docs/, data/)
-- Releases copy: `D:\FIGURIXORA\FIGULEXORA_RELEASES\FIGULEXORA_v0.1.0_android.apk` (untouched, hash-verified T-03)
-- Build copy: `D:\FIGURIXORA\build\android\figulexora-debug.apk` (untouched)
-- TAGORA_dev: read-only throughout; no file modified (no write operation was issued against it)
-- Source documents: unmodified (no tool wrote to them)
+## Not run / unverified
+- **Android-device-tested:** **no** (deferred to final pilot). No on-device render/touch/perf/safe-area/battery/background-resume validation. **No fabricated benchmarks.**
+- Human visual review of screenshots (engine output only).
+- Full manual touch end-to-end playthrough on device.
+- Row-by-row DOCX-binary diff; broad real-world `typed2` phrasing; fine audio mix on device.
+- Orientation: preset/project set landscape; manifest showed `screenOrientation=0x0` on inspected activity (also observed on v0.2.0) — **confirm on device**.
 
-## 4. What each future milestone must test (preview)
-M2: navigation screenshots + boot + no dead buttons (manual checklist) · M3: map node gating, 10+10+10+5 nodes states, scene FPS on device · M4: content_diff 95/95, endings fire once incl. after restart, reliability/session-flow suites, timer expiry paths · M5: progress math, bag pipeline, badge awards · M6: audio prefs persist, loops gapless, mix audit · M7: device matrix, soak, migration, perf budgets, release APK/AAB.
+## Detail reports
+- `M4_GAMEPLAY_HARDENING_REPORT.md`, `M3_TEST_RESULTS.md`, `M5_UI_UX_REPORT.md`, `M6_AUDIO_POLISH_REPORT.md`, `M7_QA_AND_PILOT_BUILD_REPORT.md`, `FINAL_M4_M7_IMPLEMENTATION_REPORT.md`.

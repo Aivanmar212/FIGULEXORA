@@ -14,6 +14,7 @@ func _ready() -> void:
 	add_backdrop("res://assets/art/backgrounds/bg_mastery.svg")
 	add_scrim(0.06)
 	AudioManager.play_open()
+	AudioManager.play_context("mastery")
 	_build()
 	_animate_next()
 

@@ -25,6 +25,7 @@ func _ready() -> void:
 	add_backdrop("res://assets/art/backgrounds/bg_ending.svg")
 	add_scrim(0.12)
 	AudioManager.play_complete()
+	AudioManager.play_context("finale")
 	_build()
 	_show_stage(0)
 

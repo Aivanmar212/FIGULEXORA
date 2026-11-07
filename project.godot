@@ -1,4 +1,4 @@
-; Engine configuration file.
+﻿; Engine configuration file.
 ; It's best edited using the editor UI and not directly,
 ; since the parameters that go here are not all obvious.
 ;
@@ -12,7 +12,7 @@ config_version=5
 
 config/name="FIGULEXORA"
 config/description="FIGULEXORA - The Great Language Adventure. Learn simile, metaphor and personification through a jungle adventure."
-config/version="0.2.0"
+config/version="1.0.0-pilot"
 run/main_scene="res://scenes/splash/splash.tscn"
 config/features=PackedStringArray("4.7", "Mobile")
 config/icon="res://assets/ui/app_icon.svg"
@@ -61,3 +61,4 @@ move_right={
 
 renderer/rendering_method="mobile"
 textures/vram_compression/import_etc2_astc=true
+

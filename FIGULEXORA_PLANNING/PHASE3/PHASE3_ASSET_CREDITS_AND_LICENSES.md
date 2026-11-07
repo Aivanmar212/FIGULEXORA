@@ -1,42 +1,40 @@
-# PHASE 3 — ASSET CREDITS AND LICENSES (living document)
+# FIGULEXORA — ASSET CREDITS & LICENSES (Updated M6/M7)
 
-**Policy:** original or properly licensed only; no client screenshot reuse; no ripped commercial assets; every shipped file has an entry here before release sign-off. **Current shipped assets: all ORIGINAL (this project, 2026-11).** No third-party asset has been downloaded or embedded yet. This document will grow as assets are sourced.
+**Policy:** only original or properly licensed assets. No unlicensed commercial-game assets. Record source, license, attribution, location, and modifications.
 
-## 1. Current assets (all original, temp-quality, Phase 5 will replace/upgrade)
-| File | Type | Origin | License | Where used | Mod |
-|------|------|--------|---------|-----------|-----|
-| assets/ui/app_icon.svg | icon art | original, this project | MIT-with-project (see repo) | app icon (placeholder) | full |
-| assets/art/backgrounds/bg_splash.svg | 2D background | original | same | splash | full |
-| assets/art/backgrounds/bg_home.svg | 2D background | original | same | home | full |
-| 3D diorama (terrain, palms, rocks, plane, gate) | procedural 3D | original, in-code | same | world scene | full |
-| PoC UI kit (ui_kit.gd, parchment/button styles) | code+shape style | original | same | all screens | full |
-| TimerRing, fonts = Godot default | component/system font | Godot 4.7.2 MIT | MIT (engine) | all | n/a |
-| FIGULEXORA_RELEASES/*.apk | build | this project | n/a | distribution | n/a |
+## 1. Original / in-repo generated assets (project-created)
+| Asset | Creator / method | License | Location | Notes |
+|---|---|---|---|---|
+| UI SFX (click/open/close/select/correct/wrong/unlock/star/transition/complete) | Original synthesized WAVs via `tools/audio_gen/generate_sfx.py` | Original (project) | `assets/audio/sfx/*.wav` | Generated in-repo; no third-party samples. |
+| Music loops (menu/adventure/mastery) | Original synthesized WAVs via `tools/audio_gen/generate_music.py` | Original (project) | `assets/audio/music/*.wav` | Procedural pads/tones; loopable; no third-party samples. |
+| Ambience loops (jungle/river) | Original synthesized WAVs via `tools/audio_gen/generate_music.py` | Original (project) | `assets/audio/ambience/*.wav` | Procedural noise/textures; loopable; no third-party samples. |
+| SVG backgrounds/maps/UI art (bg_home/splash/world_map/map_jungle/map_river/map_repair/mastery/ending, icons/shapes) | Original project art (SVG/vector authored for FIGULEXORA) | Original (project) | `assets/art/backgrounds/*.svg`, related art folders | Created/curated for the client visual direction; verify any derived elements before external redistribution. |
+| 8 survivor portraits + explorer hero | Original project SVG portraits | Original (project) | `assets/art/characters/*.svg` | Names per client roster (Adrian, Ruby, Kai, Aivan, Dimple, Flor, Kate, Marie). |
+| 3D diorama/scene composition | Procedural Godot scene composition (`scripts/world/diorama.gd`, screen scenes) | Original (project) | `scripts/world/`, scenes | Uses engine primitives/materials and project composition; not a downloaded 3D pack. |
 
-## 2. Font plan (needs download — license check before use)
-| Candidate | Source | License | Use |
-|-----------|--------|---------|-----|
-| Baloo 2 ExtraBold | Google Fonts / GitHub | OFL | sign headers |
-| Nunito ExtraBold | Google Fonts | OFL | body |
-| (Brand arch face: commissioned or OFL display serif) | TBD | TBD | splash/logo |
+## 2. Bundled fonts (licensed)
+| Asset | Source | License | Location | Notes |
+|---|---|---|---|---|
+| Baloo 2 (variable) | Google Fonts / Ek Type (as distributed) | **SIL Open Font License 1.1 (OFL)** | `assets/fonts/Baloo2-Variable.ttf`, `assets/fonts/Baloo2-OFL.txt` | OFL text included in repo. |
+| Nunito (variable) | Google Fonts / Vernon Adams et al. (as distributed) | **SIL Open Font License 1.1 (OFL)** | `assets/fonts/Nunito-Variable.ttf`, `assets/fonts/Nunito-OFL.txt` | OFL text included in repo. |
 
-## 3. Open-source asset candidate shortlist (NOTHING DOWNLOADED — evaluation only)
-| Source | Typical license | Use case |
-|--------|-----------------|----------|
-| Kenney.nl | CC0 | props (crates, rocks), UI icon packs ("UI Pack" 1.0+), audio ("Interface Sounds" CC0), particles |
-| Poly Haven | CC0 | HDRI sky, wood/rock textures (2K/1K) for 3D dioramas |
-| ambientCG | CC0 | PBR textures (bark, leaves, stone, water) |
-| OpenGameArt.org | varies per asset (CC0/CC-BY/CC-BY-SA) | replace_react danimated water, misc props — each asset's license checked individually |
-| Freesound.org | CC0/CC-BY | click/ding/swoosh SFX; attribution file required for CC-BY |
-| Blender Cloud | CC-BY/CC-BY-SA (some CC0) | rigged character bases — only if fully license-compatible and attribution recorded |
-| Godot community | varies (MIT commonly) | addons — must be MIT/compatible for inclusion |
+## 3. Engine / platform components (not redistributed as standalone assets)
+| Component | Source | License | Notes |
+|---|---|---|---|
+| Godot Engine 4.7.2 | godotengine.org | MIT (engine) | Project built with Godot; comply with Godot license notices in distributions. |
+| Android SDK build tools / platform components used for export | Android/Google tooling | Respective licenses | Used at build time; APK contains Godot/Android runtime components as exported. |
 
-**Verification rule:** before any asset is imported into `assets/`, its license page is snapshotted (URL + date) into this file; CC-BY-SA assets are rejected for this project (share-alike contamination); unclear licenses are rejected; AI-generated assets allowed only as internal reference, never shipped without provenance note and human final pass (D-26 workspace policy).
+## 4. External asset acquisition (M6/M7 status)
+- **Kenney / Poly Haven / ambientCG / OpenGameArt / Freesound / other sources:** **no external packs imported in this session**. Evaluation was constrained by the requirement to verify licenses per asset and avoid indiscriminate downloads.
+- **Result:** functional audio/visual delivery uses **original synthesized audio** and **original project SVG/procedural art** already in-repo or generated by in-repo scripts. This guarantees license clarity but means music/ambience are intentionally simple/procedural rather than commercially produced tracks.
+- **Future upgrades:** any added third-party asset must be logged here with creator, URL/source, license, attribution text, files, and modifications **before** integration.
 
-## 4. Attribution block (ships in docs/ and in an in-game "Credits" panel, Phase 6)
-Exact text will be assembled at Phase 6 once assets stabilize. Template entries already exist above.
+## 5. Modifications log
+- M6: added `generate_music.py`; generated `menu/adventure/mastery` themes and `jungle/river` ambience (original). Wired `AudioManager.play_context`.
+- M5/M7: updated splash/how-to/map UI polish; pilot build configuration bumped to v1.0.0-pilot.
 
-## 5. Known issues
-- Current icon is placeholder; D-23 ratified original icon art required for release.
-- No audio assets yet (Phase 6); current build has zero sound — a documented gap, not a feature.
-- TAGORA_dev SVGs were NOT reused (correct); Phase 5 may commission fresh art in their *style direction* instead.
+## 6. Attribution summary (ship with build/docs)
+- Audio SFX/music/ambience: original, procedurally generated for FIGULEXORA (`tools/audio_gen/*`).
+- Fonts: Baloo 2 and Nunito under SIL OFL 1.1 (see included OFL files).
+- Art/portraits/maps/3D composition: original project assets and Godot scene composition for FIGULEXORA.
+- Built with Godot Engine.

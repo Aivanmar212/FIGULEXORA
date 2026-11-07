@@ -41,6 +41,8 @@ func _ready() -> void:
 
 	var welcome := UIKit.make_label("Welcome, Explorer! Seven steps stand between you and home.", 26, Color("#FFF3D6"), HORIZONTAL_ALIGNMENT_CENTER)
 	column.add_child(welcome)
+	var tagline := UIKit.make_label("Learn the language, help the survivors, and find the way home.", 22, Color("#DFF3FF"), HORIZONTAL_ALIGNMENT_CENTER)
+	column.add_child(tagline)
 
 	var scroll := ScrollContainer.new()
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL

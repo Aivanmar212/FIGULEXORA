@@ -247,10 +247,25 @@ func _build_footer() -> void:
 	map_btn.custom_minimum_size = Vector2(260, 78)
 	map_btn.pressed.connect(func(): AudioManager.play_close(); change_scene("res://scenes/world_map/world_map.tscn"))
 	row.add_child(map_btn)
-	var hint := UIKit.make_label("Tap a glowing node to open its session hub.", 22, Color("#FFEBC2"))
+	var hint := UIKit.make_label("10 numbered levels per band · tap a node or open the session hub.", 21, Color("#FFEBC2"))
 	hint.add_theme_color_override("font_outline_color", Color("#2A2418"))
 	hint.add_theme_constant_override("outline_size", 4)
+	hint.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(hint)
+	var open := UIKit.make_button("OPEN SESSION HUB", "orange", 26)
+	open.name = "OpenHubButton"
+	open.custom_minimum_size = Vector2(340, 78)
+	open.pressed.connect(_open_current_hub)
+	row.add_child(open)
+
+func _open_current_hub() -> void:
+	if _band < 0 or _band >= _sessions.size():
+		return
+	var sess: Dictionary = _sessions[_band]
+	AudioManager.play_select()
+	Flow.set_session(int(sess.get("number", 1)))
+	Flow.entry_level = 0
+	change_scene("res://scenes/session_hub/session_hub.tscn")
 
 func UIColorGold() -> Color:
 	return Color("#FFC93C")

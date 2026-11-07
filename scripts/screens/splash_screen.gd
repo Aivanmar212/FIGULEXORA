@@ -46,14 +46,19 @@ func _ready() -> void:
 	var column := VBoxContainer.new()
 	column.alignment = BoxContainer.ALIGNMENT_END
 	margin.add_child(column)
-	var tap := UIKit.make_label("TAP TO BEGIN", 46, Color("#FFE98A"))
-	tap.name = "TapToBegin"
-	column.add_child(tap)
-	var note := UIKit.make_label("Prototype build 0.2.0 — milestone 2 preview", 19, Color("#DFF3FF"))
+	var ok := UIKit.make_button("OK · TAP TO BEGIN", "gold", 34)
+	ok.name = "TapToBegin"
+	ok.custom_minimum_size = Vector2(420, 88)
+	ok.pressed.connect(_go_home)
+	var ok_row := HBoxContainer.new()
+	ok_row.alignment = BoxContainer.ALIGNMENT_CENTER
+	ok_row.add_child(ok)
+	column.add_child(ok_row)
+	var note := UIKit.make_label("A landscape learning adventure in English 5 · simile, metaphor, personification", 19, Color("#DFF3FF"))
 	column.add_child(note)
 	var tween := create_tween().set_loops()
-	tween.tween_property(tap, "modulate:a", 0.35, 0.85).set_trans(Tween.TRANS_SINE)
-	tween.tween_property(tap, "modulate:a", 1.0, 0.85).set_trans(Tween.TRANS_SINE)
+	tween.tween_property(ok, "modulate:a", 0.55, 0.85).set_trans(Tween.TRANS_SINE)
+	tween.tween_property(ok, "modulate:a", 1.0, 0.85).set_trans(Tween.TRANS_SINE)
 
 func _process(delta: float) -> void:
 	_elapsed += delta

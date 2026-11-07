@@ -10,6 +10,7 @@ func _ready() -> void:
 	add_backdrop("res://assets/art/backgrounds/bg_home.svg")
 	add_scrim(0.16)
 	AudioManager.play_open()
+	AudioManager.play_context("menu")
 	var m := safe_margins()
 
 	var margin := MarginContainer.new()
