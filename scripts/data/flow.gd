@@ -7,6 +7,7 @@ static var figure := "simile"
 static var session_index := 1
 static var entry_level := 0          # 0 = start at the first uncleared level
 static var return_scene := "res://scenes/world_map/world_map.tscn"
+static var from_crash_site := false  # transient: story opened from world-map Crash Site
 
 static func set_session(session_number: int) -> void:
 	session_index = session_number

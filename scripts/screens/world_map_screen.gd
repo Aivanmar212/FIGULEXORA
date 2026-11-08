@@ -117,13 +117,9 @@ func _build_markers() -> void:
 	add_child(stage)
 	move_child(stage, get_child_count() - 2)
 
-	# decorative crash-site plaque (non-interactive, PDF p5)
-	var crash := PanelContainer.new()
-	crash.add_theme_stylebox_override("panel", _plaque_style(Color("#6B4220")))
-	var cl := UIKit.make_label("CRASH SITE", 20, Color("#FFEBC2"))
-	crash.add_child(cl)
-	place_at(crash, 0.245, 0.335, 190, 52)
-	stage.add_child(crash)
+	# Crash Site — interactive starting location (client p5): opens opening story
+	# on first visit, then routes to SIMILE mission map.
+	_add_crash_site_marker(stage)
 
 	_add_marker(stage, "simile", "JUNGLE TRAIL", 0.385, 0.495)
 	_add_marker(stage, "metaphor", "TAGBINA RIVER", 0.575, 0.555)
@@ -315,3 +311,54 @@ func _pulse(disc: Button) -> void:
 
 func _hspacer() -> Control:
 	return UIKit.make_spacer_h()
+func _add_crash_site_marker(stage: Control) -> void:
+	var holder := VBoxContainer.new()
+	holder.alignment = BoxContainer.ALIGNMENT_CENTER
+	holder.add_theme_constant_override("separation", 2)
+	holder.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	place_at(holder, 0.245, 0.335, 230, 150)
+	stage.add_child(holder)
+	var disc := Button.new()
+	disc.name = "Marker_crash"
+	disc.text = "!"
+	disc.custom_minimum_size = Vector2(84, 84)
+	disc.add_theme_font_size_override("font_size", 42)
+	disc.add_theme_color_override("font_color", Color("#FFFDF2"))
+	var normal := StyleBoxFlat.new()
+	normal.bg_color = Color("#C75B39")
+	normal.border_color = Color("#FFF3D6")
+	normal.set_border_width_all(5)
+	normal.set_corner_radius_all(42)
+	normal.shadow_color = Color(0, 0, 0, 0.28)
+	normal.shadow_size = 10
+	normal.shadow_offset = Vector2(0, 5)
+	disc.add_theme_stylebox_override("normal", normal)
+	var hover := normal.duplicate() as StyleBoxFlat
+	hover.bg_color = Color("#D96A46")
+	disc.add_theme_stylebox_override("hover", hover)
+	disc.add_theme_stylebox_override("pressed", normal)
+	var row := HBoxContainer.new()
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	row.add_child(disc)
+	holder.add_child(row)
+	var plate := PanelContainer.new()
+	plate.add_theme_stylebox_override("panel", _plaque_style(Color("#C75B39")))
+	plate.add_child(UIKit.make_label("CRASH SITE", 19, Color("#FFF7E6")))
+	holder.add_child(plate)
+	disc.pressed.connect(_on_crash_site)
+	_markers["crash"] = disc
+
+func _on_crash_site() -> void:
+	AudioManager.play_select()
+	if not SaveService.crash_story_seen():
+		# First-time: opening story -> YES -> SIMILE mission map.
+		Flow.from_crash_site = true
+		Flow.figure = "simile"
+		change_scene("res://scenes/story/story.tscn")
+		return
+	# Returning: resume at the SIMILE mission map / current adventure entry.
+	Flow.figure = "simile"
+	Flow.set_session(1)
+	Flow.entry_level = 0
+	change_scene("res://scenes/mission_map/mission_map.tscn")
+

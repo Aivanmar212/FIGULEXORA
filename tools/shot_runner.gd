@@ -16,11 +16,15 @@ var _current: Dictionary = {}
 var _frames := 0
 
 const OUT_M5 := "res://FIGULEXORA_PLANNING/PHASE3/screenshots/m5"
-const OUT_PASS2 := "res://FIGULEXORA_PLANNING/VISUAL_UPGRADE/screenshots/final_visual_pass"
+const OUT_PASS2 := "res://FIGURIXORA_PLANNING/VISUAL_UPGRADE/screenshots/final_visual_pass"
+const OUT_NAVFLOW := "res://FIGULEXORA_PLANNING/VISUAL_UPGRADE/screenshots/nav_flow_correction"
 
 func _ready() -> void:
 	var args := OS.get_cmdline_user_args()
-	if args.find("--capture-test") != -1:
+	if args.find("--capture-navflow") != -1:
+		_mode = "navflow"
+		_out = OUT_NAVFLOW
+	elif args.find("--capture-test") != -1:
 		_mode = "test"
 		_out = OUT_PASS2
 	elif args.find("--capture-refinement2") != -1 or args.find("--capture-pass2") != -1:
@@ -52,6 +56,8 @@ func _bootstrap() -> void:
 		_queue = _pass2_targets()
 	elif _mode == "m5":
 		_queue = _m5_targets()
+	elif _mode == "navflow":
+		_queue = _navflow_targets()
 	elif _mode == "m3":
 		_queue = _m3_targets()
 	else:
@@ -178,6 +184,18 @@ func _capture() -> void:
 	print("SHOT RUNNER: saved ", path, " err=", err)
 
 ## ---------------------------------------------------------------- state setups
+
+func _navflow_targets() -> Array:
+	return [
+		{"scene": "res://scenes/world_map/world_map.tscn", "out": "01_main_adventure_map", "frames": 80, "setup": "nav_map"},
+		{"scene": "res://scenes/story/story.tscn", "out": "02_crash_site_intro", "frames": 65, "setup": "nav_crash_story"},
+		{"scene": "res://scenes/mission_map/mission_map.tscn", "out": "03_jungle_simile_mission_map", "frames": 70, "setup": "nav_simile_map"},
+		{"scene": "res://scenes/session_end/session_end.tscn", "out": "04_simile_completion", "frames": 70, "setup": "nav_simile_complete"},
+		{"scene": "res://scenes/mission_map/mission_map.tscn", "out": "05_river_metaphor_mission_map", "frames": 70, "setup": "nav_metaphor_map"},
+		{"scene": "res://scenes/session_end/session_end.tscn", "out": "06_metaphor_completion", "frames": 70, "setup": "nav_metaphor_complete"},
+		{"scene": "res://scenes/mission_map/mission_map.tscn", "out": "07_personification_destination", "frames": 70, "setup": "nav_personification_map"},
+	]
+
 func _apply_setup(name: String) -> void:
 	SaveService.reset_for_testing()
 	SaveService.set_identity("Explorer", "aivan", "solo")

@@ -65,5 +65,20 @@ func _ready() -> void:
 	var yes_btn := UIKit.make_button("YES!", "orange", 44)
 	yes_btn.name = "YesButton"
 	yes_btn.custom_minimum_size = Vector2(280, 100)
-	yes_btn.pressed.connect(func(): AudioManager.play_select(); change_scene("res://scenes/lessons/lessons.tscn"))
+	yes_btn.pressed.connect(_on_yes)
 	bottom.add_child(yes_btn)
+
+func _on_yes() -> void:
+	AudioManager.play_select()
+	if Flow.from_crash_site:
+		# First-time/map flow: Crash Site story -> SIMILE mission map (client p5).
+		Flow.from_crash_site = false
+		SaveService.set_crash_story_seen(true)
+		Flow.figure = "simile"
+		Flow.set_session(1)
+		Flow.entry_level = 0
+		Flow.return_scene = "res://scenes/world_map/world_map.tscn"
+		change_scene("res://scenes/mission_map/mission_map.tscn")
+		return
+	# New-player onboarding: plane crash story -> figure mini-lessons.
+	change_scene("res://scenes/lessons/lessons.tscn")

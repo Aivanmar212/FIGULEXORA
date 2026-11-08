@@ -167,10 +167,16 @@ func _on_next() -> void:
 	if _page < PAGES.size() - 1:
 		_show_page(_page + 1)
 		return
-	# Lessons complete — mark the briefing as seen and hand off to the crash site.
+	# Lessons/briefing complete: hand off to the Main Adventure Map (client flow).
+	# 3D crash-site world remains at res://scenes/world/world.tscn for direct use.
 	SaveService.set_intro_seen(true)
+	SaveService.set_crash_story_seen(true)
+	Flow.figure = "simile"
+	Flow.session_index = 1
+	Flow.entry_level = 0
+	Flow.from_crash_site = false
 	AudioManager.play_complete()
-	change_scene("res://scenes/world/world.tscn")
+	change_scene("res://scenes/world_map/world_map.tscn")
 
 func _vspacer(ratio: float = 1.0) -> Control:
 	var c := Control.new()

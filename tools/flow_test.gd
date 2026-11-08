@@ -54,7 +54,7 @@ func _find_button_with_text(root: Node, text: String) -> Button:
 func _run() -> void:
 	SaveService.reset_for_testing()
 
-	# --- 1. Story -> Lessons chain x5 -> World ---
+	# --- 1. Onboarding: Story -> Lessons chain x5 -> Main Adventure Map (client flow) ---
 	await _goto("res://scenes/story/story.tscn")
 	var story := get_tree().current_scene
 	_check(story != null and story.name == "StoryScreen", "story scene loads")
@@ -77,7 +77,7 @@ func _run() -> void:
 		button.emit_signal("pressed")
 		await get_tree().create_timer(0.4).timeout
 	current = get_tree().current_scene
-	_check(current != null and current.name == "WorldScreen", "lessons chain ends at crash site world (got %s)" % (current.name if current else "none"))
+	_check(current != null and current.name == "WorldMapScreen", "lessons chain ends at Main Adventure Map (got %s)" % (current.name if current else "none"))
 
 	# --- 2. Home plank bar navigation ---
 	await _goto("res://scenes/home/home.tscn")
