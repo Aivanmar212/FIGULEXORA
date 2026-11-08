@@ -33,7 +33,7 @@ func _ready() -> void:
 func _add_3d_map() -> void:
 	# In capture/headless screenshot mode, prefer a static backdrop for reliability/speed.
 	var args := OS.get_cmdline_user_args()
-	var capture_mode := args.find("--capture-refinement2") != -1 or args.find("--capture-pass2") != -1 or args.find("--capture-m5") != -1 or args.find("--capture-m3") != -1 or args.find("--capture") != -1
+	var capture_mode := args.find("--capture-refinement2") != -1 or args.find("--capture-pass2") != -1 or args.find("--capture-m5") != -1 or args.find("--capture-m3") != -1 or args.find("--capture-initial-flow") != -1 or args.find("--capture-nav-stabilization") != -1 or args.find("--capture-navflow") != -1 or args.find("--capture") != -1
 	if capture_mode and DisplayServer.get_name() == "headless":
 		add_backdrop("res://assets/art/backgrounds/bg_world_map.svg")
 		return
@@ -59,58 +59,83 @@ func _add_3d_map() -> void:
 
 func BuildWorldUI() -> void:
 	var m := safe_margins()
-	var margin := MarginContainer.new()
-	margin.set_anchors_preset(Control.PRESET_FULL_RECT)
-	margin.add_theme_constant_override("margin_left", m.left + 20)
-	margin.add_theme_constant_override("margin_right", m.right + 20)
-	margin.add_theme_constant_override("margin_top", m.top + 8)
-	margin.add_theme_constant_override("margin_bottom", m.bottom + 8)
-	add_child(margin)
-	var column := VBoxContainer.new()
-	column.add_theme_constant_override("separation", 6)
-	margin.add_child(column)
+	# Root margin keeps all UI inside safe areas.
+	var root := MarginContainer.new()
+	root.name = "WorldUI"
+	root.set_anchors_preset(Control.PRESET_FULL_RECT)
+	root.add_theme_constant_override("margin_left", m.left + 14)
+	root.add_theme_constant_override("margin_right", m.right + 14)
+	root.add_theme_constant_override("margin_top", m.top + 8)
+	root.add_theme_constant_override("margin_bottom", m.bottom + 8)
+	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(root)
+	var v := VBoxContainer.new()
+	v.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	v.add_theme_constant_override("separation", 6)
+	root.add_child(v)
 
-	# ---- top row: welcome bubble | wooden sign | player + close ----
+	# ---- top: compact row (welcome | title | player/home) ----
 	var top := HBoxContainer.new()
-	top.add_theme_constant_override("separation", 14)
-	column.add_child(top)
+	top.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	top.add_theme_constant_override("separation", 10)
+	v.add_child(top)
 
-	var welcome := UIKit.make_parchment()
-	var wstyle := UIKit.style_parchment(20, 5)
-	wstyle.bg_color = Color("#FFF6DC")
-	welcome.add_theme_stylebox_override("panel", wstyle)
-	welcome.custom_minimum_size = Vector2(470, 0)
-	var wbox := VBoxContainer.new()
-	wbox.add_theme_constant_override("separation", 2)
-	welcome.add_child(wbox)
-	wbox.add_child(UIKit.make_label("WELCOME, EXPLORER!", 24, UIKit.WOOD_MID, HORIZONTAL_ALIGNMENT_LEFT))
-	var bubble := UIKit.wrap_label("Are you ready to start your Language Adventure and find your way home?", 21, UIKit.INK)
-	wbox.add_child(bubble)
+	var welcome := PanelContainer.new()
+	var wst := StyleBoxFlat.new()
+	wst.bg_color = Color(1.0, 0.97, 0.88, 0.90)
+	wst.border_color = UIKit.WOOD_DARK
+	wst.set_border_width_all(3)
+	wst.set_corner_radius_all(14)
+	wst.content_margin_left = 12; wst.content_margin_right = 12
+	wst.content_margin_top = 6; wst.content_margin_bottom = 6
+	welcome.add_theme_stylebox_override("panel", wst)
+	welcome.custom_minimum_size = Vector2(280, 0)
+	welcome.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	welcome.size_flags_stretch_ratio = 0.9
+	var wv := VBoxContainer.new(); wv.add_theme_constant_override("separation", 0)
+	welcome.add_child(wv)
+	wv.add_child(UIKit.make_label("WELCOME, EXPLORER!", 18, UIKit.WOOD_MID, HORIZONTAL_ALIGNMENT_LEFT))
+	wv.add_child(UIKit.wrap_label("Choose a destination and help the survivors find the way home.", 15, UIKit.INK))
 	top.add_child(welcome)
-	top.add_child(_hspacer())
 
-	var sign := UIKit.make_wood_sign("THE GREAT TAGONGON\nLANGUAGE ADVENTURE", "WORLD MAP", 44)
-	sign.custom_minimum_size = Vector2(720, 0)
-	top.add_child(sign)
-	top.add_child(_hspacer())
+	var title_panel := UIKit.make_wood_sign("THE GREAT TAGONGON\nLANGUAGE ADVENTURE", "MAIN ADVENTURE MAP", 30)
+	title_panel.custom_minimum_size = Vector2(420, 0)
+	title_panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	title_panel.size_flags_stretch_ratio = 1.4
+	top.add_child(title_panel)
 
-	var right := VBoxContainer.new()
-	right.alignment = BoxContainer.ALIGNMENT_CENTER
-	right.add_theme_constant_override("separation", 6)
-	top.add_child(right)
-	var player_row := HBoxContainer.new()
-	player_row.alignment = BoxContainer.ALIGNMENT_END
-	player_row.add_theme_constant_override("separation", 8)
-	right.add_child(player_row)
+	var right := PanelContainer.new()
+	var rst := StyleBoxFlat.new()
+	rst.bg_color = Color(0.10, 0.14, 0.18, 0.72)
+	rst.border_color = UIKit.GOLD
+	rst.set_border_width_all(3)
+	rst.set_corner_radius_all(14)
+	rst.content_margin_left = 10; rst.content_margin_right = 10
+	rst.content_margin_top = 6; rst.content_margin_bottom = 6
+	right.add_theme_stylebox_override("panel", rst)
+	right.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	right.size_flags_stretch_ratio = 0.8
+	var rv := VBoxContainer.new(); rv.alignment = BoxContainer.ALIGNMENT_CENTER; rv.add_theme_constant_override("separation", 4)
+	right.add_child(rv)
 	var who := SaveService.active_player_name()
 	var mode := "GROUP" if SaveService.mode() == "group" else "SOLO"
-	player_row.add_child(UIKit.make_chip("%s ┬╖ %s" % [who.to_upper(), mode], UIKit.SKY, 22))
-	player_row.add_child(UIKit.make_chip("Γÿà %d" % SaveService.active_points(), UIKit.GOLD, 22))
-	var close_btn := UIKit.make_medallion("Γ£ò", UIKit.RED, 84.0)
+	rv.add_child(UIKit.make_chip("%s / %s" % [who.to_upper(), mode], UIKit.SKY, 16))
+	rv.add_child(UIKit.make_chip("* %d" % SaveService.active_points(), UIKit.GOLD, 16))
+	var close_btn := UIKit.make_medallion("X", UIKit.RED, 64.0)
 	close_btn.name = "HomeButton"
 	close_btn.tooltip_text = "Home"
 	close_btn.pressed.connect(func(): AudioManager.play_close(); Flow.clear_crash_intro(); change_scene("res://scenes/home/home.tscn"))
-	right.add_child(close_btn)
+	var crow := HBoxContainer.new(); crow.alignment = BoxContainer.ALIGNMENT_CENTER; crow.add_child(close_btn)
+	rv.add_child(crow)
+	top.add_child(right)
+
+	# spacer pushes bottom UI down so map center stays readable
+	var map_space := Control.new()
+	map_space.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	map_space.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	v.add_child(map_space)
+
+	_build_bottom_ui(v)
 
 func _build_markers() -> void:
 	var stage := Control.new()
@@ -131,7 +156,7 @@ func _build_markers() -> void:
 
 func _add_marker(stage: Control, figure: String, title: String, fx: float, fy: float) -> void:
 	var state := Progress.region_state(figure)
-	var glyph := "?"
+	var glyph := "-"
 	match figure:
 		"simile": glyph = "S"
 		"metaphor": glyph = "M"
@@ -218,86 +243,66 @@ func _on_marker(figure: String) -> void:
 	change_scene("res://scenes/mission_map/mission_map.tscn")
 
 func _build_journey() -> void:
-	var ribbon := PanelContainer.new()
-	var style := StyleBoxFlat.new()
-	style.bg_color = Color(0.14, 0.09, 0.04, 0.94)
-	style.border_color = UIKit.GOLD
-	style.set_border_width_all(4)
-	style.set_corner_radius_all(18)
-	style.content_margin_left = 18
-	style.content_margin_right = 18
-	style.content_margin_top = 6
-	style.content_margin_bottom = 6
-	ribbon.add_theme_stylebox_override("panel", style)
-	ribbon.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
-	ribbon.offset_left = -600
-	ribbon.offset_right = 600
-	ribbon.offset_top = -218
-	ribbon.offset_bottom = -118
-	add_child(ribbon)
-	var row := HBoxContainer.new()
-	row.alignment = BoxContainer.ALIGNMENT_CENTER
-	row.add_theme_constant_override("separation", 10)
-	ribbon.add_child(row)
-	row.add_child(UIKit.make_label("YOUR JOURNEY", 22, UIKit.GOLD))
-	var entries := [
-		["simile", "SIMILE"], ["metaphor", "METAPHOR"],
-		["personification", "PERSONIFICATION"], ["mastery", "MASTERY"], ["home", "HOME"],
-	]
-	for i in range(entries.size()):
-		if i > 0:
-			row.add_child(UIKit.make_label("ΓÇ║", 26, Color("#C9A85C")))
-		var figure: String = entries[i][0]
-		var state := Progress.region_state(figure)
-		var dot := "ΓùÅ"
-		var color: Color = ACCENT[figure]
-		if state == "complete":
-			dot = "Γÿà"
-		elif state == "locked":
-			dot = "Γùï"
-			color = Color("#8D8D86")
-		var chip := UIKit.make_chip("%s %s" % [dot, entries[i][1]], color, 18)
-		row.add_child(chip)
-	var stars := UIKit.make_chip("%d / 5 CHAPTERS" % Progress.chapter_stars(), UIKit.GOLD, 18)
-	row.add_child(stars)
+	pass # integrated into _build_bottom_ui for cleaner layout
 
 func _build_nav() -> void:
+	pass # integrated into _build_bottom_ui for cleaner layout
+
+func _build_bottom_ui(parent: VBoxContainer) -> void:
+	var bottom := PanelContainer.new()
+	var bst := StyleBoxFlat.new()
+	bst.bg_color = Color(0.10, 0.08, 0.05, 0.88)
+	bst.border_color = UIKit.GOLD
+	bst.set_border_width_all(3)
+	bst.set_corner_radius_all(16)
+	bst.content_margin_left = 12; bst.content_margin_right = 12
+	bst.content_margin_top = 6; bst.content_margin_bottom = 6
+	bottom.add_theme_stylebox_override("panel", bst)
+	parent.add_child(bottom)
+	var bv := VBoxContainer.new(); bv.add_theme_constant_override("separation", 4)
+	bottom.add_child(bv)
+
+	# journey row
+	var jrow := HBoxContainer.new(); jrow.alignment = BoxContainer.ALIGNMENT_CENTER; jrow.add_theme_constant_override("separation", 6)
+	bv.add_child(jrow)
+	jrow.add_child(UIKit.make_label("YOUR JOURNEY", 17, UIKit.GOLD))
+	var entries := [["simile","SIMILE"],["metaphor","METAPHOR"],["personification","PERSONIFICATION"],["mastery","MASTERY"],["home","HOME"]]
+	for i in range(entries.size()):
+		if i > 0:
+			jrow.add_child(UIKit.make_label(">", 18, Color("#C9A85C")))
+		var figure: String = entries[i][0]
+		var state := Progress.region_state(figure)
+		var dot := "*" if state == "complete" else ("o" if state == "locked" else "*")
+		var color: Color = ACCENT[figure] if state != "locked" else Color("#8D8D86")
+		jrow.add_child(UIKit.make_chip("%s %s" % [dot, entries[i][1]], color, 14))
+	jrow.add_child(UIKit.make_chip("%d / 5 CHAPTERS" % Progress.chapter_stars(), UIKit.GOLD, 14))
+
+	# nav row
 	var bar := PanelContainer.new()
-	var style := StyleBoxFlat.new()
-	style.bg_color = Color("#5C3A1E")
-	style.border_color = Color("#2F1D0D")
-	style.set_border_width_all(6)
-	style.set_corner_radius_all(20)
-	style.content_margin_left = 18
-	style.content_margin_right = 18
-	style.content_margin_top = 8
-	style.content_margin_bottom = 8
-	bar.add_theme_stylebox_override("panel", style)
-	bar.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
-	bar.offset_left = -760
-	bar.offset_right = 760
-	bar.offset_top = -106
-	bar.offset_bottom = -14
-	add_child(bar)
-	var row := HBoxContainer.new()
-	row.alignment = BoxContainer.ALIGNMENT_CENTER
-	row.add_theme_constant_override("separation", 18)
+	var nst := StyleBoxFlat.new()
+	nst.bg_color = Color("#5C3A1E"); nst.border_color = Color("#2F1D0D")
+	nst.set_border_width_all(4); nst.set_corner_radius_all(14)
+	nst.content_margin_left = 10; nst.content_margin_right = 10
+	nst.content_margin_top = 4; nst.content_margin_bottom = 4
+	bar.add_theme_stylebox_override("panel", nst)
+	bv.add_child(bar)
+	var row := HBoxContainer.new(); row.alignment = BoxContainer.ALIGNMENT_CENTER; row.add_theme_constant_override("separation", 10)
 	bar.add_child(row)
-	var bag := UIKit.make_plank_button("EXPLORER BAG", "+", 24)
+	var bag := UIKit.make_plank_button("EXPLORER BAG", "+", 19)
 	bag.name = "BagButton"
 	bag.pressed.connect(func(): AudioManager.play_click(); change_scene("res://scenes/bag/bag.tscn"))
 	row.add_child(bag)
-	var badges := UIKit.make_plank_button("MY BADGES", "Γÿà", 24)
+	var badges := UIKit.make_plank_button("MY BADGES", "*", 19)
 	badges.name = "BadgesButton"
 	badges.pressed.connect(func(): AudioManager.play_click(); change_scene("res://scenes/badges/badges.tscn"))
 	row.add_child(badges)
-	var how := UIKit.make_plank_button("HOW TO PLAY", "?", 24)
+	var how := UIKit.make_plank_button("HOW TO PLAY", "?", 19)
 	how.name = "HowToButton"
 	how.pressed.connect(func(): AudioManager.play_click(); change_scene("res://scenes/how_to/how_to.tscn"))
 	row.add_child(how)
 	row.add_child(_hspacer())
-	var medallion := UIKit.make_chip("%d / %d CHALLENGES" % [Progress.total_cleared(), Progress.total_questions()], UIKit.GOLD, 20)
-	row.add_child(medallion)
+	row.add_child(UIKit.make_chip("%d / %d CHALLENGES" % [Progress.total_cleared(), Progress.total_questions()], UIKit.GOLD, 16))
+
 
 func _animate_next() -> void:
 	var figure := "crash" if not (SaveService.crash_story_seen() and SaveService.intro_seen()) else Progress.next_region()
@@ -374,4 +379,3 @@ func _on_crash_site() -> void:
 	# Story seen but figure mini-lessons not completed (edge/back-compat path).
 	Flow.from_crash_site = false
 	change_scene("res://scenes/lessons/lessons.tscn")
-

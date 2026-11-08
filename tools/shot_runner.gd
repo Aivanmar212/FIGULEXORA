@@ -19,10 +19,14 @@ const OUT_M5 := "res://FIGULEXORA_PLANNING/PHASE3/screenshots/m5"
 const OUT_PASS2 := "res://FIGURIXORA_PLANNING/VISUAL_UPGRADE/screenshots/final_visual_pass"
 const OUT_NAVFLOW := "res://FIGULEXORA_PLANNING/VISUAL_UPGRADE/screenshots/nav_flow_final_order"
 const OUT_NAV_STAB := "res://FIGULEXORA_PLANNING/VISUAL_UPGRADE/screenshots/navigation_stabilization"
+const OUT_INITIAL_FLOW := "res://FIGULEXORA_PLANNING/VISUAL_UPGRADE/screenshots/initial_flow_map_redesign"
 
 func _ready() -> void:
 	var args := OS.get_cmdline_user_args()
-	if args.find("--capture-nav-stabilization") != -1:
+	if args.find("--capture-initial-flow") != -1:
+		_mode = "initialflow"
+		_out = OUT_INITIAL_FLOW
+	elif args.find("--capture-nav-stabilization") != -1:
 		_mode = "navstab"
 		_out = OUT_NAV_STAB
 	elif args.find("--capture-navflow") != -1:
@@ -60,6 +64,8 @@ func _bootstrap() -> void:
 		_queue = _pass2_targets()
 	elif _mode == "m5":
 		_queue = _m5_targets()
+	elif _mode == "initialflow":
+		_queue = _initial_flow_targets()
 	elif _mode == "navstab":
 		_queue = _nav_stabilization_targets()
 	elif _mode == "navflow":
@@ -195,6 +201,23 @@ func _capture() -> void:
 
 ## ---------------------------------------------------------------- state setups
 
+
+func _initial_flow_targets() -> Array:
+	return [
+		{"scene": "res://scenes/home/home.tscn", "out": "01_home_start_adventure", "frames": 70, "setup": "new_home"},
+		{"scene": "res://scenes/lessons/lessons.tscn", "out": "02_mini_lessons_page_1", "frames": 65, "setup": "new_lessons"},
+		{"scene": "res://scenes/lessons/lessons.tscn", "out": "03_mini_lessons_page_2", "frames": 55, "setup": "new_lessons", "lesson_page": 1},
+		{"scene": "res://scenes/lessons/lessons.tscn", "out": "04_mini_lessons_page_3", "frames": 55, "setup": "new_lessons", "lesson_page": 2},
+		{"scene": "res://scenes/lessons/lessons.tscn", "out": "05_mini_lessons_page_4", "frames": 55, "setup": "new_lessons", "lesson_page": 3},
+		{"scene": "res://scenes/lessons/lessons.tscn", "out": "06_mini_lessons_final_page", "frames": 55, "setup": "new_lessons", "lesson_page": 4},
+		{"scene": "res://scenes/world_map/world_map.tscn", "out": "07_main_adventure_map_after_completion", "frames": 90, "setup": "nav_map"},
+		{"scene": "res://scenes/world_map/world_map.tscn", "out": "08_main_adventure_map_all_destinations", "frames": 90, "setup": "mid"},
+		{"scene": "res://scenes/mission_map/mission_map.tscn", "out": "09_jungle_trail_simile_mission_map", "frames": 75, "setup": "nav_simile_map"},
+		{"scene": "res://scenes/mission_map/mission_map.tscn", "out": "10_tagbina_river_metaphor_mission_map", "frames": 75, "setup": "nav_metaphor_map"},
+		{"scene": "res://scenes/mission_map/mission_map.tscn", "out": "11_repair_site_personification_mission_map", "frames": 75, "setup": "nav_personification_map"},
+		{"scene": "res://scenes/world_map/world_map.tscn", "out": "12_mastery_destination_on_map", "frames": 90, "setup": "mastery_ready"},
+	]
+
 func _nav_stabilization_targets() -> Array:
 	return [
 		{"scene": "res://scenes/world_map/world_map.tscn", "out": "01_main_adventure_map", "frames": 80, "setup": "nav_map_fresh"},
@@ -224,6 +247,25 @@ func _navflow_targets() -> Array:
 	]
 
 func _apply_setup(name: String) -> void:
+	if name == "new_home":
+		SaveService.reset_for_testing()
+		SaveService.set_identity("Explorer", "aivan", "solo")
+		SaveService._cfg.set_value(SaveService.PROFILE, "intro_seen", false)
+		SaveService._cfg.set_value(SaveService.PROFILE, "crash_story_seen", false)
+		SaveService._cfg.set_value(SaveService.PROFILE, "intro_lesson_page", 0)
+		SaveService._flush()
+		Flow.clear_crash_intro(); Flow.figure = "simile"; Flow.set_session(1)
+		return
+	if name == "new_lessons":
+		SaveService.reset_for_testing()
+		SaveService.set_identity("Explorer", "aivan", "solo")
+		SaveService._cfg.set_value(SaveService.PROFILE, "intro_seen", false)
+		SaveService._cfg.set_value(SaveService.PROFILE, "crash_story_seen", false)
+		SaveService._cfg.set_value(SaveService.PROFILE, "intro_lesson_page", 0)
+		SaveService._flush()
+		Flow.clear_crash_intro(); Flow.figure = "simile"; Flow.set_session(1)
+		return
+
 	if name == "nav_map_fresh":
 		SaveService.reset_for_testing()
 		SaveService.set_identity("Explorer", "aivan", "solo")
@@ -235,6 +277,7 @@ func _apply_setup(name: String) -> void:
 	if name == "nav_map":
 		SaveService.reset_for_testing()
 		SaveService.set_intro_seen(true); SaveService.set_crash_story_seen(true)
+		SaveService.set_intro_lesson_page(0)
 		Flow.clear_crash_intro(); Flow.figure = "simile"; Flow.set_session(1)
 		return
 	if name == "nav_crash_story":

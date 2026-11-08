@@ -223,8 +223,69 @@ func _test_abandoned_flows() -> void:
 		await get_tree().create_timer(0.5).timeout
 	_check(_scene_name() == "MissionMapScreen", "relaunch-sim: saved complete intro resumes to SIMILE map, no repeat")
 
+
+
+func _test_start_adventure_flow() -> void:
+	# 1. New player Start Adventure path (name screen) -> Mini Lessons, not world map.
+	SaveService.reset_for_testing()
+	SaveService.set_identity("New", "aivan", "solo")
+	SaveService._cfg.set_value(SaveService.PROFILE, "intro_seen", false)
+	SaveService._cfg.set_value(SaveService.PROFILE, "intro_lesson_page", 0)
+	SaveService._flush()
+	await _goto("res://scenes/name/name.tscn")
+	# solo flow shows start button; simulate completing name
+	var name_screen := get_tree().current_scene
+	if name_screen and name_screen.has_method("_on_solo_start"):
+		var field := name_screen.get_node_or_null("MarginContainer/VBoxContainer/LineEdit")
+		# fallback: find LineEdit
+		var le: LineEdit = null
+		for c in name_screen.find_children("*", "LineEdit", true, false):
+			le = c; break
+		if le: le.text = "Tester"
+		name_screen.call("_on_solo_start")
+		await get_tree().create_timer(0.55).timeout
+	_check(_scene_name() == "LessonsScreen", "start-adventure: new player routes to Mini Lessons (not world map)")
+
+	# 2. Complete final lesson from Start Adventure context -> Main Adventure Map.
+	Flow.clear_crash_intro()
+	# already on lessons page 0
+	for label in ["BEGIN", "NEXT", "NEXT", "NEXT", "START"]:
+		_press_text(get_tree().current_scene, label)
+		await get_tree().create_timer(0.32).timeout
+	_check(_scene_name() == "WorldMapScreen", "start-adventure: final lesson completion opens Main Adventure Map")
+	_check(SaveService.intro_seen(), "start-adventure: intro_seen set only after final completion")
+
+	# 3. Abandon intro and resume correct lesson page.
+	SaveService.reset_for_testing()
+	SaveService.set_identity("New", "aivan", "solo")
+	SaveService._cfg.set_value(SaveService.PROFILE, "intro_seen", false)
+	SaveService.set_intro_lesson_page(2)
+	await _goto("res://scenes/lessons/lessons.tscn")
+	_check(_scene_name() == "LessonsScreen", "resume-lesson: lessons screen loads")
+	var cs := get_tree().current_scene
+	var resumed := -1
+	if cs and "_page" in cs:
+		resumed = int(cs._page)
+	_check(resumed == 2, "resume-lesson: resumes saved lesson page (got %d)" % resumed)
+	_check(not SaveService.intro_seen(), "resume-lesson: opening lessons does not mark intro_seen")
+
+	# 4. Returning player with intro_seen=true -> world map from Start Adventure path.
+	SaveService.reset_for_testing()
+	SaveService.set_identity("Old", "aivan", "solo")
+	SaveService.set_intro_seen(true)
+	SaveService.set_crash_story_seen(true)
+	await _goto("res://scenes/name/name.tscn")
+	var ns2 := get_tree().current_scene
+	var le2: LineEdit = null
+	for c in ns2.find_children("*", "LineEdit", true, false): le2 = c; break
+	if le2: le2.text = "OldPlayer"
+	if ns2 and ns2.has_method("_on_solo_start"): ns2.call("_on_solo_start")
+	await get_tree().create_timer(0.55).timeout
+	_check(_scene_name() == "WorldMapScreen", "returning: intro_seen player routes to Main Adventure Map")
+
 func _run() -> void:
 	_test_migration()
 	await _test_abandoned_flows()
+	await _test_start_adventure_flow()
 	print("NAV STAB SUMMARY: %d checks, %d failed" % [_checks, _failures])
 	get_tree().quit(0 if _failures == 0 else 1)

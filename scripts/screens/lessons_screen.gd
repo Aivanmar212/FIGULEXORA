@@ -135,10 +135,15 @@ func _ready() -> void:
 	column.add_child(_button)
 	column.add_child(_vspacer())
 
-	_show_page(0)
+	var start_page := 0
+	if not SaveService.intro_seen():
+		start_page = clampi(SaveService.intro_lesson_page(), 0, PAGES.size() - 1)
+	_show_page(start_page)
 
 func _show_page(index: int) -> void:
-	_page = index
+	_page = clampi(index, 0, PAGES.size() - 1)
+	if not SaveService.intro_seen():
+		SaveService.set_intro_lesson_page(_page)
 	var page: Dictionary = PAGES[index]
 	_kicker.text = String(page["kicker"])
 	_title.text = String(page["title"])
@@ -167,9 +172,10 @@ func _on_next() -> void:
 	if _page < PAGES.size() - 1:
 		_show_page(_page + 1)
 		return
-	# Figure mini-lessons / briefing complete.
-	# crash_story_seen is managed by the plane-crash story screen (distinct state).
+	# Introductory mini-lessons complete. Only after final START.
+	# crash_story_seen is managed separately (Crash Site story screen) - do not conflate.
 	SaveService.set_intro_seen(true)
+	SaveService.set_intro_lesson_page(0)
 	Flow.figure = "simile"
 	Flow.session_index = 1
 	Flow.entry_level = 0
@@ -179,6 +185,7 @@ func _on_next() -> void:
 		Flow.crash_intro_pending = false
 		change_scene("res://scenes/mission_map/mission_map.tscn")
 		return
+	# Home/Start Adventure -> Lessons -> Main Adventure Map
 	change_scene("res://scenes/world_map/world_map.tscn")
 
 func _vspacer(ratio: float = 1.0) -> Control:

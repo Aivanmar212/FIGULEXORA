@@ -273,43 +273,61 @@ func _add_multimesh(mesh: Mesh, mat: Material, transforms: Array[Transform3D], s
 	add_child(mmi)
 
 func _build_instanced_nature() -> void:
-	# Canopy trees (jungle-heavy left/mid)
-	var canopy := SphereMesh.new(); canopy.radius = 0.62; canopy.height = 1.24; canopy.radial_segments = 10; canopy.rings = 6
-	var canopy2 := SphereMesh.new(); canopy2.radius = 0.48; canopy2.height = 0.96; canopy2.radial_segments = 9; canopy2.rings = 5
-	var trunk_m := CylinderMesh.new(); trunk_m.top_radius = 0.07; trunk_m.bottom_radius = 0.11; trunk_m.height = 1.25; trunk_m.radial_segments = 7
-	var rock_m := SphereMesh.new(); rock_m.radius = 0.18; rock_m.height = 0.36; rock_m.radial_segments = 7; rock_m.rings = 4
-	var bush_m := SphereMesh.new(); bush_m.radius = 0.28; bush_m.height = 0.42; bush_m.radial_segments = 8; bush_m.rings = 5
+	# Varied, Android-conscious instanced nature. Avoids dense cover over landmarks/markers.
+	var canopy := SphereMesh.new(); canopy.radius = 0.58; canopy.height = 1.16; canopy.radial_segments = 9; canopy.rings = 5
+	var canopy2 := SphereMesh.new(); canopy2.radius = 0.46; canopy2.height = 0.92; canopy2.radial_segments = 8; canopy2.rings = 5
+	var canopy_wide := SphereMesh.new(); canopy_wide.radius = 0.66; canopy_wide.height = 1.0; canopy_wide.radial_segments = 9; canopy_wide.rings = 5
+	var trunk_m := CylinderMesh.new(); trunk_m.top_radius = 0.065; trunk_m.bottom_radius = 0.115; trunk_m.height = 1.2; trunk_m.radial_segments = 7
+	var trunk_slim := CylinderMesh.new(); trunk_slim.top_radius = 0.05; trunk_slim.bottom_radius = 0.085; trunk_slim.height = 1.55; trunk_slim.radial_segments = 6
+	var rock_m := SphereMesh.new(); rock_m.radius = 0.18; rock_m.height = 0.34; rock_m.radial_segments = 7; rock_m.rings = 4
+	var bush_m := SphereMesh.new(); bush_m.radius = 0.26; bush_m.height = 0.4; bush_m.radial_segments = 7; bush_m.rings = 4
 	var leaf_xf: Array[Transform3D] = []
 	var leaf2_xf: Array[Transform3D] = []
+	var leafw_xf: Array[Transform3D] = []
 	var trunk_xf: Array[Transform3D] = []
+	var trunks_xf: Array[Transform3D] = []
 	var rock_xf: Array[Transform3D] = []
 	var bush_xf: Array[Transform3D] = []
 	var rng := RandomNumberGenerator.new(); rng.seed = 4242
-	for _i in range(90):
-		var x := rng.randf_range(-13.5, 12.5)
-		var z := rng.randf_range(-10.5, 10.5)
+	var landmarks := [Vector3(-7.4,0,-3.2), Vector3(-3.8,0,1.1), Vector3(2.0,0,2.8), Vector3(5.2,0,5.8), Vector3(6.8,0,-4.0), Vector3(9.6,0,5.9)]
+	for _i in range(84):
+		var x := rng.randf_range(-13.2, 12.8)
+		var z := rng.randf_range(-10.2, 10.2)
 		var h := _height_at(x, z)
 		if h < 0.22: continue
-		# avoid path corridor roughly
-		if absf(z - 2.8) < 1.6 and x > -2.0 and x < 8.0 and z > 1.0: continue
-		var s := rng.randf_range(0.75, 1.35)
-		var t := Transform3D(Basis(Vector3.UP, rng.randf()*TAU).scaled(Vector3(s,s,s)), Vector3(x, h + 1.05*s, z))
-		if rng.randf() < 0.55: leaf_xf.append(t)
-		else: leaf2_xf.append(t)
-		var tt := Transform3D(Basis().scaled(Vector3(s,s,s*1.05)), Vector3(x, h + 0.55*s, z))
-		trunk_xf.append(tt)
-		if rng.randf() < 0.35:
-			var bt := Transform3D(Basis().scaled(Vector3(s*0.9, s*0.65, s*0.9)), Vector3(x+rng.randf_range(-0.4,0.4), h+0.12*s, z+rng.randf_range(-0.4,0.4)))
-			bush_xf.append(bt)
-	for _i in range(55):
+		# keep path/river corridor and landmark markers readable
+		if absf(z - 2.8) < 1.5 and x > -2.2 and x < 8.2 and z > 0.8: continue
+		var near := false
+		for lp in landmarks:
+			if Vector2(x - lp.x, z - lp.z).length() < 2.15: near = true; break
+		if near: continue
+		var s := rng.randf_range(0.68, 1.45)
+		var yaw := rng.randf() * TAU
+		var roll := rng.randf_range(-0.04, 0.04)
+		var base := Basis(Vector3.UP, yaw).rotated(Basis(Vector3.UP, yaw).x, roll)
+		var kind := rng.randf()
+		if kind < 0.42:
+			trunk_xf.append(Transform3D(base.scaled(Vector3(s,s*rng.randf_range(0.95,1.2),s)), Vector3(x, h + 0.55*s, z)))
+			leaf_xf.append(Transform3D(Basis(Vector3.UP, yaw + rng.randf_range(-0.4,0.4)).scaled(Vector3(s*rng.randf_range(0.95,1.2), s*rng.randf_range(0.85,1.05), s*rng.randf_range(0.95,1.2))), Vector3(x, h + 1.38*s, z)))
+		elif kind < 0.72:
+			trunks_xf.append(Transform3D(base.scaled(Vector3(s*0.9,s*rng.randf_range(1.1,1.35),s*0.9)), Vector3(x, h + 0.72*s, z)))
+			leaf2_xf.append(Transform3D(Basis(Vector3.UP, yaw).scaled(Vector3(s*0.72, s*rng.randf_range(1.05,1.35), s*0.72)), Vector3(x, h + 1.68*s, z)))
+		else:
+			trunk_xf.append(Transform3D(base.scaled(Vector3(s*0.85,s*0.82,s*0.85)), Vector3(x, h + 0.45*s, z)))
+			leafw_xf.append(Transform3D(Basis(Vector3.UP, yaw).scaled(Vector3(s*rng.randf_range(1.05,1.3), s*rng.randf_range(0.68,0.88), s*rng.randf_range(1.05,1.3))), Vector3(x, h + 1.02*s, z)))
+		if rng.randf() < 0.28:
+			bush_xf.append(Transform3D(Basis(Vector3.UP, rng.randf()*TAU).scaled(Vector3(s*rng.randf_range(0.7,1.05), s*rng.randf_range(0.55,0.8), s*rng.randf_range(0.7,1.05))), Vector3(x+rng.randf_range(-0.45,0.45), h+0.1*s, z+rng.randf_range(-0.45,0.45))))
+	for _i in range(42):
 		var x := rng.randf_range(-12.0, 13.0); var z := rng.randf_range(-9.0, 9.0)
 		var h := _height_at(x, z)
 		if h < 0.15: continue
-		var s := rng.randf_range(0.7, 1.8)
-		rock_xf.append(Transform3D(Basis(Vector3.UP, rng.randf()*TAU).scaled(Vector3(s, s*0.55, s*0.9)), Vector3(x, h+0.08, z)))
+		var s := rng.randf_range(0.6, 1.55)
+		rock_xf.append(Transform3D(Basis(Vector3.UP, rng.randf()*TAU).scaled(Vector3(s*rng.randf_range(0.9,1.25), s*rng.randf_range(0.38,0.68), s*rng.randf_range(0.8,1.15))), Vector3(x, h+0.07, z)))
 	_add_multimesh(canopy, _mat["leaf"], leaf_xf)
 	_add_multimesh(canopy2, _mat["leaf2"], leaf2_xf)
+	_add_multimesh(canopy_wide, _mat["leaf3"], leafw_xf)
 	_add_multimesh(trunk_m, _mat["bark"], trunk_xf)
+	_add_multimesh(trunk_slim, _mat["bark"], trunks_xf)
 	_add_multimesh(bush_m, _mat["leaf3"], bush_xf, false)
 	_add_multimesh(rock_m, _mat["rock"], rock_xf)
 
@@ -322,13 +340,23 @@ func _build_landmarks() -> void:
 	_build_home(Vector3(9.6, _height_at(9.6,5.9), 5.9))
 
 func _build_crash_site(p: Vector3) -> void:
+	# Recognizable wreckage + trail signpost; marker stays clear above.
 	var base := Node3D.new(); base.position = p; add_child(base)
-	base.add_child(_box(Vector3(2.1, 0.55, 0.62), "metal", Vector3(0.2,0.5,0), Vector3(10,-22,14)))
-	base.add_child(_box(Vector3(0.62, 0.08, 2.2), "metal_d", Vector3(-0.35,0.68,0.15), Vector3(0,-22,10)))
-	base.add_child(_box(Vector3(0.58, 0.08, 1.7), "metal_d", Vector3(0.85,0.38,-0.25), Vector3(0,-22,-16)))
-	base.add_child(_box(Vector3(0.5, 0.28, 0.45), "glass", Vector3(-0.55,0.72,0.05), Vector3(10,-22,14), Vector3.ONE, false))
-	base.add_child(_cyl(0.06,0.07,1.55,"wood_d", Vector3(-1.25,0.95,0.85), Vector3(0,0,0), 6))
-	base.add_child(_box(Vector3(0.95,0.42,0.07),"wood", Vector3(-1.25,1.62,0.85), Vector3(0,12,0)))
+	# scorched ground patch
+	base.add_child(_cyl(1.25,1.45,0.05,"dirt", Vector3(0.15,0.03,0.05), Vector3(0,0,0), 14, false))
+	# fuselage/body
+	base.add_child(_box(Vector3(2.35, 0.58, 0.68), "metal", Vector3(0.25,0.52,0), Vector3(8,-24,12)))
+	base.add_child(_box(Vector3(0.72, 0.34, 0.52), "metal_d", Vector3(1.55,0.48,-0.05), Vector3(4,-24,8)))
+	# wings/tail fragments
+	base.add_child(_box(Vector3(0.72, 0.07, 2.55), "metal_d", Vector3(-0.25,0.72,0.12), Vector3(0,-24,8)))
+	base.add_child(_box(Vector3(0.62, 0.07, 1.95), "metal_d", Vector3(0.95,0.4,-0.22), Vector3(0,-24,-14)))
+	base.add_child(_box(Vector3(0.1, 0.55, 0.42), "metal_d", Vector3(-0.95,0.78,0.0), Vector3(0,-24,0), Vector3.ONE, false))
+	# cockpit glass
+	base.add_child(_box(Vector3(0.52, 0.26, 0.46), "glass", Vector3(-0.62,0.74,0.04), Vector3(8,-24,12), Vector3.ONE, false))
+	# warning signpost (clear landmark cue)
+	base.add_child(_cyl(0.055,0.065,1.45,"wood_d", Vector3(-1.35,0.88,0.95), Vector3(0,0,0), 6))
+	base.add_child(_box(Vector3(0.85,0.38,0.06),"wood", Vector3(-1.35,1.56,0.95), Vector3(0,10,0)))
+	base.add_child(_box(Vector3(0.72,0.08,0.07),"orange", Vector3(-1.35,1.56,0.95), Vector3(0,10,0), Vector3.ONE, false))
 
 func _build_jungle(p: Vector3) -> void:
 	var n := Node3D.new(); n.position = p; add_child(n)

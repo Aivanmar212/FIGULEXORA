@@ -44,6 +44,7 @@ const DEFAULT_SETTINGS := {
 const DEFAULT_PROFILE := {
 	"name": "Explorer", "survivor": "aivan", "mode": "solo",
 	"story_complete": false, "intro_seen": false, "crash_story_seen": false,
+	"intro_lesson_page": 0,
 }
 
 var _cfg := ConfigFile.new()
@@ -386,6 +387,13 @@ func intro_seen() -> bool:
 
 func set_intro_seen(v: bool) -> void:
 	_cfg.set_value(PROFILE, "intro_seen", v)
+	_flush()
+
+func intro_lesson_page() -> int:
+	return int(_cfg.get_value(PROFILE, "intro_lesson_page", 0))
+
+func set_intro_lesson_page(page: int) -> void:
+	_cfg.set_value(PROFILE, "intro_lesson_page", maxi(0, page))
 	_flush()
 
 func crash_story_seen() -> bool:

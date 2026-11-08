@@ -141,8 +141,11 @@ func _on_solo_start() -> void:
 	AudioManager.play_select()
 	var clean := _field.text.strip_edges().substr(0, MAX_LEN)
 	SaveService.set_identity(clean, SaveService.survivor(), "solo")
-	# First-time flow: Main Adventure Map -> select Crash Site -> intro experience.
-	change_scene("res://scenes/world_map/world_map.tscn")
+	# New player: Start Adventure -> Introductory Mini Lessons. Returning: world map.
+	if SaveService.intro_seen():
+		change_scene("res://scenes/world_map/world_map.tscn")
+	else:
+		change_scene("res://scenes/lessons/lessons.tscn")
 
 func _on_group_next() -> void:
 	var err := _validate(_field.text)
@@ -159,8 +162,11 @@ func _on_group_next() -> void:
 		_build_step()
 		return
 	SaveService.set_identity(String(_roster[0].get("name", "Player 1")), String(_roster[0].get("survivor", "aivan")), "group")
-	# First-time flow: Main Adventure Map -> select Crash Site -> intro experience.
-	change_scene("res://scenes/world_map/world_map.tscn")
+	# New player: Start Adventure -> Introductory Mini Lessons. Returning: world map.
+	if SaveService.intro_seen():
+		change_scene("res://scenes/world_map/world_map.tscn")
+	else:
+		change_scene("res://scenes/lessons/lessons.tscn")
 
 func _vspacer(ratio: float = 1.0) -> Control:
 	var c := Control.new()
