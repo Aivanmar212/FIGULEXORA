@@ -80,7 +80,7 @@ func _build_env() -> void:
 	add_child(fill)
 	var cam := Camera3D.new()
 	cam.position = Vector3(0, 1.45, 3.2)
-	cam.look_at(Vector3(0, 1.15, 0), Vector3.UP)
+	cam.look_at_from_position(cam.position, Vector3(0, 1.15, 0), Vector3.UP)
 	cam.fov = 38.0
 	cam.current = true
 	add_child(cam)

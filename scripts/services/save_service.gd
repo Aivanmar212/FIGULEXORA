@@ -17,9 +17,30 @@ extends Node
 ##   * grouped play keeps one score per named player; each player earns a
 ##     question's points at most once (no farming), progress itself is shared
 
-const SAVE_PATH := "user://figulexora.cfg"
-const BACKUP_PATH := "user://figulexora.v1.bak.cfg"
+const PROD_SAVE_PATH := "user://figulexora.cfg"
+const PROD_BACKUP_PATH := "user://figulexora.v1.bak.cfg"
+const QA_SAVE_PATH := "user://figulexora_qa_fresh.cfg"
+const QA_BACKUP_PATH := "user://figulexora_qa_fresh.v1.bak.cfg"
+const QA_PROFILE_ARG := "--qa-fresh-profile"
+const QA_RESET_ARG := "--qa-fresh-reset"
+# Compatibility aliases (production paths); active path is dynamic via is_qa_profile().
+const SAVE_PATH := PROD_SAVE_PATH
+const BACKUP_PATH := PROD_BACKUP_PATH
 const SCHEMA_VERSION := 2
+
+var _qa_profile := false
+var _qa_reset := false
+var _save_path := PROD_SAVE_PATH
+var _backup_path := PROD_BACKUP_PATH
+
+func is_qa_profile() -> bool:
+	return _qa_profile
+
+func save_file_path() -> String:
+	return _save_path
+
+func resolved_save_path() -> String:
+	return ProjectSettings.globalize_path(_save_path)
 
 const META := "meta"
 const PROGRESS := "progress"
@@ -50,10 +71,30 @@ const DEFAULT_PROFILE := {
 var _cfg := ConfigFile.new()
 
 func _ready() -> void:
+	_configure_profile()
 	_load()
 
+func _configure_profile() -> void:
+	var args: PackedStringArray = OS.get_cmdline_user_args()
+	var all_args: PackedStringArray = OS.get_cmdline_args()
+	_qa_profile = args.has(QA_PROFILE_ARG) or all_args.has(QA_PROFILE_ARG)
+	_qa_reset = args.has(QA_RESET_ARG) or all_args.has(QA_RESET_ARG)
+	if _qa_profile:
+		_save_path = QA_SAVE_PATH
+		_backup_path = QA_BACKUP_PATH
+	else:
+		_save_path = PROD_SAVE_PATH
+		_backup_path = PROD_BACKUP_PATH
+		_qa_reset = false # never reset production via QA flag
+
 func _load() -> void:
-	var err := _cfg.load(SAVE_PATH)
+	if _qa_profile and _qa_reset:
+		_cfg = ConfigFile.new()
+		_set_defaults()
+		_cfg.set_value(META, "schema", SCHEMA_VERSION)
+		_flush()
+		return
+	var err := _cfg.load(_save_path)
 	if err != OK:
 		_set_defaults()
 		_cfg.set_value(META, "schema", SCHEMA_VERSION)
@@ -62,10 +103,10 @@ func _load() -> void:
 	var schema := int(_cfg.get_value(META, "schema", 1))
 	if schema < SCHEMA_VERSION:
 		# Keep the original file once so an upgrade can never lose a profile.
-		if not FileAccess.file_exists(BACKUP_PATH):
+		if not FileAccess.file_exists(_backup_path) and FileAccess.file_exists(_save_path):
 			DirAccess.copy_absolute(
-				ProjectSettings.globalize_path(SAVE_PATH),
-				ProjectSettings.globalize_path(BACKUP_PATH))
+				ProjectSettings.globalize_path(_save_path),
+				ProjectSettings.globalize_path(_backup_path))
 		_cfg.set_value(META, "schema", SCHEMA_VERSION)
 		_flush()
 	_ensure_defaults()
@@ -101,14 +142,14 @@ func flush() -> void:
 	_flush()
 
 func _flush() -> void:
-	var tmp := SAVE_PATH + ".tmp"
+	var tmp := _save_path + ".tmp"
 	var err := _cfg.save(tmp)
 	if err != OK:
 		push_warning("SaveService: save(tmp) failed: %s" % err)
 		return
 	var res := DirAccess.rename_absolute(
 		ProjectSettings.globalize_path(tmp),
-		ProjectSettings.globalize_path(SAVE_PATH))
+		ProjectSettings.globalize_path(_save_path))
 	if res != OK:
 		push_warning("SaveService: rename(tmp) failed: %s" % res)
 
