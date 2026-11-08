@@ -28,3 +28,11 @@ Execute the FIGULEXORA visual transformation: deep client PDF visual inspection,
 
 ## Safety
 - Client PDF/DOCX and `TAGORA_dev` not modified. No saves overwritten. No invented content/answers. Gameplay/content rules preserved. Assets added in code are original/procedural; no new third-party media imported. `v1.0.0` pilot APK preserved.
+
+## Refinement pass 2 (checkpoint `refinement-pass2-pre-fcf5e83`, commits `1292c60`+)
+- **3D map upgraded (highest priority):** `scripts/world/adventure_map_3d.gd` rewritten with `ArrayMesh`+`FastNoiseLite` terrain (vertex color/sand blend), `MultiMeshInstance3D` instanced vegetation/rocks, `assets/shaders/water_adventure.gdshader`, more composed landmarks, improved lighting/fog/camera. **Marker contracts preserved** (`Marker_*`, routing/save/progress). Regressions: **25/146/155, 0 failed**.
+- **Contact sheets:** `contact_sheets/pdf_pages_contact_sheet.png`, `contact_sheets/extracted_images_contact_sheet.png` for human review. Agent did **not** perform raster visual inspection of embedded images.
+- **Screenshots:** `tools/shot_runner.tscn -- --capture-refinement2` attempted headless but **timed out (10 min), no PNGs** produced. Run manually on Windows with rendering; 19 targets in `tools/shot_runner.gd`, output `screenshots/refinement_pass_2/`.
+- **Characters:** **no true 3D GLB/rigged character models created**. Survivor cards polished; 8 identities/contracts preserved. Honest status in `CHARACTER_VISUAL_UPGRADE_REPORT.md` and `VISUAL_REFINEMENT_PASS_2_REPORT.md`.
+- **UI screens:** intro/story polish + global UIKit benefits; full per-screen redesign for all listed screens **not complete**.
+- **APK:** none built. `v1.0.0` pilot untouched.
