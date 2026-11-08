@@ -21,10 +21,14 @@ const OUT_NAVFLOW := "res://FIGULEXORA_PLANNING/VISUAL_UPGRADE/screenshots/nav_f
 const OUT_NAV_STAB := "res://FIGULEXORA_PLANNING/VISUAL_UPGRADE/screenshots/navigation_stabilization"
 const OUT_INITIAL_FLOW := "res://FIGULEXORA_PLANNING/VISUAL_UPGRADE/screenshots/initial_flow_map_redesign"
 const OUT_INTRO_CRASH := "res://FIGULEXORA_PLANNING/VISUAL_UPGRADE/screenshots/intro_and_crash_story_flow"
+const OUT_CLIENT_VISUAL := "res://FIGULEXORA_PLANNING/VISUAL_UPGRADE/screenshots/client_visual_production"
 
 func _ready() -> void:
 	var args := OS.get_cmdline_user_args()
-	if args.find("--capture-intro-crash-flow") != -1:
+	if args.find("--capture-client-visual-prod") != -1:
+		_mode = "clientvisual"
+		_out = OUT_CLIENT_VISUAL
+	elif args.find("--capture-intro-crash-flow") != -1:
 		_mode = "introcrash"
 		_out = OUT_INTRO_CRASH
 	elif args.find("--capture-initial-flow") != -1:
@@ -64,6 +68,8 @@ func _bootstrap() -> void:
 	DirAccess.make_dir_recursive_absolute(_out)
 	if _mode == "test":
 		_queue = _pass2_targets().slice(0, 3)
+	elif _mode == "clientvisual":
+		_queue = _client_visual_targets()
 	elif _mode == "introcrash":
 		_queue = _intro_crash_targets()
 	elif _mode == "pass2":
@@ -209,6 +215,35 @@ func _capture() -> void:
 
 
 
+
+func _client_visual_targets() -> Array:
+	return [
+		{"scene": "res://scenes/splash/splash.tscn", "out": "01_splash", "frames": 55},
+		{"scene": "res://scenes/home/home.tscn", "out": "02_home", "frames": 70, "setup": "new_home"},
+		{"scene": "res://scenes/survivor/survivor.tscn", "out": "03_solo_selection", "frames": 75, "setup": "solo_select"},
+		{"scene": "res://scenes/survivor/survivor.tscn", "out": "04_group_selection", "frames": 75, "setup": "group_select"},
+		{"scene": "res://scenes/survivor/survivor.tscn", "out": "05_character_selection", "frames": 75, "setup": "solo_select"},
+		{"scene": "res://scenes/settings/settings.tscn", "out": "06_settings", "frames": 65, "setup": "nav_map"},
+		{"scene": "res://scenes/lessons/lessons.tscn", "out": "07_mini_lesson_page1", "frames": 65, "setup": "new_lessons", "lesson_page": 0},
+		{"scene": "res://scenes/lessons/lessons.tscn", "out": "08_mini_lesson_page2", "frames": 55, "setup": "new_lessons", "lesson_page": 1},
+		{"scene": "res://scenes/lessons/lessons.tscn", "out": "09_simile_lesson", "frames": 55, "setup": "new_lessons", "lesson_page": 2},
+		{"scene": "res://scenes/lessons/lessons.tscn", "out": "10_metaphor_lesson", "frames": 55, "setup": "new_lessons", "lesson_page": 3},
+		{"scene": "res://scenes/lessons/lessons.tscn", "out": "11_personification_lesson", "frames": 55, "setup": "new_lessons", "lesson_page": 4},
+		{"scene": "res://scenes/lessons/lessons.tscn", "out": "12_final_mini_lesson", "frames": 55, "setup": "new_lessons", "lesson_page": 5},
+		{"scene": "res://scenes/world_map/world_map.tscn", "out": "13_main_adventure_map", "frames": 95, "setup": "nav_map"},
+		{"scene": "res://scenes/story/story.tscn", "out": "14_crash_site_story", "frames": 70, "setup": "nav_crash_story"},
+		{"scene": "res://scenes/mission_map/mission_map.tscn", "out": "15_simile_mission_map", "frames": 80, "setup": "nav_simile_map"},
+		{"scene": "res://scenes/session_end/session_end.tscn", "out": "16_simile_completion", "frames": 75, "setup": "nav_simile_complete"},
+		{"scene": "res://scenes/mission_map/mission_map.tscn", "out": "17_metaphor_mission_map", "frames": 80, "setup": "nav_metaphor_map"},
+		{"scene": "res://scenes/session_end/session_end.tscn", "out": "18_metaphor_completion", "frames": 75, "setup": "nav_metaphor_complete"},
+		{"scene": "res://scenes/mission_map/mission_map.tscn", "out": "19_personification_mission_map", "frames": 80, "setup": "nav_personification_map"},
+		{"scene": "res://scenes/mastery/mastery.tscn", "out": "20_mastery", "frames": 75, "setup": "mastery_ready"},
+		{"scene": "res://scenes/how_to/how_to.tscn", "out": "21_how_to_play", "frames": 65, "setup": "nav_map"},
+		{"scene": "res://scenes/badges/badges.tscn", "out": "22_my_badges", "frames": 65, "setup": "nav_map"},
+		{"scene": "res://scenes/progress/progress.tscn", "out": "23_my_progress", "frames": 65, "setup": "nav_map"},
+		{"scene": "res://scenes/bag/bag.tscn", "out": "24_explorer_bag", "frames": 65, "setup": "nav_map"},
+	]
+
 func _intro_crash_targets() -> Array:
 	return [
 		{"scene": "res://scenes/name/name.tscn", "out": "01_name_identity", "frames": 65, "setup": "new_identity"},
@@ -270,6 +305,18 @@ func _navflow_targets() -> Array:
 	]
 
 func _apply_setup(name: String) -> void:
+	if name == "solo_select":
+		SaveService.reset_for_testing()
+		SaveService.set_mode("solo")
+		SaveService._cfg.set_value(SaveService.PROFILE, "intro_seen", false)
+		SaveService._flush()
+		Flow.clear_crash_intro(); return
+	if name == "group_select":
+		SaveService.reset_for_testing()
+		SaveService.set_mode("group")
+		SaveService._cfg.set_value(SaveService.PROFILE, "intro_seen", false)
+		SaveService._flush()
+		Flow.clear_crash_intro(); return
 	if name == "new_identity":
 		SaveService.reset_for_testing()
 		SaveService._cfg.set_value(SaveService.PROFILE, "intro_seen", false)

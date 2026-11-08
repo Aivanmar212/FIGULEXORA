@@ -4,8 +4,8 @@ extends FigulexoraScreen
 
 func _ready() -> void:
 	super()
-	add_backdrop("res://assets/art/backgrounds/bg_splash.svg")
-	add_scrim(0.46)
+	add_backdrop("res://assets/art/backgrounds/bg_map_jungle.svg")
+	add_scrim(0.30)
 	AudioManager.play_open()
 	var m := safe_margins()
 

@@ -53,17 +53,20 @@ func _run() -> void:
 	SaveService.reset_for_testing()
 	Flow.clear_crash_intro()
 
-	# --- 1. Mini Lesson Introduction: 6 pages, NEXT through, START -> Main Adventure Map ---
+	# --- 1. Mini Lesson Introduction: 6 stages (YES,START,NEXT,NEXT,NEXT,START), SKIP visible ---
 	await _goto("res://scenes/lessons/lessons.tscn")
 	var lessons := get_tree().current_scene
 	_check(lessons != null and lessons.name == "LessonsScreen", "mini lesson intro loads")
 	_check(_find_button_with_text(lessons, "SKIP") != null, "mini lesson has visible SKIP")
 	_check(lessons.find_child("PageIndicator", true, false) != null, "mini lesson has page progress indicator")
-	for i in range(5):
+	var step_labels := [["YES","NEXT","BEGIN"], ["START","NEXT"], ["NEXT"], ["NEXT"], ["NEXT"]]
+	for i in range(step_labels.size()):
 		lessons = get_tree().current_scene
-		var next_btn := _find_button_with_text(lessons, "NEXT")
-		if next_btn == null: next_btn = _find_button_with_text(lessons, "BEGIN")
-		_check(next_btn != null, "mini lesson page %d has NEXT/BEGIN (step %d)" % [i + 1, i])
+		var next_btn: Button = null
+		for t in step_labels[i]:
+			next_btn = _find_button_with_text(lessons, String(t))
+			if next_btn: break
+		_check(next_btn != null, "mini lesson stage %d has advance control" % (i + 1))
 		if next_btn == null: break
 		next_btn.emit_signal("pressed")
 		await get_tree().create_timer(0.32).timeout

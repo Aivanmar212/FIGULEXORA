@@ -167,7 +167,8 @@ func _test_abandoned_flows() -> void:
 	SaveService._flush()
 	await _goto("res://scenes/lessons/lessons.tscn")
 	_check(_scene_name() == "LessonsScreen", "abandon-lesson1: mini lessons load")
-	_press_text(get_tree().current_scene, "NEXT") # page 1->2
+	var adv := _find_any_button(get_tree().current_scene, ["YES","NEXT","START","BEGIN"])
+	if adv: adv.emit_signal("pressed")
 	await get_tree().create_timer(0.28).timeout
 	_check(not SaveService.intro_seen(), "abandon-lesson1: intro_seen still false")
 	await _goto("res://scenes/home/home.tscn")
@@ -236,9 +237,10 @@ func _test_start_adventure_flow() -> void:
 
 	# 2. NEXT advances through all 6 pages; final START opens Main Adventure Map.
 	Flow.clear_crash_intro()
-	for i in range(5):
-		var btn := _find_any_button(get_tree().current_scene, ["NEXT", "BEGIN"])
-		_check(btn != null, "next-sequence: page step %d has NEXT" % (i + 1))
+	var steps := [["YES","NEXT","BEGIN"],["START","NEXT"],["NEXT"],["NEXT"],["NEXT"]]
+	for i in range(steps.size()):
+		var btn := _find_any_button(get_tree().current_scene, steps[i])
+		_check(btn != null, "next-sequence: page step %d has advance control" % (i + 1))
 		if btn: btn.emit_signal("pressed")
 		await get_tree().create_timer(0.28).timeout
 	var start_btn := _find_any_button(get_tree().current_scene, ["START", "CONTINUE"])
