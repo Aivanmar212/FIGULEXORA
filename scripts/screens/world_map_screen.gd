@@ -18,8 +18,11 @@ var _toast: PanelContainer
 
 func _ready() -> void:
 	super()
-	# World map is never between story->lessons; clear stale abandoned-intro state.
 	Flow.clear_crash_intro()
+	# Centralized guard: Main Adventure Map inaccessible until intro completed/skipped.
+	if not SaveService.intro_seen():
+		change_scene.call_deferred("res://scenes/lessons/lessons.tscn")
+		return
 	_add_3d_map()
 	add_scrim(0.06)
 	AudioManager.play_open()

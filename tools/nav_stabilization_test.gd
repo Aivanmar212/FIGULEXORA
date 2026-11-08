@@ -251,7 +251,7 @@ func _test_start_adventure_flow() -> void:
 	_check(SaveService.intro_seen(), "start-adventure: intro_seen set only after final completion")
 	_check(not SaveService.crash_story_seen(), "start-adventure: completing mini lessons does not set crash_story_seen")
 
-	# 3. SKIP opens Main Adventure Map, sets intro_seen, does not set crash_story_seen.
+	# 3. SKIP: cancelled stays in lessons; confirmed opens map with correct state.
 	SaveService.reset_for_testing()
 	SaveService.set_identity("Skip", "aivan", "solo")
 	SaveService._cfg.set_value(SaveService.PROFILE, "intro_seen", false)
@@ -261,12 +261,42 @@ func _test_start_adventure_flow() -> void:
 	_press_text(get_tree().current_scene, "SKIP")
 	await get_tree().create_timer(0.2).timeout
 	_check(_find_any_button(get_tree().current_scene, ["SKIP INTRO"]) != null, "skip: confirmation dialog appears")
+	_press_text(get_tree().current_scene, "CONTINUE INTRO")
+	await get_tree().create_timer(0.25).timeout
+	_check(_scene_name() == "LessonsScreen", "skip-cancel: cancelled SKIP stays in Mini Lessons")
+	_check(not SaveService.intro_seen(), "skip-cancel: does not set intro_seen")
+	_press_text(get_tree().current_scene, "SKIP")
+	await get_tree().create_timer(0.2).timeout
 	_press_text(get_tree().current_scene, "SKIP INTRO")
 	await get_tree().create_timer(0.45).timeout
-	_check(_scene_name() == "WorldMapScreen", "skip: opens Main Adventure Map")
-	_check(SaveService.intro_seen(), "skip: sets intro_seen=true")
-	_check(not SaveService.crash_story_seen(), "skip: does not set crash_story_seen")
-	_check(SaveService.points() == 0 and SaveService.correct() == 0, "skip: no points/rewards awarded")
+	_check(_scene_name() == "WorldMapScreen", "skip-confirm: opens Main Adventure Map")
+	_check(SaveService.intro_seen(), "skip-confirm: sets intro_seen=true")
+	_check(not SaveService.crash_story_seen(), "skip-confirm: does not set crash_story_seen")
+	_check(SaveService.points() == 0 and SaveService.correct() == 0, "skip-confirm: no points/rewards awarded")
+
+	# 3b. Main Adventure Map blocked before intro completion (guard).
+	SaveService.reset_for_testing()
+	SaveService._cfg.set_value(SaveService.PROFILE, "intro_seen", false)
+	SaveService._flush()
+	await _goto("res://scenes/world_map/world_map.tscn")
+	_check(_scene_name() == "LessonsScreen", "guard: world_map blocked before intro -> redirects to lessons")
+
+	# 3c. Home SOLO/GROUP entry routes go to survivor/name flow (not direct map); name->lessons for new player.
+	SaveService.reset_for_testing()
+	SaveService.set_identity("GroupQA", "aivan", "group")
+	SaveService.set_group_players([{"name":"","survivor":"aivan"},{"name":"","survivor":"ruby"}])
+	SaveService._cfg.set_value(SaveService.PROFILE, "intro_seen", false)
+	SaveService._flush()
+	await _goto("res://scenes/name/name.tscn")
+	var nsg := get_tree().current_scene
+	for _gi in range(4):
+		if _scene_name() != "NameScreen": break
+		var leg: LineEdit = null
+		for c in get_tree().current_scene.find_children("*","LineEdit",true,false): leg=c; break
+		if leg: leg.text = "G%d" % (_gi+1)
+		if get_tree().current_scene.has_method("_on_group_next"): get_tree().current_scene.call("_on_group_next")
+		await get_tree().create_timer(0.35).timeout
+	_check(_scene_name() == "LessonsScreen", "group: name completion routes new group to Mini Lessons (not map)")
 
 	# 4. Abandon intro and resume correct lesson page.
 	SaveService.reset_for_testing()
