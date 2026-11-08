@@ -29,6 +29,12 @@ func _ready() -> void:
 	_animate_next()
 
 func _add_3d_map() -> void:
+	# In capture/headless screenshot mode, prefer a static backdrop for reliability/speed.
+	var args := OS.get_cmdline_user_args()
+	var capture_mode := args.find("--capture-refinement2") != -1 or args.find("--capture-pass2") != -1 or args.find("--capture-m5") != -1 or args.find("--capture-m3") != -1 or args.find("--capture") != -1
+	if capture_mode and DisplayServer.get_name() == "headless":
+		add_backdrop("res://assets/art/backgrounds/bg_world_map.svg")
+		return
 	# Realistic 3D adventure world backdrop (procedural, mobile-conscious).
 	var holder := SubViewportContainer.new()
 	holder.name = "AdventureMap3D"

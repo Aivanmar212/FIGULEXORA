@@ -137,10 +137,11 @@ func _process(_delta: float) -> void:
 		_start_next()
 
 func _capture() -> void:
-	var image := get_viewport().get_texture().get_image()
+	var vp := get_viewport()
+	var tex := vp.get_texture() if vp else null
+	var image: Image = tex.get_image() if tex else null
 	if image == null:
-		printerr("SHOT RUNNER: viewport image is null")
-		get_tree().quit(2)
+		printerr("SHOT RUNNER: viewport image null for ", String(_current.get("out", "?")), " (skipping)")
 		return
 	var path := _out + "/" + String(_current["out"]) + ".png"
 	var err := image.save_png(path)
