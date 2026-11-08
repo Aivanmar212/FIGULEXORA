@@ -5,7 +5,7 @@ extends FigulexoraScreen
 func _ready() -> void:
 	super()
 	add_backdrop("res://assets/art/backgrounds/bg_splash.svg")
-	add_scrim(0.52)
+	add_scrim(0.46)
 	AudioManager.play_open()
 	var m := safe_margins()
 
@@ -20,11 +20,12 @@ func _ready() -> void:
 	column.add_theme_constant_override("separation", 8)
 	margin.add_child(column)
 
-	var title := UIKit.make_label("THE GREAT TAGONGON\nLANGUAGE ADVENTURE", 56, UIKit.GOLD)
-	title.add_theme_constant_override("outline_size", 8)
-	title.add_theme_color_override("font_outline_color", Color("#3B2410"))
+	var title := UIKit.make_outlined("THE GREAT TAGONGON\nLANGUAGE ADVENTURE", 58, UIKit.GOLD, Color("#2A1808"))
+	title.add_theme_constant_override("outline_size", 9)
 	column.add_child(title)
-	var subtitle := UIKit.make_label("A Journey Home Through Figures of Speech", 26, Color("#FFF3D6"))
+	var subtitle := UIKit.make_label("A Journey Home Through Figures of Speech", 27, Color("#FFF6DC"))
+	subtitle.add_theme_color_override("font_outline_color", Color("#2A1808"))
+	subtitle.add_theme_constant_override("outline_size", 4)
 	column.add_child(subtitle)
 
 	var scroll := ScrollContainer.new()

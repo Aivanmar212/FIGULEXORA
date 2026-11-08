@@ -19,7 +19,10 @@ const OUT_M5 := "res://FIGULEXORA_PLANNING/PHASE3/screenshots/m5"
 
 func _ready() -> void:
 	var args := OS.get_cmdline_user_args()
-	if args.find("--capture-m5") != -1:
+	if args.find("--capture-refinement2") != -1 or args.find("--capture-pass2") != -1:
+		_mode = "pass2"
+		_out = OUT_PASS2
+	elif args.find("--capture-m5") != -1:
 		_mode = "m5"
 		_out = OUT_M5
 	elif args.find("--capture-m3") != -1:
@@ -39,7 +42,9 @@ func _bootstrap() -> void:
 	get_tree().root.add_child(anchor)
 	get_tree().current_scene = anchor
 	DirAccess.make_dir_recursive_absolute(_out)
-	if _mode == "m5":
+	if _mode == "pass2":
+		_queue = _pass2_targets()
+	elif _mode == "m5":
 		_queue = _m5_targets()
 	elif _mode == "m3":
 		_queue = _m3_targets()
