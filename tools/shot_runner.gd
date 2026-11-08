@@ -18,10 +18,14 @@ var _frames := 0
 const OUT_M5 := "res://FIGULEXORA_PLANNING/PHASE3/screenshots/m5"
 const OUT_PASS2 := "res://FIGURIXORA_PLANNING/VISUAL_UPGRADE/screenshots/final_visual_pass"
 const OUT_NAVFLOW := "res://FIGULEXORA_PLANNING/VISUAL_UPGRADE/screenshots/nav_flow_final_order"
+const OUT_NAV_STAB := "res://FIGULEXORA_PLANNING/VISUAL_UPGRADE/screenshots/navigation_stabilization"
 
 func _ready() -> void:
 	var args := OS.get_cmdline_user_args()
-	if args.find("--capture-navflow") != -1:
+	if args.find("--capture-nav-stabilization") != -1:
+		_mode = "navstab"
+		_out = OUT_NAV_STAB
+	elif args.find("--capture-navflow") != -1:
 		_mode = "navflow"
 		_out = OUT_NAVFLOW
 	elif args.find("--capture-test") != -1:
@@ -56,6 +60,8 @@ func _bootstrap() -> void:
 		_queue = _pass2_targets()
 	elif _mode == "m5":
 		_queue = _m5_targets()
+	elif _mode == "navstab":
+		_queue = _nav_stabilization_targets()
 	elif _mode == "navflow":
 		_queue = _navflow_targets()
 	elif _mode == "m3":
@@ -168,6 +174,10 @@ func _process(_delta: float) -> void:
 	if _current.is_empty():
 		return
 	_frames += 1
+	if _frames == 8 and _current.has("lesson_page"):
+		var cs := get_tree().current_scene
+		if cs and cs.has_method("_show_page"):
+			cs.call("_show_page", int(_current["lesson_page"]))
 	if _frames >= int(_current.get("frames", 60)):
 		_capture()
 		_start_next()
@@ -185,6 +195,22 @@ func _capture() -> void:
 
 ## ---------------------------------------------------------------- state setups
 
+func _nav_stabilization_targets() -> Array:
+	return [
+		{"scene": "res://scenes/world_map/world_map.tscn", "out": "01_main_adventure_map", "frames": 80, "setup": "nav_map_fresh"},
+		{"scene": "res://scenes/story/story.tscn", "out": "02_crash_site_opening_story", "frames": 65, "setup": "nav_crash_story"},
+		{"scene": "res://scenes/lessons/lessons.tscn", "out": "03_introductory_lesson_page_1", "frames": 55, "setup": "nav_crash_lessons", "lesson_page": 0},
+		{"scene": "res://scenes/lessons/lessons.tscn", "out": "04_introductory_lesson_page_2", "frames": 55, "setup": "nav_crash_lessons", "lesson_page": 1},
+		{"scene": "res://scenes/lessons/lessons.tscn", "out": "05_introductory_lesson_page_3", "frames": 55, "setup": "nav_crash_lessons", "lesson_page": 2},
+		{"scene": "res://scenes/lessons/lessons.tscn", "out": "06_introductory_lesson_page_4", "frames": 55, "setup": "nav_crash_lessons", "lesson_page": 3},
+		{"scene": "res://scenes/lessons/lessons.tscn", "out": "07_introductory_lesson_page_5", "frames": 55, "setup": "nav_crash_lessons", "lesson_page": 4},
+		{"scene": "res://scenes/mission_map/mission_map.tscn", "out": "08_jungle_simile_mission_map", "frames": 70, "setup": "nav_simile_map"},
+		{"scene": "res://scenes/session_end/session_end.tscn", "out": "09_simile_completion", "frames": 70, "setup": "nav_simile_complete"},
+		{"scene": "res://scenes/mission_map/mission_map.tscn", "out": "10_river_metaphor_mission_map", "frames": 70, "setup": "nav_metaphor_map"},
+		{"scene": "res://scenes/session_end/session_end.tscn", "out": "11_metaphor_completion", "frames": 70, "setup": "nav_metaphor_complete"},
+		{"scene": "res://scenes/mission_map/mission_map.tscn", "out": "12_personification_destination", "frames": 70, "setup": "nav_personification_map"},
+	]
+
 func _navflow_targets() -> Array:
 	return [
 		{"scene": "res://scenes/world_map/world_map.tscn", "out": "01_main_adventure_map_first_time", "frames": 80, "setup": "nav_map_fresh"},
@@ -198,6 +224,72 @@ func _navflow_targets() -> Array:
 	]
 
 func _apply_setup(name: String) -> void:
+	if name == "nav_map_fresh":
+		SaveService.reset_for_testing()
+		SaveService.set_identity("Explorer", "aivan", "solo")
+		SaveService._cfg.set_value(SaveService.PROFILE, "intro_seen", false)
+		SaveService._cfg.set_value(SaveService.PROFILE, "crash_story_seen", false)
+		SaveService._flush()
+		Flow.clear_crash_intro(); Flow.figure = "simile"; Flow.set_session(1)
+		return
+	if name == "nav_map":
+		SaveService.reset_for_testing()
+		SaveService.set_intro_seen(true); SaveService.set_crash_story_seen(true)
+		Flow.clear_crash_intro(); Flow.figure = "simile"; Flow.set_session(1)
+		return
+	if name == "nav_crash_story":
+		SaveService.reset_for_testing()
+		SaveService.set_identity("Explorer", "aivan", "solo")
+		SaveService._cfg.set_value(SaveService.PROFILE, "intro_seen", false)
+		SaveService._cfg.set_value(SaveService.PROFILE, "crash_story_seen", false)
+		SaveService._flush()
+		Flow.begin_crash_intro()
+		return
+	if name == "nav_crash_lessons":
+		SaveService.reset_for_testing()
+		SaveService.set_identity("Explorer", "aivan", "solo")
+		SaveService.set_crash_story_seen(true)
+		SaveService._cfg.set_value(SaveService.PROFILE, "intro_seen", false)
+		SaveService._flush()
+		Flow.clear_crash_intro(); Flow.crash_intro_pending = true
+		Flow.figure = "simile"; Flow.set_session(1)
+		return
+	if name == "nav_simile_map":
+		SaveService.reset_for_testing()
+		SaveService.set_intro_seen(true); SaveService.set_crash_story_seen(true)
+		Flow.clear_crash_intro(); Flow.figure = "simile"; Flow.set_session(1); Flow.entry_level = 0
+		return
+	if name == "nav_simile_complete":
+		SaveService.reset_for_testing(); SaveService.set_intro_seen(true); SaveService.set_crash_story_seen(true)
+		Flow.clear_crash_intro(); Flow.figure = "simile"; Flow.set_session(3)
+		for q in Content.session_questions(Content.session(3)):
+			SaveService._cfg.set_value(SaveService.LEVELS, String(q.get("question_id","")), {"cleared":true,"attempts":1,"stars":5,"first_try":true})
+		SaveService._flush()
+		return
+	if name == "nav_metaphor_map":
+		SaveService.reset_for_testing(); SaveService.set_intro_seen(true); SaveService.set_crash_story_seen(true)
+		for q in Content.questions("simile"):
+			SaveService._cfg.set_value(SaveService.LEVELS, String(q.get("question_id","")), {"cleared":true,"attempts":1,"stars":5,"first_try":true})
+		SaveService._flush()
+		Flow.clear_crash_intro(); Flow.figure = "metaphor"; Flow.set_session(4); Flow.entry_level = 0
+		return
+	if name == "nav_metaphor_complete":
+		SaveService.reset_for_testing(); SaveService.set_intro_seen(true); SaveService.set_crash_story_seen(true)
+		for q in Content.questions("simile"):
+			SaveService._cfg.set_value(SaveService.LEVELS, String(q.get("question_id","")), {"cleared":true,"attempts":1,"stars":5,"first_try":true})
+		for q in Content.session_questions(Content.session(6)):
+			SaveService._cfg.set_value(SaveService.LEVELS, String(q.get("question_id","")), {"cleared":true,"attempts":1,"stars":5,"first_try":true})
+		SaveService._flush()
+		Flow.clear_crash_intro(); Flow.figure = "metaphor"; Flow.set_session(6)
+		return
+	if name == "nav_personification_map":
+		SaveService.reset_for_testing(); SaveService.set_intro_seen(true); SaveService.set_crash_story_seen(true)
+		for fig in ["simile", "metaphor"]:
+			for q in Content.questions(fig):
+				SaveService._cfg.set_value(SaveService.LEVELS, String(q.get("question_id","")), {"cleared":true,"attempts":1,"stars":5,"first_try":true})
+		SaveService._flush()
+		Flow.clear_crash_intro(); Flow.figure = "personification"; Flow.set_session(7); Flow.entry_level = 0
+		return
 	SaveService.reset_for_testing()
 	SaveService.set_identity("Explorer", "aivan", "solo")
 	SaveService.set_intro_seen(true)

@@ -1,6 +1,6 @@
 class_name WorldMapScreen
 extends FigulexoraScreen
-## S16 WORLD MAP — the parchment island hub (PDF p5 panel 1).
+## S16 WORLD MAP ΓÇö the parchment island hub (PDF p5 panel 1).
 ## Interactive mission markers with the client lock chain:
 ## Jungle Trail -> Tagbina River -> Repair Site -> Mastery cockpit -> Home.
 ## Bottom wooden bar: Explorer Bag / My Badges / How to Play.
@@ -18,6 +18,8 @@ var _toast: PanelContainer
 
 func _ready() -> void:
 	super()
+	# World map is never between story->lessons; clear stale abandoned-intro state.
+	Flow.clear_crash_intro()
 	_add_3d_map()
 	add_scrim(0.06)
 	AudioManager.play_open()
@@ -102,12 +104,12 @@ func BuildWorldUI() -> void:
 	right.add_child(player_row)
 	var who := SaveService.active_player_name()
 	var mode := "GROUP" if SaveService.mode() == "group" else "SOLO"
-	player_row.add_child(UIKit.make_chip("%s · %s" % [who.to_upper(), mode], UIKit.SKY, 22))
-	player_row.add_child(UIKit.make_chip("★ %d" % SaveService.active_points(), UIKit.GOLD, 22))
-	var close_btn := UIKit.make_medallion("✕", UIKit.RED, 84.0)
+	player_row.add_child(UIKit.make_chip("%s ┬╖ %s" % [who.to_upper(), mode], UIKit.SKY, 22))
+	player_row.add_child(UIKit.make_chip("Γÿà %d" % SaveService.active_points(), UIKit.GOLD, 22))
+	var close_btn := UIKit.make_medallion("Γ£ò", UIKit.RED, 84.0)
 	close_btn.name = "HomeButton"
 	close_btn.tooltip_text = "Home"
-	close_btn.pressed.connect(func(): AudioManager.play_close(); change_scene("res://scenes/home/home.tscn"))
+	close_btn.pressed.connect(func(): AudioManager.play_close(); Flow.clear_crash_intro(); change_scene("res://scenes/home/home.tscn"))
 	right.add_child(close_btn)
 
 func _build_markers() -> void:
@@ -117,7 +119,7 @@ func _build_markers() -> void:
 	add_child(stage)
 	move_child(stage, get_child_count() - 2)
 
-	# Crash Site — interactive starting location (client p5): opens opening story
+	# Crash Site ΓÇö interactive starting location (client p5): opens opening story
 	# on first visit, then routes to SIMILE mission map.
 	_add_crash_site_marker(stage)
 
@@ -134,7 +136,7 @@ func _add_marker(stage: Control, figure: String, title: String, fx: float, fy: f
 		"simile": glyph = "S"
 		"metaphor": glyph = "M"
 		"personification": glyph = "P"
-		"mastery": glyph = "★"
+		"mastery": glyph = "Γÿà"
 		"home": glyph = "H"
 	var accent: Color = ACCENT[figure]
 
@@ -201,6 +203,8 @@ func _on_marker(figure: String) -> void:
 		_pulse(_markers[figure])
 		return
 	AudioManager.play_select()
+	# Navigating to another mission must not inherit stale Crash Site intro state.
+	Flow.clear_crash_intro()
 	Flow.figure = figure
 	if figure == "home":
 		if Progress.mission_complete("mastery"):
@@ -242,15 +246,15 @@ func _build_journey() -> void:
 	]
 	for i in range(entries.size()):
 		if i > 0:
-			row.add_child(UIKit.make_label("›", 26, Color("#C9A85C")))
+			row.add_child(UIKit.make_label("ΓÇ║", 26, Color("#C9A85C")))
 		var figure: String = entries[i][0]
 		var state := Progress.region_state(figure)
-		var dot := "●"
+		var dot := "ΓùÅ"
 		var color: Color = ACCENT[figure]
 		if state == "complete":
-			dot = "★"
+			dot = "Γÿà"
 		elif state == "locked":
-			dot = "○"
+			dot = "Γùï"
 			color = Color("#8D8D86")
 		var chip := UIKit.make_chip("%s %s" % [dot, entries[i][1]], color, 18)
 		row.add_child(chip)
@@ -283,7 +287,7 @@ func _build_nav() -> void:
 	bag.name = "BagButton"
 	bag.pressed.connect(func(): AudioManager.play_click(); change_scene("res://scenes/bag/bag.tscn"))
 	row.add_child(bag)
-	var badges := UIKit.make_plank_button("MY BADGES", "★", 24)
+	var badges := UIKit.make_plank_button("MY BADGES", "Γÿà", 24)
 	badges.name = "BadgesButton"
 	badges.pressed.connect(func(): AudioManager.play_click(); change_scene("res://scenes/badges/badges.tscn"))
 	row.add_child(badges)
