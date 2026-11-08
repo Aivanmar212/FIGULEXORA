@@ -244,8 +244,8 @@ func _build_paths() -> void:
 		var a: Vector3 = pts[i]; var b: Vector3 = pts[i+1]
 		var mid := (a+b)*0.5
 		var seg := _box(Vector3(1.05, 0.06, a.distance_to(b)+0.15), "dirt2", mid, Vector3.ZERO, Vector3.ONE, false)
-		seg.look_at(Vector3(b.x, mid.y, b.z), Vector3.UP)
 		add_child(seg)
+		seg.look_at(Vector3(b.x, mid.y, b.z), Vector3.UP)
 		for t in [0.25, 0.55, 0.85]:
 			var p := a.lerp(b, t)
 			var side := (b-a).cross(Vector3.UP).normalized() * 0.62
@@ -255,8 +255,8 @@ func _build_paths() -> void:
 				 [Vector3(5.4,_height_at(5.4,1.2)+0.04,1.2), Vector3(6.6,_height_at(6.6,-2.2)+0.04,-2.2)]]:
 		var a: Vector3 = pair[0]; var b: Vector3 = pair[1]; var mid := (a+b)*0.5
 		var seg := _box(Vector3(0.72, 0.06, a.distance_to(b)+0.12), "dirt", mid, Vector3.ZERO, Vector3.ONE, false)
-		seg.look_at(Vector3(b.x, mid.y, b.z), Vector3.UP)
 		add_child(seg)
+		seg.look_at(Vector3(b.x, mid.y, b.z), Vector3.UP)
 
 func _add_multimesh(mesh: Mesh, mat: Material, transforms: Array[Transform3D], shadow := true) -> void:
 	if transforms.is_empty(): return
