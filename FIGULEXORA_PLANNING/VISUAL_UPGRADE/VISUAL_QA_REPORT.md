@@ -17,5 +17,10 @@ All core gameplay/content contracts passed after visual upgrades:
 - **After screenshots:** not auto-captured in this pass. **Recommended:** run the Godot project on Windows (landscape 1920×1080 / target aspect) and capture key screens (splash, home, survivor, world map 3D, mission map, session hub, learn/explore/simulate/play, mastery, endings, settings/progress/badges/bag/how-to). Compare against PDF p1–p6 and report spacing/clipping/button states.
 - **Checks to perform on device/runtime:** text clipping/overflow, button touch targets, focus/pressed states, 3D map readability/marker alignment, landscape safe areas/notches, loading/transition smoothness, audio context behavior, background/resume, no broken navigation.
 
+## Refinement pass 2 update
+- **Contact sheets (human review):** `contact_sheets/pdf_pages_contact_sheet.png`, `contact_sheets/extracted_images_contact_sheet.png` (all 8 PDF pages; 59 extracted images with source-page/xref labels). Raster inspection by agent still **not** performed.
+- **Automated screenshot capture:** `shot_runner.tscn -- --capture-refinement2` (19 targets) **attempted headless but timed out (10 min); no PNGs produced** in `screenshots/refinement_pass_2/`. Manual capture command documented in `VISUAL_REFINEMENT_PASS_2_REPORT.md`. No screenshot visual inspection claimed.
+- **Regressions after pass 2:** flow 25/0, M3 146/0, M4 155/0 failed (summaries; benign exit leak warnings; occasional headless SaveService temp warnings observed).
+
 ## Android/device status
 - **Android device-tested: no** (deferred). Visual/performance/touch/safe-area validation on real hardware remains required before treating the visual upgrade as device-verified.

@@ -4,13 +4,13 @@
 Upgrade FIGULEXORA’s map experience into a beautiful, cohesive 3D adventure world while preserving progression, save integration, routing, and test contracts.
 
 ## Implemented
-- **New procedural 3D world:** `scripts/world/adventure_map_3d.gd` (original, no external 3D assets).
-  - Cohesive island/landmass with layered terrain relief, grass/sand/rock variation, surrounding water (transparent material, subtle UV offset animation).
-  - Landmarks mapped to the educational journey: crash-site plane/sign, dense jungle (Simile), river channel + boat (Metaphor), repair road + vehicle/tools (Personification), rocky mastery summit + helicopter pad/rotor animation (Mastery), home/village + flag (Home).
-  - Readable winding path with edge stones and a branch toward the mastery summit.
-  - Vegetation clusters (trees/palms) and distant skyline props for depth.
-  - Environment: sky color, ambient/fill + sun directional light with shadows, fog, filmic tonemap, light glow (mobile-conscious settings).
-  - Subtle camera pivot sway for life; keeps important areas readable in landscape framing.
+- **Refinement pass 2 (current):** `scripts/world/adventure_map_3d.gd` rewritten for stronger game-world composition (original/procedural, no external 3D model pack imported).
+  - `SurfaceTool`/`ArrayMesh` terrain with `FastNoiseLite` height variation, island falloff, key ridges/summit, vertex-color ground/sand blending.
+  - `MultiMeshInstance3D` instanced foliage/rocks/bushes (seeded, path-aware) for density with controlled counts.
+  - Water `PlaneMesh` + `assets/shaders/water_adventure.gdshader` (simple mobile spatial shader) with StandardMaterial fallback.
+  - More composed landmarks: crash fuselage/wings/glass/sign, jungle canopy+gate, river channel+boat+sail, repair road markings/SUV/cone/toolbox, mastery pad+helicopter+animated rotor+glow, home cottage+roof/door/window/flag.
+  - Improved lighting (shadow splits, fill, rim), fog/aerial perspective, tonemap/glow/saturation, composed camera motion.
+- **Earlier pass:** initial procedural 3D backdrop integrated into `WorldMapScreen` (SubViewport) — foundation retained and upgraded.
 - **Integrated into World Map hub:** `scripts/screens/world_map_screen.gd`
   - Adds `SubViewportContainer` + `SubViewport` (`own_world_3d`, `UPDATE_ALWAYS`, 1920×1080 target) rendering `adventure_map_3d.gd` as the backdrop.
   - **Preserved contracts/logic:** `BuildWorldUI()`, `_build_markers()`, `_build_journey()`, `_build_nav()`, all routing (`mission_map`, `mastery`, `finale`, `home`), lock/prerequisite checks via `Progress`/`SaveService`, toast feedback, next-region pulse.
