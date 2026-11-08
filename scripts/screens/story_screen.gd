@@ -70,15 +70,20 @@ func _ready() -> void:
 
 func _on_yes() -> void:
 	AudioManager.play_select()
-	if Flow.from_crash_site:
-		# First-time/map flow: Crash Site story -> SIMILE mission map (client p5).
+	if Flow.from_crash_site or Flow.crash_intro_pending:
+		# Crash Site opening story: mark story seen, then complete intro experience.
 		Flow.from_crash_site = false
 		SaveService.set_crash_story_seen(true)
 		Flow.figure = "simile"
 		Flow.set_session(1)
 		Flow.entry_level = 0
 		Flow.return_scene = "res://scenes/world_map/world_map.tscn"
+		if not SaveService.intro_seen():
+			# Figure mini-lessons are part of the Crash Site introductory experience.
+			change_scene("res://scenes/lessons/lessons.tscn")
+			return
+		Flow.crash_intro_pending = false
 		change_scene("res://scenes/mission_map/mission_map.tscn")
 		return
-	# New-player onboarding: plane crash story -> figure mini-lessons.
+	# Direct story access (legacy/fallback): continue to figure mini-lessons.
 	change_scene("res://scenes/lessons/lessons.tscn")

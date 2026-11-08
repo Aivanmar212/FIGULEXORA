@@ -88,7 +88,12 @@ func _ensure_defaults() -> void:
 			_cfg.set_value(SETTINGS, key, DEFAULT_SETTINGS[key])
 	for key in DEFAULT_PROFILE:
 		if not _cfg.has_section_key(PROFILE, key):
-			_cfg.set_value(PROFILE, key, DEFAULT_PROFILE[key])
+			# Backward compat: pre-nav-fix saves with intro_seen=true should not
+			# be forced through the Crash Site intro again.
+			if key == "crash_story_seen" and bool(_cfg.get_value(PROFILE, "intro_seen", false)):
+				_cfg.set_value(PROFILE, key, true)
+			else:
+				_cfg.set_value(PROFILE, key, DEFAULT_PROFILE[key])
 
 func flush() -> void:
 	## Public save barrier (atomic write). Safe to call after critical updates.

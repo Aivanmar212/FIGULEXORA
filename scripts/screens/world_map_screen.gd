@@ -296,7 +296,7 @@ func _build_nav() -> void:
 	row.add_child(medallion)
 
 func _animate_next() -> void:
-	var figure := Progress.next_region()
+	var figure := "crash" if not (SaveService.crash_story_seen() and SaveService.intro_seen()) else Progress.next_region()
 	if figure == "" or not _markers.has(figure):
 		return
 	var disc: Button = _markers[figure]
@@ -350,15 +350,24 @@ func _add_crash_site_marker(stage: Control) -> void:
 
 func _on_crash_site() -> void:
 	AudioManager.play_select()
-	if not SaveService.crash_story_seen():
-		# First-time: opening story -> YES -> SIMILE mission map.
-		Flow.from_crash_site = true
-		Flow.figure = "simile"
-		change_scene("res://scenes/story/story.tscn")
-		return
-	# Returning: resume at the SIMILE mission map / current adventure entry.
 	Flow.figure = "simile"
 	Flow.set_session(1)
 	Flow.entry_level = 0
-	change_scene("res://scenes/mission_map/mission_map.tscn")
+	var story_done := SaveService.crash_story_seen()
+	var lessons_done := SaveService.intro_seen()
+	if story_done and lessons_done:
+		# Intro experience complete: resume at SIMILE mission map.
+		Flow.from_crash_site = false
+		Flow.crash_intro_pending = false
+		change_scene("res://scenes/mission_map/mission_map.tscn")
+		return
+	# First-time/incomplete: Crash Site -> Opening Story/Intro Experience -> SIMILE map.
+	Flow.crash_intro_pending = true
+	if not story_done:
+		Flow.from_crash_site = true
+		change_scene("res://scenes/story/story.tscn")
+		return
+	# Story seen but figure mini-lessons not completed (edge/back-compat path).
+	Flow.from_crash_site = false
+	change_scene("res://scenes/lessons/lessons.tscn")
 

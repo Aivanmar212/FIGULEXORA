@@ -17,7 +17,7 @@ var _frames := 0
 
 const OUT_M5 := "res://FIGULEXORA_PLANNING/PHASE3/screenshots/m5"
 const OUT_PASS2 := "res://FIGURIXORA_PLANNING/VISUAL_UPGRADE/screenshots/final_visual_pass"
-const OUT_NAVFLOW := "res://FIGULEXORA_PLANNING/VISUAL_UPGRADE/screenshots/nav_flow_correction"
+const OUT_NAVFLOW := "res://FIGULEXORA_PLANNING/VISUAL_UPGRADE/screenshots/nav_flow_final_order"
 
 func _ready() -> void:
 	var args := OS.get_cmdline_user_args()
@@ -187,13 +187,14 @@ func _capture() -> void:
 
 func _navflow_targets() -> Array:
 	return [
-		{"scene": "res://scenes/world_map/world_map.tscn", "out": "01_main_adventure_map", "frames": 80, "setup": "nav_map"},
-		{"scene": "res://scenes/story/story.tscn", "out": "02_crash_site_intro", "frames": 65, "setup": "nav_crash_story"},
-		{"scene": "res://scenes/mission_map/mission_map.tscn", "out": "03_jungle_simile_mission_map", "frames": 70, "setup": "nav_simile_map"},
-		{"scene": "res://scenes/session_end/session_end.tscn", "out": "04_simile_completion", "frames": 70, "setup": "nav_simile_complete"},
-		{"scene": "res://scenes/mission_map/mission_map.tscn", "out": "05_river_metaphor_mission_map", "frames": 70, "setup": "nav_metaphor_map"},
-		{"scene": "res://scenes/session_end/session_end.tscn", "out": "06_metaphor_completion", "frames": 70, "setup": "nav_metaphor_complete"},
-		{"scene": "res://scenes/mission_map/mission_map.tscn", "out": "07_personification_destination", "frames": 70, "setup": "nav_personification_map"},
+		{"scene": "res://scenes/world_map/world_map.tscn", "out": "01_main_adventure_map_first_time", "frames": 80, "setup": "nav_map_fresh"},
+		{"scene": "res://scenes/story/story.tscn", "out": "02_crash_site_opening_story", "frames": 65, "setup": "nav_crash_story"},
+		{"scene": "res://scenes/lessons/lessons.tscn", "out": "03_introductory_lesson_page1", "frames": 55, "setup": "nav_crash_lessons"},
+		{"scene": "res://scenes/mission_map/mission_map.tscn", "out": "04_simile_mission_map_after_intro", "frames": 70, "setup": "nav_simile_map"},
+		{"scene": "res://scenes/world_map/world_map.tscn", "out": "05_main_adventure_map_returning", "frames": 70, "setup": "nav_map"},
+		{"scene": "res://scenes/mission_map/mission_map.tscn", "out": "06_river_metaphor_mission_map", "frames": 70, "setup": "nav_metaphor_map"},
+		{"scene": "res://scenes/session_end/session_end.tscn", "out": "07_simile_completion_to_metaphor", "frames": 70, "setup": "nav_simile_complete"},
+		{"scene": "res://scenes/mission_map/mission_map.tscn", "out": "08_personification_destination", "frames": 70, "setup": "nav_personification_map"},
 	]
 
 func _apply_setup(name: String) -> void:

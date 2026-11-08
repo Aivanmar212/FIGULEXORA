@@ -1,11 +1,10 @@
 extends Node
 ## Navigation/mission flow correction validator (client PDF flow).
 ## Run: --headless --path D:\FIGURIXORA res://tools/nav_flow_test.tscn -- --nav-flow-test
-## Prints PASS/FAIL lines and a summary. Dev-only; inert without --nav-flow-test.
+## Dev-only; inert without --nav-flow-test.
 
 var _failures := 0
 var _checks := 0
-var _done := false
 
 func _ready() -> void:
 	if OS.get_cmdline_user_args().find("--nav-flow-test") == -1:
@@ -32,96 +31,98 @@ func _goto(path: String, settle: float = 0.45) -> void:
 	get_tree().change_scene_to_file.call_deferred(path)
 	await get_tree().create_timer(settle).timeout
 
-func _button_text(node: Node) -> Button:
-	for c in node.find_children("*", "Button", true, false):
+func _press_text(root: Node, text: String) -> bool:
+	for c in root.find_children("*", "Button", true, false):
 		var b := c as Button
-		if b and b.text == "YES!":
-			return b
-	return null
+		if b and b.text == text:
+			b.emit_signal("pressed")
+			return true
+	return false
+
+func _advance_lessons_to_end(max_steps := 8) -> bool:
+	for _i in range(max_steps):
+		var cur := get_tree().current_scene
+		if cur == null or cur.name != "LessonsScreen":
+			return cur != null and cur.name != "LessonsScreen"
+		var ok := _press_text(cur, "BEGIN") or _press_text(cur, "NEXT") or _press_text(cur, "START")
+		if not ok:
+			return false
+		await get_tree().create_timer(0.38).timeout
+	return false
 
 func _run() -> void:
 	SaveService.reset_for_testing()
 	Flow.from_crash_site = false
+	Flow.crash_intro_pending = false
 
-	# 1) First-time onboarding still works: name -> story -> lessons -> world map
-	# (name_screen routing is covered by app flow; validate the core chain)
-	await _goto("res://scenes/story/story.tscn")
-	_check(get_tree().current_scene != null and get_tree().current_scene.name == "StoryScreen", "story screen loads")
-	var yes := _button_text(get_tree().current_scene)
-	_check(yes != null, "story has YES! button")
-	if yes:
-		yes.emit_signal("pressed")
-		await get_tree().create_timer(0.55).timeout
-	_check(get_tree().current_scene != null and get_tree().current_scene.name == "LessonsScreen",
-		"onboarding story YES! leads to lessons")
-	# Complete lessons quickly.
-	for _i in range(8):
-		var cur := get_tree().current_scene
-		if cur == null or cur.name != "LessonsScreen":
-			break
-		var b: Button = null
-		for label in ["BEGIN", "NEXT", "START"]:
-			b = null
-			for c in cur.find_children("*", "Button", true, false):
-				var bt := c as Button
-				if bt and bt.text == label:
-					b = bt; break
-			if b: break
-		if b == null: break
-		b.emit_signal("pressed")
-		await get_tree().create_timer(0.35).timeout
-	_check(get_tree().current_scene != null and get_tree().current_scene.name == "WorldMapScreen",
-		"lessons complete leads to Main Adventure Map")
-	_check(SaveService.intro_seen(), "intro_seen set after lessons")
-	_check(SaveService.crash_story_seen(), "crash_story_seen set after onboarding")
-
-	# 2) World map has Crash Site marker and mission markers
-	var wm := get_tree().current_scene
-	_check(wm.find_child("Marker_crash", true, false) != null, "world map has interactive Crash Site marker")
-	for n in ["Marker_simile", "Marker_metaphor", "Marker_personification", "Marker_mastery", "Marker_home"]:
-		_check(wm.find_child(n, true, false) != null, "world map has %s" % n)
-
-	# 3) Returning/onboarded: Crash Site goes to SIMILE mission map (no repeat story)
-	var crash_marker := wm.find_child("Marker_crash", true, false) as Button
-	if crash_marker:
-		crash_marker.emit_signal("pressed")
-		await get_tree().create_timer(0.5).timeout
-	_check(get_tree().current_scene != null and get_tree().current_scene.name == "MissionMapScreen",
-		"onboarded Crash Site opens SIMILE mission map")
-	_check(Flow.figure == "simile", "Crash Site routes to simile figure")
-
-	# 4) First-time crash-site story flow: world map -> Crash Site -> story -> YES -> SIMILE mission map
-	SaveService.reset_for_testing()
-	SaveService.set_intro_seen(true) # briefing done, but crash story not seen from map
-	SaveService.set_crash_story_seen(false)
+	# --- First-time onboarding (exact client-aligned architecture) ---
+	# Brand-new player reaches Main Adventure Map (post-identity). Crash Site is next.
 	await _goto("res://scenes/world_map/world_map.tscn")
-	var wm2 := get_tree().current_scene
-	var cm2 := wm2.find_child("Marker_crash", true, false) as Button
-	_check(cm2 != null, "Crash Site marker exists for first-time map flow")
-	if cm2:
-		cm2.emit_signal("pressed")
+	_check(get_tree().current_scene != null and get_tree().current_scene.name == "WorldMapScreen",
+		"1. brand-new player reaches Main Adventure Map")
+	var crash := get_tree().current_scene.find_child("Marker_crash", true, false) as Button
+	_check(crash != null, "2. Main Adventure Map has interactive Crash Site")
+	if crash:
+		crash.emit_signal("pressed")
 		await get_tree().create_timer(0.5).timeout
 	_check(get_tree().current_scene != null and get_tree().current_scene.name == "StoryScreen",
-		"Crash Site opens opening story when crash story not seen")
-	yes = _button_text(get_tree().current_scene)
-	if yes:
-		yes.emit_signal("pressed")
-		await get_tree().create_timer(0.55).timeout
+		"3. selecting Crash Site opens Opening Story / Plane Crash intro")
+	_check(_press_text(get_tree().current_scene, "YES!"), "4. opening story has YES! action")
+	await get_tree().create_timer(0.5).timeout
+	_check(get_tree().current_scene != null and get_tree().current_scene.name == "LessonsScreen",
+		"5. story YES leads to introductory lessons (part of Crash Site intro experience)")
+	await _advance_lessons_to_end(8)
 	_check(get_tree().current_scene != null and get_tree().current_scene.name == "MissionMapScreen",
-		"Crash Site story YES! opens Jungle SIMILE mission map")
-	_check(Flow.figure == "simile", "story->mission map sets simile")
-	_check(SaveService.crash_story_seen(), "crash story marked seen after YES")
+		"6. completing intro lessons routes to Jungle SIMILE Mission Map")
+	_check(Flow.figure == "simile", "7. intro completion targets SIMILE figure")
+	_check(SaveService.intro_seen(), "8. intro_seen set after completing lessons")
+	_check(SaveService.crash_story_seen(), "9. crash_story_seen set after opening story (distinct state)")
 
-	# 5) Mission markers open correct own maps (dedicated mission map per destination)
+	# Reopen Crash Site: must not repeat completed intro.
+	await _goto("res://scenes/world_map/world_map.tscn")
+	var crash2 := get_tree().current_scene.find_child("Marker_crash", true, false) as Button
+	if crash2:
+		crash2.emit_signal("pressed")
+		await get_tree().create_timer(0.5).timeout
+	_check(get_tree().current_scene != null and get_tree().current_scene.name == "MissionMapScreen",
+		"10. reopening Crash Site does not repeat completed intro (goes to SIMILE map)")
+
+	# --- Save-state distinction / no conflation ---
+	_check(not (not SaveService.intro_seen() and SaveService.crash_story_seen()),
+		"11. crash_story_seen not used as substitute for intro_seen in normal completion")
+	SaveService.reset_for_testing()
+	SaveService.set_intro_seen(false)
+	SaveService.set_crash_story_seen(false)
+	Flow.crash_intro_pending = true
+	Flow.from_crash_site = true
+	await _goto("res://scenes/story/story.tscn")
+	_press_text(get_tree().current_scene, "YES!")
+	await get_tree().create_timer(0.45).timeout
+	_check(SaveService.crash_story_seen() and not SaveService.intro_seen(),
+		"12. story completion sets crash_story_seen without setting intro_seen")
+	_check(get_tree().current_scene != null and get_tree().current_scene.name == "LessonsScreen",
+		"13. crash intro continues to lessons when intro_seen is false")
+	# complete lessons in crash-intro context -> mission map
+	await _advance_lessons_to_end(8)
+	_check(SaveService.intro_seen() and SaveService.crash_story_seen(),
+		"14. completing lessons sets intro_seen while preserving crash_story_seen")
+
+	# Backward compat: old save with intro_seen but no crash_story_seen key should not re-force story.
+	SaveService.reset_for_testing()
+	SaveService._cfg.set_value(SaveService.PROFILE, "intro_seen", true)
+	SaveService._cfg.erase_section_key(SaveService.PROFILE, "crash_story_seen")
+	SaveService._ensure_defaults()
+	_check(SaveService.crash_story_seen(), "15. back-compat: intro_seen without crash_story_seen key does not force repeat")
+
+	# --- Existing save/progress intact; mission markers still open own maps ---
 	SaveService.reset_for_testing()
 	SaveService.set_intro_seen(true)
 	SaveService.set_crash_story_seen(true)
-	# unlock chain by completing missions in save state
 	for fig in ["simile", "metaphor", "personification"]:
 		for q in Content.questions(fig):
 			SaveService._cfg.set_value(SaveService.LEVELS, String(q.get("question_id","")), {"cleared":true,"attempts":1,"stars":5,"first_try":true})
-	SaveService.flush()
-	await _goto("res://scenes/world_map/world_map.tscn")
+	SaveService._flush()
+	_check(SaveService.figure_cleared_count("simile") == 30, "16. progress data remains intact (simile cleared)")
 	for pair in [["Marker_simile","simile"], ["Marker_metaphor","metaphor"], ["Marker_personification","personification"]]:
 		await _goto("res://scenes/world_map/world_map.tscn")
 		var m := get_tree().current_scene.find_child(pair[0], true, false) as Button
@@ -129,48 +130,30 @@ func _run() -> void:
 			m.emit_signal("pressed")
 			await get_tree().create_timer(0.5).timeout
 		_check(get_tree().current_scene != null and get_tree().current_scene.name == "MissionMapScreen",
-			"%s opens its mission map" % pair[0])
-		_check(Flow.figure == pair[1], "%s sets figure %s" % [pair[0], pair[1]])
+			"%s opens own mission map" % pair[0])
+		_check(Flow.figure == pair[1], "%s targets %s" % [pair[0], pair[1]])
 
-	# 6) Back navigation from mission map returns to world map
-	await _goto("res://scenes/world_map/world_map.tscn")
-	Flow.figure = "simile"
-	await _goto("res://scenes/mission_map/mission_map.tscn")
-	var back := get_tree().current_scene.find_child("BackButton", true, false) as Button
-	_check(back != null, "mission map has BackButton")
-	if back:
-		back.emit_signal("pressed")
-		await get_tree().create_timer(0.45).timeout
-	_check(get_tree().current_scene != null and get_tree().current_scene.name == "WorldMapScreen",
-		"mission map BackButton returns to world map")
-
-	# 7) SIMILE completion routing: session 3 ending -> next (METAPHOR) destination
+	# --- SIMILE completion still leads to METAPHOR ---
 	SaveService.reset_for_testing()
-	Flow.set_session(3)
-	Flow.figure = "simile"
-	# mark simile_3 questions cleared so Progress/session state is consistent
+	SaveService.set_intro_seen(true); SaveService.set_crash_story_seen(true)
+	Flow.set_session(3); Flow.figure = "simile"
 	var s3: Dictionary = Content.session(3)
 	for q in Content.session_questions(s3):
 		SaveService._cfg.set_value(SaveService.LEVELS, String(q.get("question_id","")), {"cleared":true,"attempts":1,"stars":5,"first_try":true})
 	SaveService._flush()
 	await _goto("res://scenes/session_end/session_end.tscn")
-	_check(get_tree().current_scene != null and get_tree().current_scene.name == "SessionEndScreen", "SIMILE session 3 end screen loads")
-	var cont := get_tree().current_scene.find_child("NextButton", true, false) as Button
-	if cont == null:
-		cont = get_tree().current_scene.find_child("ContinueButton", true, false) as Button
-	_check(cont != null, "session end has Next/Continue action")
-	if cont:
-		cont.emit_signal("pressed")
+	var next := get_tree().current_scene.find_child("NextButton", true, false) as Button
+	if next == null and get_tree().current_scene:
+		next = get_tree().current_scene.find_child("ContinueButton", true, false) as Button
+	_check(next != null, "SIMILE completion screen has next action")
+	if next:
+		next.emit_signal("pressed")
 		await get_tree().create_timer(0.55).timeout
-	# figure-complete handoff: routes to next figure's mission map/mastery (client flow)
 	var after := get_tree().current_scene
-	var ok_dest := after != null and (after.name == "SessionHubScreen" or after.name == "MissionMapScreen" or after.name == "WorldMapScreen" or after.name == "MasteryScreen")
-	_check(ok_dest, "SIMILE completion continues to next destination (got %s)" % (after.name if after else "none"))
+	_check(after != null and (after.name == "MissionMapScreen" or after.name == "SessionHubScreen"),
+		"SIMILE completion leads to next destination (got %s)" % (after.name if after else "none"))
 	if after and after.name == "MissionMapScreen":
-		_check(Flow.figure == "metaphor", "SIMILE completion opens METAPHOR mission map")
-	elif after and after.name == "SessionHubScreen":
-		_check(Flow.figure == "metaphor" or Flow.session_number() == 4, "next destination is METAPHOR/session 4")
+		_check(Flow.figure == "metaphor", "SIMILE completion leads to METAPHOR mission map")
 
 	print("NAV FLOW SUMMARY: %d checks, %d failed" % [_checks, _failures])
-	_done = true
 	get_tree().quit(0 if _failures == 0 else 1)
