@@ -36,3 +36,12 @@ Execute the FIGULEXORA visual transformation: deep client PDF visual inspection,
 - **Characters:** **no true 3D GLB/rigged character models created**. Survivor cards polished; 8 identities/contracts preserved. Honest status in `CHARACTER_VISUAL_UPGRADE_REPORT.md` and `VISUAL_REFINEMENT_PASS_2_REPORT.md`.
 - **UI screens:** intro/story polish + global UIKit benefits; full per-screen redesign for all listed screens **not complete**.
 - **APK:** none built. `v1.0.0` pilot untouched.
+
+
+## Final visual production pass (8b592e6 ? current)
+- **3D characters (honest):** in-game `CharacterStage3D` spotlight integrated into survivor selection; loads `assets/characters/3d/<id>.glb` when present, else 3D proxy fallback. **No final client-matched GLB/rigged models produced.** Pipeline: `CHARACTER_3D_PRODUCTION_PIPELINE.md`.
+- **3D map:** incremental improvements retained; `look_at`-before-tree bug fixed in `adventure_map_3d.gd`.
+- **Screenshots (actual, GUI):** 19/19 saved via non-headless `Godot_v4.7.2-stable_win64.exe` + `shot_runner.tscn -- --capture-refinement2` ? `screenshots/final_visual_pass/`; contact sheet `contact_sheets/final_visual_pass_contact_sheet.png`. Headless cannot capture viewport images. No agent raster inspection claimed.
+- **Regressions:** flow **25/0**, M3 **146/0**, M4 **155/0**.
+- **UI:** UIKit/global + targeted polish; full per-screen art redesign not complete for every listed screen.
+- **No APK built.** `v1.0.0` pilot untouched.
