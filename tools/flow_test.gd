@@ -1,7 +1,7 @@
 extends Node
-## M2 navigation/flow validator (dev harness, headless-safe).
-## Waits in real time because transitions fade (~0.14 s) before swapping scenes.
-## Prints PASS/FAIL lines. Exit code 0 only if all checks pass.
+## Flow validator (dev harness, headless-safe). Matches corrected client flow:
+## Mini Lesson Introduction (6 pages, NEXT/SKIP) -> Main Adventure Map.
+## Crash Site Story (separate) YES -> SIMILE mission map.
 
 var _failures := 0
 var _checks := 0
@@ -9,12 +9,9 @@ var _elapsed := 0.0
 var _done := false
 
 func _ready() -> void:
-	# Dev-only harness; inert unless launched with -- --flow-test.
 	if OS.get_cmdline_user_args().find("--flow-test") == -1:
 		set_process(false)
 		return
-	# Keep the harness alive across scene swaps: hand "current scene" status to an
-	# empty anchor, deferred because root is still setting up children in _ready().
 	_bootstrap.call_deferred()
 
 func _bootstrap() -> void:
@@ -45,6 +42,7 @@ func _goto(path: String, settle: float = 0.35) -> void:
 	await get_tree().create_timer(settle).timeout
 
 func _find_button_with_text(root: Node, text: String) -> Button:
+	if root == null: return null
 	for child in root.find_children("*", "Button", true, false):
 		var b := child as Button
 		if b and b.text == text:
@@ -53,33 +51,55 @@ func _find_button_with_text(root: Node, text: String) -> Button:
 
 func _run() -> void:
 	SaveService.reset_for_testing()
+	Flow.clear_crash_intro()
 
-	# --- 1. Onboarding: Story -> Lessons chain x5 -> Main Adventure Map (client flow) ---
+	# --- 1. Mini Lesson Introduction: 6 pages, NEXT through, START -> Main Adventure Map ---
+	await _goto("res://scenes/lessons/lessons.tscn")
+	var lessons := get_tree().current_scene
+	_check(lessons != null and lessons.name == "LessonsScreen", "mini lesson intro loads")
+	_check(_find_button_with_text(lessons, "SKIP") != null, "mini lesson has visible SKIP")
+	_check(lessons.find_child("PageIndicator", true, false) != null, "mini lesson has page progress indicator")
+	for i in range(5):
+		lessons = get_tree().current_scene
+		var next_btn := _find_button_with_text(lessons, "NEXT")
+		if next_btn == null: next_btn = _find_button_with_text(lessons, "BEGIN")
+		_check(next_btn != null, "mini lesson page %d has NEXT/BEGIN (step %d)" % [i + 1, i])
+		if next_btn == null: break
+		next_btn.emit_signal("pressed")
+		await get_tree().create_timer(0.32).timeout
+	lessons = get_tree().current_scene
+	var start_btn := _find_button_with_text(lessons, "START")
+	if start_btn == null: start_btn = _find_button_with_text(lessons, "CONTINUE")
+	_check(start_btn != null, "mini lesson final page has START/CONTINUE")
+	if start_btn: start_btn.emit_signal("pressed")
+	await get_tree().create_timer(0.45).timeout
+	var current := get_tree().current_scene
+	_check(current != null and current.name == "WorldMapScreen", "mini lessons complete -> Main Adventure Map (got %s)" % (current.name if current else "none"))
+	_check(SaveService.intro_seen(), "completing mini lessons sets intro_seen")
+	_check(not SaveService.crash_story_seen(), "completing mini lessons does not set crash_story_seen")
+
+	# --- 2. Crash Site Story is separate: YES opens SIMILE mission map ---
+	SaveService.reset_for_testing()
+	SaveService.set_identity("Tester", "aivan", "solo")
+	SaveService.set_intro_seen(true)
+	Flow.begin_crash_intro()
 	await _goto("res://scenes/story/story.tscn")
 	var story := get_tree().current_scene
-	_check(story != null and story.name == "StoryScreen", "story scene loads")
+	_check(story != null and story.name == "StoryScreen", "crash site story scene loads")
 	var yes_btn := _find_button_with_text(story, "YES!")
-	_check(yes_btn != null, "story YES! button exists")
-	yes_btn.emit_signal("pressed")
+	_check(yes_btn != null, "crash site story has YES! button")
+	if yes_btn: yes_btn.emit_signal("pressed")
 	await get_tree().create_timer(0.5).timeout
-	var current := get_tree().current_scene
-	_check(current != null and current.name == "LessonsScreen", "story YES! leads to lessons (got %s)" % (current.name if current else "none"))
-	for i in range(5):
-		current = get_tree().current_scene
-		var button := _find_button_with_text(current, "BEGIN")
-		if button == null:
-			button = _find_button_with_text(current, "NEXT")
-		if button == null:
-			button = _find_button_with_text(current, "START")
-		_check(button != null, "lessons page %d primary button exists" % i)
-		if button == null:
-			break
-		button.emit_signal("pressed")
-		await get_tree().create_timer(0.4).timeout
 	current = get_tree().current_scene
-	_check(current != null and current.name == "WorldMapScreen", "lessons chain ends at Main Adventure Map (got %s)" % (current.name if current else "none"))
+	_check(current != null and current.name == "MissionMapScreen", "crash story YES! -> SIMILE mission map (got %s)" % (current.name if current else "none"))
+	_check(Flow.figure == "simile", "crash story YES! targets SIMILE")
+	_check(SaveService.crash_story_seen(), "crash story YES! sets crash_story_seen")
+	_check(SaveService.intro_seen(), "crash story YES! preserves intro_seen")
 
-	# --- 2. Home plank bar navigation ---
+	# --- 3. Home plank bar navigation ---
+	SaveService.reset_for_testing()
+	SaveService.set_intro_seen(true)
+	Flow.clear_crash_intro()
 	await _goto("res://scenes/home/home.tscn")
 	var home := get_tree().current_scene
 	_check(home != null and home.name == "HomeScreen", "home loads")
@@ -92,33 +112,33 @@ func _run() -> void:
 		await get_tree().create_timer(0.4).timeout
 		var now := get_tree().current_scene
 		_check(now != null and now.name == String(pair[1]), "home plank %s -> %s (got %s)" % [pair[0], pair[1], now.name if now else "none"])
-		# back home for the next press
 		await _goto("res://scenes/home/home.tscn", 0.3)
 		home = get_tree().current_scene
 
-	# --- 3. Settings open/close round trip ---
+	# --- 4. Settings open/close round trip ---
 	var gear := home.find_child("SettingsButton", true, false) as Button
 	_check(gear != null, "home gear button exists")
-	gear.emit_signal("pressed")
-	await get_tree().create_timer(0.4).timeout
-	_check(get_tree().current_scene != null and get_tree().current_scene.name == "SettingsScreen", "gear opens settings")
-	var close_btn := get_tree().current_scene.find_child("CloseButton", true, false) as Button
-	_check(close_btn != null, "settings close button exists")
-	close_btn.emit_signal("pressed")
-	await get_tree().create_timer(0.4).timeout
-	_check(get_tree().current_scene != null and get_tree().current_scene.name == "HomeScreen", "settings X returns Home")
+	if gear:
+		gear.emit_signal("pressed")
+		await get_tree().create_timer(0.4).timeout
+		_check(get_tree().current_scene != null and get_tree().current_scene.name == "SettingsScreen", "gear opens settings")
+		var close_btn := get_tree().current_scene.find_child("CloseButton", true, false) as Button
+		_check(close_btn != null, "settings close button exists")
+		if close_btn: close_btn.emit_signal("pressed")
+		await get_tree().create_timer(0.4).timeout
+		_check(get_tree().current_scene != null and get_tree().current_scene.name == "HomeScreen", "settings X returns Home")
 
-	# --- 4. Survivor selection: all 8 cards exist; solo toggle logic ---
+	# --- 5. Survivor selection: all 8 cards exist ---
 	await _goto("res://scenes/survivor/survivor.tscn")
 	var survivor := get_tree().current_scene
 	var card_count := 0
 	for entry in GameData.characters():
 		var id := String(entry.get("id", ""))
-		if survivor.find_child("SurvivorCard_" + id, true, false) != null:
+		if survivor and survivor.find_child("SurvivorCard_" + id, true, false) != null:
 			card_count += 1
 	_check(card_count == 8, "all eight survivor cards exist (found %d)" % card_count)
 
-	# --- 5. Local save integrity ---
+	# --- 6. Local save integrity ---
 	var before := SaveService.points()
 	SaveService.record_answer(true, 10)
 	_check(SaveService.points() == before + 10, "save records a correct answer (+10)")

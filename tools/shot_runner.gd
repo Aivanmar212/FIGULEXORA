@@ -20,10 +20,14 @@ const OUT_PASS2 := "res://FIGURIXORA_PLANNING/VISUAL_UPGRADE/screenshots/final_v
 const OUT_NAVFLOW := "res://FIGULEXORA_PLANNING/VISUAL_UPGRADE/screenshots/nav_flow_final_order"
 const OUT_NAV_STAB := "res://FIGULEXORA_PLANNING/VISUAL_UPGRADE/screenshots/navigation_stabilization"
 const OUT_INITIAL_FLOW := "res://FIGULEXORA_PLANNING/VISUAL_UPGRADE/screenshots/initial_flow_map_redesign"
+const OUT_INTRO_CRASH := "res://FIGULEXORA_PLANNING/VISUAL_UPGRADE/screenshots/intro_and_crash_story_flow"
 
 func _ready() -> void:
 	var args := OS.get_cmdline_user_args()
-	if args.find("--capture-initial-flow") != -1:
+	if args.find("--capture-intro-crash-flow") != -1:
+		_mode = "introcrash"
+		_out = OUT_INTRO_CRASH
+	elif args.find("--capture-initial-flow") != -1:
 		_mode = "initialflow"
 		_out = OUT_INITIAL_FLOW
 	elif args.find("--capture-nav-stabilization") != -1:
@@ -60,6 +64,8 @@ func _bootstrap() -> void:
 	DirAccess.make_dir_recursive_absolute(_out)
 	if _mode == "test":
 		_queue = _pass2_targets().slice(0, 3)
+	elif _mode == "introcrash":
+		_queue = _intro_crash_targets()
 	elif _mode == "pass2":
 		_queue = _pass2_targets()
 	elif _mode == "m5":
@@ -202,6 +208,23 @@ func _capture() -> void:
 ## ---------------------------------------------------------------- state setups
 
 
+
+func _intro_crash_targets() -> Array:
+	return [
+		{"scene": "res://scenes/name/name.tscn", "out": "01_name_identity", "frames": 65, "setup": "new_identity"},
+		{"scene": "res://scenes/lessons/lessons.tscn", "out": "02_mini_lesson_page1_welcome", "frames": 60, "setup": "new_lessons", "lesson_page": 0},
+		{"scene": "res://scenes/lessons/lessons.tscn", "out": "03_mini_lesson_page2_journey", "frames": 55, "setup": "new_lessons", "lesson_page": 1},
+		{"scene": "res://scenes/lessons/lessons.tscn", "out": "04_mini_lesson_simile", "frames": 55, "setup": "new_lessons", "lesson_page": 2},
+		{"scene": "res://scenes/lessons/lessons.tscn", "out": "05_mini_lesson_metaphor", "frames": 55, "setup": "new_lessons", "lesson_page": 3},
+		{"scene": "res://scenes/lessons/lessons.tscn", "out": "06_mini_lesson_personification", "frames": 55, "setup": "new_lessons", "lesson_page": 4},
+		{"scene": "res://scenes/lessons/lessons.tscn", "out": "07_mini_lesson_final_start_skip", "frames": 55, "setup": "new_lessons", "lesson_page": 5},
+		{"scene": "res://scenes/world_map/world_map.tscn", "out": "08_main_map_after_completing_intro", "frames": 90, "setup": "nav_map"},
+		{"scene": "res://scenes/world_map/world_map.tscn", "out": "09_main_map_after_skipping_intro", "frames": 90, "setup": "nav_map"},
+		{"scene": "res://scenes/story/story.tscn", "out": "10_crash_site_story_before_yes", "frames": 70, "setup": "nav_crash_story"},
+		{"scene": "res://scenes/mission_map/mission_map.tscn", "out": "11_simile_mission_map_after_yes", "frames": 80, "setup": "nav_simile_map"},
+		{"scene": "res://scenes/world_map/world_map.tscn", "out": "12_returning_player_map_direct", "frames": 90, "setup": "returning_map"},
+	]
+
 func _initial_flow_targets() -> Array:
 	return [
 		{"scene": "res://scenes/home/home.tscn", "out": "01_home_start_adventure", "frames": 70, "setup": "new_home"},
@@ -247,6 +270,24 @@ func _navflow_targets() -> Array:
 	]
 
 func _apply_setup(name: String) -> void:
+	if name == "new_identity":
+		SaveService.reset_for_testing()
+		SaveService._cfg.set_value(SaveService.PROFILE, "intro_seen", false)
+		SaveService._cfg.set_value(SaveService.PROFILE, "crash_story_seen", false)
+		SaveService._cfg.set_value(SaveService.PROFILE, "intro_lesson_page", 0)
+		SaveService.set_mode("solo")
+		SaveService._flush()
+		Flow.clear_crash_intro()
+		return
+	if name == "returning_map":
+		SaveService.reset_for_testing()
+		SaveService.set_identity("Explorer", "aivan", "solo")
+		SaveService.set_intro_seen(true)
+		SaveService.set_crash_story_seen(true)
+		SaveService.set_intro_lesson_page(0)
+		Flow.clear_crash_intro(); Flow.figure = "simile"; Flow.set_session(1)
+		return
+
 	if name == "new_home":
 		SaveService.reset_for_testing()
 		SaveService.set_identity("Explorer", "aivan", "solo")

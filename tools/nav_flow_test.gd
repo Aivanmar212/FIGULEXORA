@@ -1,7 +1,6 @@
 extends Node
-## Navigation/mission flow correction validator (client PDF flow).
+## Navigation/mission/crash-story flow validator (corrected client flow).
 ## Run: --headless --path D:\FIGURIXORA res://tools/nav_flow_test.tscn -- --nav-flow-test
-## Dev-only; inert without --nav-flow-test.
 
 var _failures := 0
 var _checks := 0
@@ -32,6 +31,7 @@ func _goto(path: String, settle: float = 0.45) -> void:
 	await get_tree().create_timer(settle).timeout
 
 func _press_text(root: Node, text: String) -> bool:
+	if root == null: return false
 	for c in root.find_children("*", "Button", true, false):
 		var b := c as Button
 		if b and b.text == text:
@@ -39,82 +39,77 @@ func _press_text(root: Node, text: String) -> bool:
 			return true
 	return false
 
-func _advance_lessons_to_end(max_steps := 8) -> bool:
-	for _i in range(max_steps):
-		var cur := get_tree().current_scene
-		if cur == null or cur.name != "LessonsScreen":
-			return cur != null and cur.name != "LessonsScreen"
-		var ok := _press_text(cur, "BEGIN") or _press_text(cur, "NEXT") or _press_text(cur, "START")
-		if not ok:
-			return false
-		await get_tree().create_timer(0.38).timeout
-	return false
+func _scene_name() -> String:
+	return get_tree().current_scene.name if get_tree().current_scene else "none"
 
 func _run() -> void:
 	SaveService.reset_for_testing()
-	Flow.from_crash_site = false
-	Flow.crash_intro_pending = false
+	Flow.clear_crash_intro()
 
-	# --- First-time onboarding (exact client-aligned architecture) ---
-	# Brand-new player reaches Main Adventure Map (post-identity). Crash Site is next.
+	# 1. New player reaches map only after intro complete/skip context; map does not auto-open story.
+	SaveService.set_identity("Explorer", "aivan", "solo")
+	SaveService.set_intro_seen(true)
 	await _goto("res://scenes/world_map/world_map.tscn")
-	_check(get_tree().current_scene != null and get_tree().current_scene.name == "WorldMapScreen",
-		"1. brand-new player reaches Main Adventure Map")
+	_check(_scene_name() == "WorldMapScreen", "1. Main Adventure Map loads after intro complete")
+	await get_tree().create_timer(0.35).timeout
+	_check(_scene_name() == "WorldMapScreen", "2. map does not automatically open Crash Site Story")
+
+	# 3-6. Crash Site opens separate Plane Crash Story; leave before YES does not complete.
+	SaveService.reset_for_testing()
+	SaveService.set_identity("Explorer", "aivan", "solo")
+	SaveService.set_intro_seen(true)
+	SaveService._cfg.set_value(SaveService.PROFILE, "crash_story_seen", false)
+	SaveService._flush()
+	await _goto("res://scenes/world_map/world_map.tscn")
 	var crash := get_tree().current_scene.find_child("Marker_crash", true, false) as Button
-	_check(crash != null, "2. Main Adventure Map has interactive Crash Site")
+	_check(crash != null, "3. Main Adventure Map has interactive Crash Site")
 	if crash:
 		crash.emit_signal("pressed")
 		await get_tree().create_timer(0.5).timeout
-	_check(get_tree().current_scene != null and get_tree().current_scene.name == "StoryScreen",
-		"3. selecting Crash Site opens Opening Story / Plane Crash intro")
-	_check(_press_text(get_tree().current_scene, "YES!"), "4. opening story has YES! action")
-	await get_tree().create_timer(0.5).timeout
-	_check(get_tree().current_scene != null and get_tree().current_scene.name == "LessonsScreen",
-		"5. story YES leads to introductory lessons (part of Crash Site intro experience)")
-	await _advance_lessons_to_end(8)
-	_check(get_tree().current_scene != null and get_tree().current_scene.name == "MissionMapScreen",
-		"6. completing intro lessons routes to Jungle SIMILE Mission Map")
-	_check(Flow.figure == "simile", "7. intro completion targets SIMILE figure")
-	_check(SaveService.intro_seen(), "8. intro_seen set after completing lessons")
-	_check(SaveService.crash_story_seen(), "9. crash_story_seen set after opening story (distinct state)")
-
-	# Reopen Crash Site: must not repeat completed intro.
+	_check(_scene_name() == "StoryScreen", "4. selecting Crash Site opens separate Plane Crash Story")
 	await _goto("res://scenes/world_map/world_map.tscn")
-	var crash2 := get_tree().current_scene.find_child("Marker_crash", true, false) as Button
-	if crash2:
-		crash2.emit_signal("pressed")
+	_check(not SaveService.crash_story_seen(), "5. leaving Crash Site Story before YES does not mark it completed")
+	crash = get_tree().current_scene.find_child("Marker_crash", true, false) as Button
+	if crash:
+		crash.emit_signal("pressed")
 		await get_tree().create_timer(0.5).timeout
-	_check(get_tree().current_scene != null and get_tree().current_scene.name == "MissionMapScreen",
-		"10. reopening Crash Site does not repeat completed intro (goes to SIMILE map)")
+	_check(_scene_name() == "StoryScreen", "6. unfinished Crash Site Story reopens on re-select")
 
-	# --- Save-state distinction / no conflation ---
-	_check(not (not SaveService.intro_seen() and SaveService.crash_story_seen()),
-		"11. crash_story_seen not used as substitute for intro_seen in normal completion")
+	# 7-10. YES marks crash_story_seen, preserves intro_seen, opens SIMILE mission map.
+	_check(_press_text(get_tree().current_scene, "YES!"), "7. Crash Site Story has YES! action")
+	await get_tree().create_timer(0.5).timeout
+	_check(_scene_name() == "MissionMapScreen", "8. pressing YES opens SIMILE mission map (got %s)" % _scene_name())
+	_check(Flow.figure == "simile", "9. YES targets SIMILE figure")
+	_check(SaveService.crash_story_seen(), "10. YES sets crash_story_seen")
+	_check(SaveService.intro_seen(), "11. YES preserves intro_seen independently")
+
+	# 12. Re-entering Crash Site after completing story does not repeat unnecessarily.
+	await _goto("res://scenes/world_map/world_map.tscn")
+	crash = get_tree().current_scene.find_child("Marker_crash", true, false) as Button
+	if crash:
+		crash.emit_signal("pressed")
+		await get_tree().create_timer(0.5).timeout
+	_check(_scene_name() == "MissionMapScreen", "12. completed Crash Site opens/resumes SIMILE map directly (no repeat)")
+
+	# 13-15. Save-state distinction.
 	SaveService.reset_for_testing()
-	SaveService.set_intro_seen(false)
+	SaveService.set_intro_seen(true)
 	SaveService.set_crash_story_seen(false)
-	Flow.crash_intro_pending = true
-	Flow.from_crash_site = true
+	Flow.begin_crash_intro()
 	await _goto("res://scenes/story/story.tscn")
 	_press_text(get_tree().current_scene, "YES!")
 	await get_tree().create_timer(0.45).timeout
-	_check(SaveService.crash_story_seen() and not SaveService.intro_seen(),
-		"12. story completion sets crash_story_seen without setting intro_seen")
-	_check(get_tree().current_scene != null and get_tree().current_scene.name == "LessonsScreen",
-		"13. crash intro continues to lessons when intro_seen is false")
-	# complete lessons in crash-intro context -> mission map
-	await _advance_lessons_to_end(8)
-	_check(SaveService.intro_seen() and SaveService.crash_story_seen(),
-		"14. completing lessons sets intro_seen while preserving crash_story_seen")
+	_check(SaveService.crash_story_seen() and SaveService.intro_seen(), "13. crash story sets crash_story_seen without changing intro_seen")
+	_check(_scene_name() == "MissionMapScreen", "14. crash story completion opens mission map (not mini lessons)")
 
-	# Backward compat: old save with intro_seen but no crash_story_seen key should not re-force story.
+	# 15. Backward compat: intro_seen without crash_story_seen key should not force repeat of intro.
 	SaveService.reset_for_testing()
 	SaveService._cfg.set_value(SaveService.PROFILE, "intro_seen", true)
 	SaveService._cfg.erase_section_key(SaveService.PROFILE, "crash_story_seen")
 	SaveService._ensure_defaults()
-	_check(SaveService.crash_story_seen(), "15. back-compat: intro_seen without crash_story_seen key does not force repeat")
+	_check(SaveService.crash_story_seen(), "15. back-compat: intro_seen without crash_story_seen key migrates safely")
 
-	# --- Existing save/progress intact; mission markers still open own maps ---
+	# 16+. Mission markers still open own maps; progress intact.
 	SaveService.reset_for_testing()
 	SaveService.set_intro_seen(true)
 	SaveService.set_crash_story_seen(true)
@@ -129,11 +124,10 @@ func _run() -> void:
 		if m:
 			m.emit_signal("pressed")
 			await get_tree().create_timer(0.5).timeout
-		_check(get_tree().current_scene != null and get_tree().current_scene.name == "MissionMapScreen",
-			"%s opens own mission map" % pair[0])
+		_check(_scene_name() == "MissionMapScreen", "%s opens own mission map" % pair[0])
 		_check(Flow.figure == pair[1], "%s targets %s" % [pair[0], pair[1]])
 
-	# --- SIMILE completion still leads to METAPHOR ---
+	# SIMILE completion still leads to METAPHOR.
 	SaveService.reset_for_testing()
 	SaveService.set_intro_seen(true); SaveService.set_crash_story_seen(true)
 	Flow.set_session(3); Flow.figure = "simile"

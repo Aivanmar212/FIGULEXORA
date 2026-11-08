@@ -70,20 +70,20 @@ func _ready() -> void:
 
 func _on_yes() -> void:
 	AudioManager.play_select()
+	# Crash Site Story (separate from Mini Lesson Introduction).
+	# YES: mark crash story seen, preserve intro_seen, open SIMILE mission map.
+	# Do not reopen introductory mini-lessons.
 	if Flow.from_crash_site or Flow.crash_intro_pending:
-		# Crash Site opening story: mark story seen, then complete intro experience.
 		Flow.from_crash_site = false
+		Flow.crash_intro_pending = false
 		SaveService.set_crash_story_seen(true)
 		Flow.figure = "simile"
 		Flow.set_session(1)
 		Flow.entry_level = 0
 		Flow.return_scene = "res://scenes/world_map/world_map.tscn"
-		if not SaveService.intro_seen():
-			# Figure mini-lessons are part of the Crash Site introductory experience.
-			change_scene("res://scenes/lessons/lessons.tscn")
-			return
-		Flow.crash_intro_pending = false
+		# If intro was never completed/skipped (edge case), still route to SIMILE map
+		# as specified for Crash Site Story YES; intro is gated before Main Adventure Map.
 		change_scene("res://scenes/mission_map/mission_map.tscn")
 		return
-	# Direct story access (legacy/fallback): continue to figure mini-lessons.
-	change_scene("res://scenes/lessons/lessons.tscn")
+	# Direct/legacy access: show Main Adventure Map.
+	change_scene("res://scenes/world_map/world_map.tscn")

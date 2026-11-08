@@ -115,10 +115,12 @@ func _test_migration() -> void:
 	_check(SaveService.session_explored("simile_2"), "migration 7: session progress preserved")
 	_check(SaveService.crash_story_seen() == true, "migration 7: additive migration applied without resetting data")
 
-func _start_crash_intro_to_story() -> void:
+func _open_crash_site_story() -> void:
 	SaveService.reset_for_testing()
 	SaveService.set_identity("Tester", "aivan", "solo")
-	# brand-new: intro incomplete
+	SaveService.set_intro_seen(true)
+	SaveService._cfg.set_value(SaveService.PROFILE, "crash_story_seen", false)
+	SaveService._flush()
 	await _goto("res://scenes/world_map/world_map.tscn")
 	var crash := get_tree().current_scene.find_child("Marker_crash", true, false) as Button
 	if crash:
@@ -126,73 +128,81 @@ func _start_crash_intro_to_story() -> void:
 		await get_tree().create_timer(0.5).timeout
 
 func _test_abandoned_flows() -> void:
-	# Abandon from opening story -> world map (intentional away), re-enter Crash Site.
-	await _start_crash_intro_to_story()
-	_check(_scene_name() == "StoryScreen", "abandon-story: Crash Site opens story")
+	# Crash Site Story: abandon before YES -> returns; re-enter shows story again.
+	await _open_crash_site_story()
+	_check(_scene_name() == "StoryScreen", "abandon-story: Crash Site opens separate story")
 	await _goto("res://scenes/world_map/world_map.tscn")
 	_check(_scene_name() == "WorldMapScreen", "abandon-story: can return to world map")
 	_check(not SaveService.crash_story_seen(), "abandon-story: crash_story_seen not set")
-	_check(not SaveService.intro_seen(), "abandon-story: intro_seen not set")
-	# re-enter Crash Site
+	_check(SaveService.intro_seen(), "abandon-story: intro_seen preserved")
 	var crash := get_tree().current_scene.find_child("Marker_crash", true, false) as Button
 	if crash:
 		crash.emit_signal("pressed")
 		await get_tree().create_timer(0.5).timeout
-	_check(_scene_name() == "StoryScreen", "abandon-story: re-enter Crash Site shows story again (not completed)")
+	_check(_scene_name() == "StoryScreen", "abandon-story: re-enter Crash Site shows story again")
 
-	# Abandon during lesson page 1 (after story YES set crash_story_seen).
-	await _start_crash_intro_to_story()
+	# Crash Site Story YES opens SIMILE mission map (separate from mini-lessons).
+	await _open_crash_site_story()
 	_press_text(get_tree().current_scene, "YES!")
 	await get_tree().create_timer(0.5).timeout
-	_check(_scene_name() == "LessonsScreen", "abandon-lesson1: reached lessons")
-	_check(SaveService.crash_story_seen(), "abandon-lesson1: story completion set crash_story_seen")
-	_check(not SaveService.intro_seen(), "abandon-lesson1: intro_seen still false before lesson completion")
-	await _goto("res://scenes/world_map/world_map.tscn")
-	crash = get_tree().current_scene.find_child("Marker_crash", true, false) as Button
-	if crash:
-		crash.emit_signal("pressed")
-		await get_tree().create_timer(0.5).timeout
-	_check(_scene_name() == "LessonsScreen", "abandon-lesson1: re-enter resumes intro lessons (story done, lessons not done)")
+	_check(_scene_name() == "MissionMapScreen", "crash-story-yes: opens SIMILE mission map")
+	_check(Flow.figure == "simile", "crash-story-yes: targets SIMILE")
+	_check(SaveService.crash_story_seen(), "crash-story-yes: sets crash_story_seen")
+	_check(SaveService.intro_seen(), "crash-story-yes: preserves intro_seen")
+	_check(not Flow.crash_intro_pending, "crash-story-yes: consumes pending")
 
-	# Abandon during middle lesson page.
-	await _start_crash_intro_to_story()
-	_press_text(get_tree().current_scene, "YES!")
-	await get_tree().create_timer(0.45).timeout
-	_press_text(get_tree().current_scene, "BEGIN") # page 1 -> 2
-	await get_tree().create_timer(0.3).timeout
-	_press_text(get_tree().current_scene, "NEXT")  # page 2 -> 3 (middle)
-	await get_tree().create_timer(0.3).timeout
-	_check(_scene_name() == "LessonsScreen", "abandon-mid: still in lessons")
+	# Completed Crash Site does not repeat story unnecessarily.
 	await _goto("res://scenes/world_map/world_map.tscn")
 	crash = get_tree().current_scene.find_child("Marker_crash", true, false) as Button
 	if crash:
 		crash.emit_signal("pressed")
 		await get_tree().create_timer(0.5).timeout
-	_check(_scene_name() == "LessonsScreen", "abandon-mid: re-enter resumes lessons")
+	_check(_scene_name() == "MissionMapScreen", "crash-story-done: re-enter resumes SIMILE map, no repeat")
+
+	# Mini Lesson Introduction abandon/resume (pre-map flow, 6 pages).
+	SaveService.reset_for_testing()
+	SaveService.set_identity("Tester", "aivan", "solo")
+	SaveService._cfg.set_value(SaveService.PROFILE, "intro_seen", false)
+	SaveService._cfg.set_value(SaveService.PROFILE, "crash_story_seen", false)
+	SaveService._flush()
+	await _goto("res://scenes/lessons/lessons.tscn")
+	_check(_scene_name() == "LessonsScreen", "abandon-lesson1: mini lessons load")
+	_press_text(get_tree().current_scene, "NEXT") # page 1->2
+	await get_tree().create_timer(0.28).timeout
+	_check(not SaveService.intro_seen(), "abandon-lesson1: intro_seen still false")
+	await _goto("res://scenes/home/home.tscn")
+	await _goto("res://scenes/lessons/lessons.tscn")
+	var cs := get_tree().current_scene
+	var resumed := int(cs._page) if cs and "_page" in cs else -1
+	_check(resumed == 1, "abandon-lesson1: resumes saved page (got %d)" % resumed)
+
+	# Abandon middle page.
+	SaveService.reset_for_testing()
+	SaveService.set_identity("Tester", "aivan", "solo")
+	SaveService._cfg.set_value(SaveService.PROFILE, "intro_seen", false)
+	SaveService.set_intro_lesson_page(3)
+	await _goto("res://scenes/lessons/lessons.tscn")
+	cs = get_tree().current_scene
+	resumed = int(cs._page) if cs and "_page" in cs else -1
+	_check(resumed == 3, "abandon-mid: resumes middle lesson page (got %d)" % resumed)
 	_check(not SaveService.intro_seen(), "abandon-mid: intro_seen not falsely set")
 
 	# Abandon on final lesson page (before START).
-	await _start_crash_intro_to_story()
-	_press_text(get_tree().current_scene, "YES!")
-	await get_tree().create_timer(0.45).timeout
-	for label in ["BEGIN", "NEXT", "NEXT", "NEXT"]:
-		_press_text(get_tree().current_scene, label)
-		await get_tree().create_timer(0.28).timeout
-	_check(_scene_name() == "LessonsScreen", "abandon-final: on final lesson page")
+	SaveService.reset_for_testing()
+	SaveService.set_identity("Tester", "aivan", "solo")
+	SaveService._cfg.set_value(SaveService.PROFILE, "intro_seen", false)
+	SaveService.set_intro_lesson_page(5)
+	await _goto("res://scenes/lessons/lessons.tscn")
+	cs = get_tree().current_scene
+	resumed = int(cs._page) if cs and "_page" in cs else -1
+	_check(resumed == 5, "abandon-final: resumes final lesson page (got %d)" % resumed)
 	_check(not SaveService.intro_seen(), "abandon-final: intro_seen not set before START")
-	await _goto("res://scenes/world_map/world_map.tscn")
-	crash = get_tree().current_scene.find_child("Marker_crash", true, false) as Button
-	if crash:
-		crash.emit_signal("pressed")
-		await get_tree().create_timer(0.5).timeout
-	_check(_scene_name() == "LessonsScreen", "abandon-final: re-enter resumes lessons")
 
-	# Navigate to another mission with stale pending state -> must not corrupt navigation.
+	# Stale pending state must not corrupt mission navigation.
 	SaveService.reset_for_testing()
 	SaveService.set_identity("Tester", "aivan", "solo")
 	SaveService.set_intro_seen(true)
 	SaveService.set_crash_story_seen(true)
-	# unlock simile path for marker; keep metaphor locked normally, but test marker behavior via stale pending
 	Flow.crash_intro_pending = true
 	Flow.from_crash_site = true
 	await _goto("res://scenes/world_map/world_map.tscn")
@@ -204,25 +214,6 @@ func _test_abandoned_flows() -> void:
 	_check(Flow.figure == "simile", "stale-pending: mission target correct")
 	_check(not Flow.crash_intro_pending, "stale-pending: mission navigation clears stale crash intro pending")
 
-	# Complete introduction normally.
-	await _start_crash_intro_to_story()
-	_press_text(get_tree().current_scene, "YES!")
-	await get_tree().create_timer(0.45).timeout
-	for label in ["BEGIN", "NEXT", "NEXT", "NEXT", "START"]:
-		_press_text(get_tree().current_scene, label)
-		await get_tree().create_timer(0.32).timeout
-	_check(_scene_name() == "MissionMapScreen", "complete-normal: intro completes to SIMILE mission map")
-	_check(SaveService.intro_seen() and SaveService.crash_story_seen(), "complete-normal: both states saved")
-	_check(not Flow.crash_intro_pending, "complete-normal: pending consumed")
-
-	# Relaunch/saved-progress behavior (simulate by reloading scene state with saved flags).
-	await _goto("res://scenes/world_map/world_map.tscn")
-	crash = get_tree().current_scene.find_child("Marker_crash", true, false) as Button
-	if crash:
-		crash.emit_signal("pressed")
-		await get_tree().create_timer(0.5).timeout
-	_check(_scene_name() == "MissionMapScreen", "relaunch-sim: saved complete intro resumes to SIMILE map, no repeat")
-
 
 
 func _test_start_adventure_flow() -> void:
@@ -233,11 +224,8 @@ func _test_start_adventure_flow() -> void:
 	SaveService._cfg.set_value(SaveService.PROFILE, "intro_lesson_page", 0)
 	SaveService._flush()
 	await _goto("res://scenes/name/name.tscn")
-	# solo flow shows start button; simulate completing name
 	var name_screen := get_tree().current_scene
 	if name_screen and name_screen.has_method("_on_solo_start"):
-		var field := name_screen.get_node_or_null("MarginContainer/VBoxContainer/LineEdit")
-		# fallback: find LineEdit
 		var le: LineEdit = null
 		for c in name_screen.find_children("*", "LineEdit", true, false):
 			le = c; break
@@ -246,16 +234,39 @@ func _test_start_adventure_flow() -> void:
 		await get_tree().create_timer(0.55).timeout
 	_check(_scene_name() == "LessonsScreen", "start-adventure: new player routes to Mini Lessons (not world map)")
 
-	# 2. Complete final lesson from Start Adventure context -> Main Adventure Map.
+	# 2. NEXT advances through all 6 pages; final START opens Main Adventure Map.
 	Flow.clear_crash_intro()
-	# already on lessons page 0
-	for label in ["BEGIN", "NEXT", "NEXT", "NEXT", "START"]:
-		_press_text(get_tree().current_scene, label)
-		await get_tree().create_timer(0.32).timeout
+	for i in range(5):
+		var btn := _find_any_button(get_tree().current_scene, ["NEXT", "BEGIN"])
+		_check(btn != null, "next-sequence: page step %d has NEXT" % (i + 1))
+		if btn: btn.emit_signal("pressed")
+		await get_tree().create_timer(0.28).timeout
+	var start_btn := _find_any_button(get_tree().current_scene, ["START", "CONTINUE"])
+	_check(start_btn != null, "next-sequence: final page has START/CONTINUE")
+	if start_btn: start_btn.emit_signal("pressed")
+	await get_tree().create_timer(0.45).timeout
 	_check(_scene_name() == "WorldMapScreen", "start-adventure: final lesson completion opens Main Adventure Map")
 	_check(SaveService.intro_seen(), "start-adventure: intro_seen set only after final completion")
+	_check(not SaveService.crash_story_seen(), "start-adventure: completing mini lessons does not set crash_story_seen")
 
-	# 3. Abandon intro and resume correct lesson page.
+	# 3. SKIP opens Main Adventure Map, sets intro_seen, does not set crash_story_seen.
+	SaveService.reset_for_testing()
+	SaveService.set_identity("Skip", "aivan", "solo")
+	SaveService._cfg.set_value(SaveService.PROFILE, "intro_seen", false)
+	SaveService._flush()
+	await _goto("res://scenes/lessons/lessons.tscn")
+	_check(_find_any_button(get_tree().current_scene, ["SKIP"]) != null, "skip: SKIP button visible")
+	_press_text(get_tree().current_scene, "SKIP")
+	await get_tree().create_timer(0.2).timeout
+	_check(_find_any_button(get_tree().current_scene, ["SKIP INTRO"]) != null, "skip: confirmation dialog appears")
+	_press_text(get_tree().current_scene, "SKIP INTRO")
+	await get_tree().create_timer(0.45).timeout
+	_check(_scene_name() == "WorldMapScreen", "skip: opens Main Adventure Map")
+	_check(SaveService.intro_seen(), "skip: sets intro_seen=true")
+	_check(not SaveService.crash_story_seen(), "skip: does not set crash_story_seen")
+	_check(SaveService.points() == 0 and SaveService.correct() == 0, "skip: no points/rewards awarded")
+
+	# 4. Abandon intro and resume correct lesson page.
 	SaveService.reset_for_testing()
 	SaveService.set_identity("New", "aivan", "solo")
 	SaveService._cfg.set_value(SaveService.PROFILE, "intro_seen", false)
@@ -263,13 +274,11 @@ func _test_start_adventure_flow() -> void:
 	await _goto("res://scenes/lessons/lessons.tscn")
 	_check(_scene_name() == "LessonsScreen", "resume-lesson: lessons screen loads")
 	var cs := get_tree().current_scene
-	var resumed := -1
-	if cs and "_page" in cs:
-		resumed = int(cs._page)
+	var resumed := int(cs._page) if cs and "_page" in cs else -1
 	_check(resumed == 2, "resume-lesson: resumes saved lesson page (got %d)" % resumed)
 	_check(not SaveService.intro_seen(), "resume-lesson: opening lessons does not mark intro_seen")
 
-	# 4. Returning player with intro_seen=true -> world map from Start Adventure path.
+	# 5. Returning player with intro_seen=true -> world map.
 	SaveService.reset_for_testing()
 	SaveService.set_identity("Old", "aivan", "solo")
 	SaveService.set_intro_seen(true)
@@ -282,6 +291,21 @@ func _test_start_adventure_flow() -> void:
 	if ns2 and ns2.has_method("_on_solo_start"): ns2.call("_on_solo_start")
 	await get_tree().create_timer(0.55).timeout
 	_check(_scene_name() == "WorldMapScreen", "returning: intro_seen player routes to Main Adventure Map")
+
+func _find_any_button(root: Node, texts: Array) -> Button:
+	if root == null: return null
+	for t in texts:
+		var b := _find_button_with_text(root, String(t))
+		if b: return b
+	return null
+
+func _find_button_with_text(root: Node, text: String) -> Button:
+	if root == null: return null
+	for c in root.find_children("*", "Button", true, false):
+		var b := c as Button
+		if b and b.text == text:
+			return b
+	return null
 
 func _run() -> void:
 	_test_migration()
