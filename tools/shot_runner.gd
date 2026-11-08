@@ -1,4 +1,4 @@
-extends Node
+﻿extends Node
 ## Dev-only screenshot harness.
 ##   -- --capture     : M2 screen set  -> PHASE3/screenshots/m2
 ##   -- --capture-m3  : M3 screen set  -> PHASE3/screenshots/m3
@@ -16,6 +16,7 @@ var _current: Dictionary = {}
 var _frames := 0
 
 const OUT_M5 := "res://FIGULEXORA_PLANNING/PHASE3/screenshots/m5"
+const OUT_PASS2 := "res://FIGURIXORA_PLANNING/VISUAL_UPGRADE/screenshots/final_visual_pass"
 
 func _ready() -> void:
 	var args := OS.get_cmdline_user_args()
