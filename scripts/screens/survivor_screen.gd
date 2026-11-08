@@ -7,6 +7,8 @@ var _selected: Array[String] = []
 var _cards: Dictionary = {}
 var _is_group := false
 var _confirm: Button
+var _spotlight_vp: SubViewport
+var _spotlight_stage: Node3D
 
 func _ready() -> void:
 	super()
@@ -43,6 +45,8 @@ func _ready() -> void:
 		else "Pass-and-play: pick 2–4 survivors. Each player gets a name and their own score.",
 		24, Color("#FFF3D6"))
 	column.add_child(subtitle)
+
+	_add_spotlight(column)
 
 	var grid := GridContainer.new()
 	grid.columns = 8
@@ -162,6 +166,7 @@ func _refresh() -> void:
 		_confirm.disabled = _selected.size() < 2
 	else:
 		_confirm.disabled = _selected.size() != 1
+	_update_spotlight()
 
 func _hint_text() -> String:
 	if _is_group:
@@ -193,3 +198,64 @@ func _hspacer() -> Control:
 	c.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	c.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	return c
+func _add_spotlight(column: VBoxContainer) -> void:
+	var wrap := PanelContainer.new()
+	wrap.name = "CharacterSpotlight"
+	var ws := StyleBoxFlat.new()
+	ws.bg_color = Color(0.06, 0.10, 0.16, 0.50)
+	ws.border_color = UIKit.WOOD_DARK
+	ws.set_border_width_all(3)
+	ws.set_corner_radius_all(16)
+	ws.content_margin_left = 10
+	ws.content_margin_right = 10
+	ws.content_margin_top = 6
+	ws.content_margin_bottom = 6
+	wrap.add_theme_stylebox_override("panel", ws)
+	column.add_child(wrap)
+	var row := HBoxContainer.new()
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	row.add_theme_constant_override("separation", 14)
+	wrap.add_child(row)
+	var lbl := UIKit.make_label("3D CHARACTER SPOTLIGHT ? GLB: assets/characters/3d/<id>.glb when available (fallback = 3D proxy).", 15, Color("#D8EEFF"))
+	lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	row.add_child(lbl)
+	var args := OS.get_cmdline_user_args()
+	var capture_mode := args.find("--capture") != -1 or args.find("--capture-test") != -1 or args.find("--m3-test") != -1 or args.find("--m4-test") != -1 or args.find("--flow-test") != -1
+	if capture_mode and DisplayServer.get_name() == "headless":
+		return
+	var vc := SubViewportContainer.new()
+	vc.custom_minimum_size = Vector2(210, 165)
+	vc.stretch = true
+	vc.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	row.add_child(vc)
+	_spotlight_vp = SubViewport.new()
+	_spotlight_vp.size = Vector2i(420, 330)
+	_spotlight_vp.own_world_3d = true
+	_spotlight_vp.transparent_bg = true
+	_spotlight_vp.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	vc.add_child(_spotlight_vp)
+	var script_res := load("res://scripts/ui/character_stage_3d.gd")
+	if script_res:
+		_spotlight_stage = Node3D.new()
+		_spotlight_stage.set_script(script_res)
+		_spotlight_vp.add_child(_spotlight_stage)
+	_update_spotlight()
+
+func _update_spotlight() -> void:
+	if _spotlight_stage == null or not is_instance_valid(_spotlight_stage):
+		return
+	var id := ""
+	if not _selected.is_empty():
+		id = String(_selected[_selected.size() - 1])
+	elif GameData.characters().size() > 0:
+		id = String(GameData.characters()[0].get("id", ""))
+	if id == "":
+		return
+	if _spotlight_stage.has_method("configure"):
+		var cur := ""
+		if _spotlight_stage.get("survivor_id") != null:
+			cur = String(_spotlight_stage.get("survivor_id"))
+		if cur != id:
+			_spotlight_stage.call("configure", id)
+
