@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="96" height="96">
+  <!-- Explorer Bag — navy backpack with gold clasp (compass-series glyph) -->
+  <path fill="#1E3A5F" d="M30 36c0-10 8-17 18-17s18 7 18 17v6H30z"/>
+  <rect x="18" y="38" width="60" height="42" rx="12" fill="#1E3A5F"/>
+  <rect x="30" y="52" width="36" height="20" rx="7" fill="#16304F"/>
+  <rect x="42" y="58" width="12" height="8" rx="3" fill="#FFC53D"/>
+  <path d="M34 38c4-3 9-5 14-5s10 2 14 5" fill="none" stroke="#FFC53D" stroke-width="3.5" stroke-linecap="round"/>
+</svg>

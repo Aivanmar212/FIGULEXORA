@@ -15,6 +15,8 @@ var orbit := true
 var _camera: Camera3D
 var _yaw := 0.0
 var _rotor: Node3D
+var _time := 0.0
+var _sway: Array[MeshInstance3D] = []
 
 func _ready() -> void:
 	_build_environment()
@@ -25,18 +27,30 @@ func _ready() -> void:
 			_build_repair()
 		"summit":
 			_build_summit()
+		"simile":
+			_build_simile()
+		"metaphor":
+			_build_metaphor()
+		"personification":
+			_build_personification()
 		_:
 			_build_jungle()
 	_build_camera()
 	set_process(orbit)
 
 func _process(delta: float) -> void:
+	_time += delta
 	_yaw += delta * 0.045
 	var radius := 26.0
 	_camera.position = Vector3(sin(_yaw) * radius, 9.5, cos(_yaw) * radius)
 	_camera.look_at(Vector3(0.0, 1.6, 0.0), Vector3.UP)
 	if _rotor:
 		_rotor.rotation.y += delta * 7.0
+	# Gentle foliage sway: cheap sin wobble on palm trunks (no shader cost).
+	for i in range(_sway.size()):
+		var m := _sway[i]
+		if is_instance_valid(m):
+			m.rotation.z = float(m.get_meta("lean", 0.0)) + sin(_time * 0.9 + float(i) * 0.7) * 0.025
 
 func _build_environment() -> void:
 	var env := Environment.new()
@@ -125,6 +139,8 @@ func _ground(size: float, color: Color, y: float = 0.0) -> MeshInstance3D:
 func _palm(x: float, z: float, lean: float, scale_v: float) -> void:
 	var trunk := _cyl(0.28 * scale_v, 0.46 * scale_v, 7.0 * scale_v, Color("#6B4220"), Vector3(x, 3.5 * scale_v, z), 8)
 	trunk.rotation_degrees = Vector3(0.0, 0.0, lean)
+	trunk.set_meta("lean", deg_to_rad(lean))
+	_sway.append(trunk)
 	var top := Vector3(x + sin(deg_to_rad(lean)) * 3.5 * scale_v, 6.9 * scale_v, z)
 	for i in range(7):
 		var angle := TAU * float(i) / 7.0
@@ -274,3 +290,63 @@ func _build_summit() -> void:
 	_box(Vector3(2.0, 1.0, 1.4), Color("#8A5A2B"), Vector3(-9.0, 0.6, 6.0))
 	for i in range(4):
 		_rock(-10.0 + i * 6.0, 9.0, 1.0 + (i % 2) * 0.5)
+
+## ---------------------------------------------------------------- simile
+func _build_simile() -> void:
+	_build_jungle()
+	# Prominent "LIKE / AS" signpost and comparison arch.
+	_cyl(0.16, 0.18, 4.0, Color("#6B4220"), Vector3(-4.0, 2.0, 2.0), 8)
+	_box(Vector3(4.5, 1.0, 0.2), Color("#B07B3F"), Vector3(-4.0, 3.4, 2.0))
+	_box(Vector3(4.5, 0.3, 0.2), Color("#8A5A2B"), Vector3(-4.0, 3.8, 2.0))
+	# Archway made of two pillars and a lintel.
+	_cyl(0.35, 0.4, 3.5, Color("#5C3A1E"), Vector3(2.0, 1.75, -4.0), 8)
+	_cyl(0.35, 0.4, 3.5, Color("#5C3A1E"), Vector3(6.0, 1.75, -4.0), 8)
+	_box(Vector3(4.8, 0.5, 0.6), Color("#8A5A2B"), Vector3(4.0, 3.5, -4.0))
+	# A "like" comparator orb.
+	_sphere(0.6, Color("#FFC93C"), Vector3(4.0, 2.8, -4.0), Vector3(1.0, 1.0, 1.0))
+	# Secondary "as" orb.
+	_sphere(0.6, Color("#FFC93C"), Vector3(4.0, 1.6, -4.0), Vector3(1.0, 1.0, 1.0))
+	# Trail marker plaque.
+	_box(Vector3(2.0, 1.2, 0.1), Color("#F7E1B8"), Vector3(-4.0, 2.8, 2.0))
+	# Extra ferns to mark the simile clearing.
+	for i in range(5):
+		_bush(-6.0 + i * 2.5, 0.0 + (i % 2) * 1.5, 0.7 + (i % 2) * 0.3, Color("#2D9B4D"))
+
+## ---------------------------------------------------------------- metaphor
+func _build_metaphor() -> void:
+	_build_river()
+	# Prominent "IS" signpost on the bank.
+	_cyl(0.16, 0.18, 4.0, Color("#6B4220"), Vector3(-12.0, 2.0, 0.0), 8)
+	_box(Vector3(3.5, 1.0, 0.2), Color("#B07B3F"), Vector3(-12.0, 3.4, 0.0))
+	# Direct comparison bridge (stone arch).
+	_box(Vector3(2.0, 0.2, 2.0), Color("#8A8A8A"), Vector3(-3.5, 0.3, -5.9), Vector3(0.0, 0.0, 0.0))
+	_box(Vector3(2.0, 0.2, 2.0), Color("#8A8A8A"), Vector3(-3.5, 0.3, -3.9), Vector3(0.0, 0.0, 0.0))
+	_box(Vector3(2.0, 0.2, 2.0), Color("#8A8A8A"), Vector3(-3.5, 0.3, -7.9), Vector3(0.0, 0.0, 0.0))
+	# Metaphor boat with a "is" sail.
+	_box(Vector3(2.4, 0.7, 5.2), Color("#A0622D"), Vector3(-1.0, 0.5, 0.0), Vector3(0.0, 12.0, 0.0))
+	_box(Vector3(2.8, 0.5, 1.2), Color("#8A5A2B"), Vector3(-1.0, 0.95, 0.0), Vector3(0.0, 12.0, 0.0))
+	_cyl(0.07, 0.07, 4.0, Color("#6B4220"), Vector3(-1.0, 2.5, 0.4), 6)
+	_box(Vector3(0.06, 2.2, 2.4), Color("#F7E1B8"), Vector3(-0.9, 2.6, 1.6), Vector3(0.0, 12.0, 0.0))
+	# River reeds on both banks.
+	for i in range(4):
+		_cyl(0.1, 0.12, 5.0, Color("#237347"), Vector3(-18.0 + i * 7.2, 2.5, -17.0), 6)
+		_cyl(0.1, 0.12, 5.0, Color("#1E5C34"), Vector3(-16.0 + i * 7.2, 2.5, 17.0), 6)
+
+## ---------------------------------------------------------------- personification
+func _build_personification() -> void:
+	_build_repair()
+	# Prominent "HUMAN ACTION" signpost.
+	_cyl(0.16, 0.18, 4.0, Color("#6B4220"), Vector3(9.0, 2.0, -5.0), 8)
+	_box(Vector3(4.0, 1.0, 0.2), Color("#B07B3F"), Vector3(9.0, 3.4, -5.0))
+	# Broken vehicle with animated hood (static tilt).
+	_box(Vector3(3.2, 0.18, 2.4), Color("#2E8BD0"), Vector3(-3.4, 2.4, -3.4), Vector3(0.0, 14.0, -38.0))
+	_box(Vector3(2.0, 0.9, 1.8), Color("#4A4740"), Vector3(-2.4, 1.9, -3.0), Vector3(0.0, 14.0, 0.0))
+	# Toolbox with "human" handprints (represented by small spheres).
+	_box(Vector3(2.2, 1.1, 1.2), Color("#D93B32"), Vector3(-8.0, 0.6, 6.0))
+	_box(Vector3(0.8, 0.3, 0.2), Color("#4A2C14"), Vector3(-8.0, 1.3, 6.0))
+	_sphere(0.25, Color("#FFD23F"), Vector3(-8.3, 1.35, 6.0))
+	_sphere(0.25, Color("#FFD23F"), Vector3(-7.7, 1.35, 6.0))
+	# Wind / breath gust (billboarded soft spheres).
+	for i in range(6):
+		var t := float(i) / 6.0
+		_sphere(0.5 + t * 0.8, Color("#A6D4F0"), Vector3(4.0 + t * 6.0, 1.5 + t * 2.0, -8.0 + t * 1.5), Vector3(1.0, 1.2, 1.0))

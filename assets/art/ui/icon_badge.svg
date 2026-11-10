@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="96" height="96">
+  <!-- My Badges — navy medallion with gold four-point star (compass-series glyph) -->
+  <circle cx="48" cy="48" r="34" fill="#1E3A5F"/>
+  <circle cx="48" cy="48" r="26.5" fill="none" stroke="#FFC53D" stroke-width="4"/>
+  <path fill="#FFC53D" d="M48 24l6.4 15.6L70 46l-15.6 6.4L48 68l-6.4-15.6L26 46l15.6-6.4z"/>
+  <circle cx="48" cy="46" r="3.4" fill="#FFF3C0"/>
+</svg>

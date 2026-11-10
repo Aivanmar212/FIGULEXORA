@@ -12,9 +12,11 @@ config_version=5
 
 config/name="FIGULEXORA"
 config/description="FIGULEXORA - The Great Language Adventure. Learn simile, metaphor and personification through a jungle adventure."
-config/version="1.0.0-pilot"
+config/version="1.0.4-pilot"
 run/main_scene="res://scenes/splash/splash.tscn"
 config/features=PackedStringArray("4.7", "Mobile")
+boot_splash/bg_color=Color(0.0313726, 0.117647, 0.219608, 1)
+boot_splash/show_image=false
 config/icon="res://assets/ui/app_icon.svg"
 
 [autoload]
@@ -32,7 +34,10 @@ window/size/window_width_override=960
 window/size/window_height_override=540
 window/stretch/mode="canvas_items"
 window/stretch/aspect="expand"
-window/handheld/orientation=0
+
+[filesystem]
+
+import/blender/enabled=false
 
 [input]
 
@@ -59,5 +64,7 @@ move_right={
 
 [rendering]
 
-renderer/rendering_method="mobile"
+renderer/rendering_method="gl_compatibility"
+renderer/rendering_method.mobile="gl_compatibility"
 textures/vram_compression/import_etc2_astc=true
+environment/defaults/default_clear_color=Color(0.0313726, 0.117647, 0.219608, 1)

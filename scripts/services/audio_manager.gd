@@ -110,6 +110,23 @@ func play_context(context: String) -> void:
 			play_music(MUSIC["menu"], true, -10.0)
 			stop_ambience()
 
+## Frame-accurate loop end for the bundled WAVs. They are imported as QOA
+## (compressed), so data.size() is NOT a frame count; using it truncated the
+## music to a small fraction of the track. get_length() is format-independent.
+func _loop_end_frames(wav: AudioStreamWAV) -> int:
+	var frames := int(round(wav.get_length() * float(wav.mix_rate)))
+	if frames <= 0:
+		frames = int(wav.data.size() / 2)
+	return maxi(1, frames)
+
+func _configure_loop(wav: AudioStreamWAV, loop: bool) -> void:
+	if loop:
+		wav.loop_mode = AudioStreamWAV.LOOP_FORWARD
+		wav.loop_begin = 0
+		wav.loop_end = _loop_end_frames(wav)
+	else:
+		wav.loop_mode = AudioStreamWAV.LOOP_DISABLED
+
 func play_music(stream_path: String, loop: bool = true, volume_db: float = -8.0) -> void:
 	if stream_path == "" or not SaveService.music_on():
 		if _music_player == null or not _music_player.playing:
@@ -122,11 +139,7 @@ func play_music(stream_path: String, loop: bool = true, volume_db: float = -8.0)
 		push_warning("AudioManager: music not found %s" % stream_path)
 		return
 	if stream is AudioStreamWAV:
-		var wav: AudioStreamWAV = stream
-		wav.loop_mode = AudioStreamWAV.LOOP_FORWARD if loop else AudioStreamWAV.LOOP_DISABLED
-		if loop:
-			# generator outputs 16-bit mono PCM
-			wav.loop_end = int(wav.data.size() / 2)
+		_configure_loop(stream as AudioStreamWAV, loop)
 	stop_music_player()
 	_music_player = AudioStreamPlayer.new()
 	_music_player.stream = stream
@@ -146,8 +159,7 @@ func play_ambience(stream_path: String, volume_db: float = -16.0) -> void:
 	if stream == null:
 		return
 	if stream is AudioStreamWAV:
-		var wav: AudioStreamWAV = stream
-		wav.loop_mode = AudioStreamWAV.LOOP_FORWARD
+		_configure_loop(stream as AudioStreamWAV, true)
 	stop_ambience()
 	_ambience_player = AudioStreamPlayer.new()
 	_ambience_player.stream = stream

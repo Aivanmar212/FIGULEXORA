@@ -1,0 +1,25 @@
+[remap]
+
+importer="wavefront_obj"
+importer_version=1
+type="Mesh"
+uid="uid://cospfuut1mxxf"
+path="res://.godot/imported/TreeStump_Moss.obj-a70327d03a2c1c82c60b1059fb888307.mesh"
+
+[deps]
+
+files=["res://.godot/imported/TreeStump_Moss.obj-a70327d03a2c1c82c60b1059fb888307.mesh"]
+
+source_file="res://external_assets/nature/Ultimate Nature Pack - Jun 2019-20261108T083834Z-1-001/Ultimate Nature Pack - Jun 2019/OBJ/TreeStump_Moss.obj"
+dest_files=["res://.godot/imported/TreeStump_Moss.obj-a70327d03a2c1c82c60b1059fb888307.mesh", "res://.godot/imported/TreeStump_Moss.obj-a70327d03a2c1c82c60b1059fb888307.mesh"]
+
+[params]
+
+generate_tangents=true
+generate_lods=true
+generate_shadow_mesh=true
+generate_lightmap_uv2=false
+generate_lightmap_uv2_texel_size=0.2
+scale_mesh=Vector3(1, 1, 1)
+offset_mesh=Vector3(0, 0, 0)
+force_disable_mesh_compression=false

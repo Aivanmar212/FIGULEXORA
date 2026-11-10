@@ -17,9 +17,11 @@ var _drag_last := Vector2.ZERO
 var _dragging := false
 
 func _ready() -> void:
+	AudioManager.play_context("adventure")
 	_build_environment()
 	_build_terrain()
 	_build_crashed_plane()
+	_build_crash_site_details()
 	_build_palms()
 	_build_rocks()
 	_build_player()
@@ -163,6 +165,95 @@ func _build_crashed_plane() -> void:
 	var wing_r := _box(Vector3(6.4, 0.28, 2.1), Color("#C9C5B5"), Vector3(-6.0, 0.75, 8.7), Vector3(0.0, 28.0, -12.0))
 	add_child(wing_r)
 	add_child(_box(Vector3(1.4, 1.0, 3.2), Color("#6E6A5C"), Vector3(-9.0, 0.42, 3.4), Vector3(14.0, 28.0, 6.0)))  # nose gear
+
+## Phase 4 — crash-site environment upgrade: scorch crater, broken airframe
+## fragments, debris field, survivor camp, smoke plume, shoreline, and extra
+## vegetation. All geometry is original low-poly procedural art (no external
+## assets); the camera/input/HUD contracts are unchanged.
+func _build_crash_site_details() -> void:
+	# Burned impact trench / scorch crater around the nose.
+	var crater := MeshInstance3D.new()
+	var cmesh := PlaneMesh.new()
+	cmesh.size = Vector2(18.0, 14.0)
+	var cmat := StandardMaterial3D.new()
+	cmat.albedo_color = Color("#1B1A15")
+	cmat.roughness = 1.0
+	crater.mesh = cmesh
+	crater.material_override = cmat
+	crater.position = Vector3(-8.5, 0.06, 7.2)
+	crater.rotation_degrees = Vector3(-90.0, 18.0, 0.0)
+	add_child(crater)
+
+	# Scattered fuselage panels and torn wing fragments.
+	for i in range(14):
+		var rng := RandomNumberGenerator.new()
+		rng.seed = 9000 + i
+		var x := -8.0 + rng.randf_range(-6.0, 6.0)
+		var z := 7.0 + rng.randf_range(-5.0, 6.0)
+		var panel := _box(Vector3(rng.randf_range(1.2, 2.8), 0.12, rng.randf_range(1.0, 2.2)),
+			Color("#B9B5A6") if i % 3 == 0 else Color("#8F8B7D"),
+			Vector3(x, 0.12 + rng.randf_range(0.0, 0.25), z),
+			Vector3(rng.randf_range(-8.0, 8.0), rng.randf_range(0.0, 360.0), rng.randf_range(-10.0, 10.0)))
+		panel.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+	# Bent tail section half-buried in the ridge.
+	add_child(_box(Vector3(1.0, 2.1, 3.4), Color("#C8C4B4"), Vector3(-12.6, 1.2, 12.6), Vector3(24.0, 32.0, 18.0)))
+	add_child(_box(Vector3(0.9, 1.4, 0.8), Color("#8F8B7D"), Vector3(-13.8, 2.0, 14.1), Vector3(18.0, 32.0, 22.0)))
+
+	# Survivor camp: tent, supply crates, and a small campfire (age-appropriate).
+	add_child(_box(Vector3(3.2, 1.4, 2.2), Color("#D8B46A"), Vector3(-2.8, 0.7, 12.0), Vector3(0.0, 28.0, 0.0)))
+	add_child(_box(Vector3(1.4, 1.0, 1.0), Color("#8A5A2B"), Vector3(-4.6, 0.5, 13.0), Vector3(0.0, 12.0, 0.0)))
+	add_child(_box(Vector3(1.1, 0.8, 0.9), Color("#A97C50"), Vector3(-4.2, 0.4, 11.8), Vector3(0.0, -8.0, 0.0)))
+	add_child(_cyl(0.45, 0.55, 0.25, Color("#3A2A1A"), Vector3(-1.6, 0.12, 11.4), 10))
+	add_child(_box(Vector3(0.5, 0.12, 0.12), Color("#6B4220"), Vector3(-1.6, 0.3, 11.4), Vector3(0.0, 18.0, 0.0)))
+	add_child(_box(Vector3(0.12, 0.12, 0.5), Color("#6B4220"), Vector3(-1.6, 0.3, 11.4), Vector3(22.0, 0.0, 0.0)))
+	# Warm campfire glow (cheap, no external light dependency).
+	var fire := _sphere(0.34, Color("#FFB84D"), Vector3(-1.6, 0.42, 11.4), Vector3(1.0, 1.25, 1.0))
+	var fire_mat := StandardMaterial3D.new()
+	fire_mat.albedo_color = Color("#FFB84D")
+	fire_mat.emission_enabled = true
+	fire_mat.emission = Color("#FF8A3D")
+	fire_mat.emission_energy_multiplier = 1.6
+	fire.material_override = fire_mat
+
+	# Slow-rising smoke plume above the wreckage (billboarded soft spheres).
+	for i in range(10):
+		var t := float(i) / 10.0
+		var puff := _sphere(0.9 + t * 1.1, Color("#6B6B6B"), Vector3(-9.8 + t * 0.6, 2.6 + t * 7.5, 7.2 - t * 0.4), Vector3(1.0, 1.2, 1.0))
+		var pm := StandardMaterial3D.new()
+		pm.albedo_color = Color("#7A7A7A")
+		pm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		pm.albedo_color.a = 0.34 * (1.0 - t * 0.7)
+		pm.roughness = 1.0
+		puff.material_override = pm
+		puff.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+
+	# Shoreline + shallow water plane west/south of the crash ridge.
+	var shore := _ground(48.0, Color("#C9B078"), 0.02)
+	shore.position = Vector3(-24.0, 0.02, 18.0)
+	var water := _ground(60.0, Color("#2B7CAE"), 0.06)
+	water.position = Vector3(-34.0, 0.06, 18.0)
+	var wmat := StandardMaterial3D.new()
+	wmat.albedo_color = Color("#2B7CAE")
+	wmat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	wmat.albedo_color.a = 0.82
+	wmat.roughness = 0.12
+	wmat.metallic = 0.45
+	wmat.metallic_specular = 0.8
+	water.material_override = wmat
+
+	# Extra tropical vegetation / ferns around the impact zone.
+	for i in range(18):
+		var rng := RandomNumberGenerator.new()
+		rng.seed = 4242 + i
+		var x := -8.0 + rng.randf_range(-10.0, 10.0)
+		var z := 8.0 + rng.randf_range(-8.0, 8.0)
+		if Vector2(x + 8.5, z - 7.2).length() < 5.0:
+			continue
+		_bush(x, z, rng.randf_range(0.8, 1.6), Color("#1E5C34") if i % 2 == 0 else Color("#2D9B4D"))
+
+func _bush(x: float, z: float, r: float, color: Color) -> void:
+	add_child(_sphere(r, color, Vector3(x, r * 0.62, z), Vector3(1.2, 0.72, 1.2)))
+	add_child(_sphere(r * 0.65, color.lightened(0.12), Vector3(x + r * 0.7, r * 0.5, z - r * 0.35), Vector3(1.05, 0.68, 1.05)))
 
 func _palm(x: float, z: float, lean: float, scale_v: float) -> void:
 	var base := Vector3(x, 0.0, z)

@@ -369,7 +369,8 @@ func _gameplay_edges() -> void:
 			await get_tree().create_timer(0.45).timeout
 	_check(SaveService.session_explored("simile_1"), "explore completion marks the session explored")
 
-	# SIMULATE is untimed practice: a whole session pays nothing and clears nothing
+	# SIMULATE is untimed practice (DOCX P0): 5 random questions, one per level/type,
+	# no timer/points/progress contribution.
 	SaveService.reset_for_testing()
 	SaveService.set_identity("Explorer", "aivan", "solo")
 	Flow.set_session(1)
@@ -381,7 +382,7 @@ func _gameplay_edges() -> void:
 			sim._on_answered(true)
 			sim._on_feedback_button()
 		await get_tree().process_frame
-	_check(sim != null and sim_total == 10, "simulate practice holds 10 questions")
+	_check(sim != null and sim_total == 5, "simulate practice holds 5 questions (DOCX)")
 	_check(SaveService.points() == 0, "simulate awards no points across a whole session")
 	var sim_cleared := false
 	if sim and not sim._questions.is_empty():

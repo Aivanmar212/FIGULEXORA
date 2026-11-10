@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="96" height="96">
+  <!-- How to Play — navy question hook + gold dot (compass-series glyph) -->
+  <path d="M29 36c0-15.5 9.5-24 19.5-24S68 20.5 68 36c0 12.5-9.5 16.5-15.5 22-3.4 3.1-4 6.4-4 10"
+        fill="none" stroke="#1E3A5F" stroke-width="12" stroke-linecap="round"/>
+  <circle cx="48" cy="79" r="7.5" fill="#FFC53D"/>
+</svg>

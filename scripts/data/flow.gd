@@ -7,8 +7,16 @@ static var figure := "simile"
 static var session_index := 1
 static var entry_level := 0          # 0 = start at the first uncleared level
 static var return_scene := "res://scenes/world_map/world_map.tscn"
+static var play_mode := "solo"        # transient: "solo" | "group" from Home selection
 static var from_crash_site := false   # transient: story opened from world-map Crash Site
 static var crash_intro_pending := false # transient: full Crash Site intro sequence -> SIMILE map
+# Story intro system
+static var story_intro_id := ""        # e.g. plane_crash, car_breakdown, map_damaged
+static var story_next_scene := "res://scenes/world_map/world_map.tscn"
+# Transient session summary for Session End (set by PlayScreen).
+static var session_points_start := 0
+static var session_correct := 0
+static var session_hearts_left := 3
 
 static func begin_crash_intro() -> void:
 	from_crash_site = true
@@ -21,6 +29,11 @@ static func begin_crash_intro() -> void:
 static func clear_crash_intro() -> void:
 	from_crash_site = false
 	crash_intro_pending = false
+
+## Reset story-intro routing so no stale bridge fires on the next transition.
+static func clear_story_route(next_scene: String = "res://scenes/world_map/world_map.tscn") -> void:
+	story_intro_id = ""
+	story_next_scene = next_scene
 
 static func consume_crash_intro_for_simile() -> void:
 	from_crash_site = false

@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="96" height="96">
+  <!-- Solo — single navy figure, compass-series glyph -->
+  <circle cx="48" cy="28" r="13" fill="#1E3A5F"/>
+  <path fill="#1E3A5F" d="M22 84c0-15.5 11.6-26 26-26s26 10.5 26 26z"/>
+  <circle cx="48" cy="28" r="5" fill="#FFC53D"/>
+</svg>

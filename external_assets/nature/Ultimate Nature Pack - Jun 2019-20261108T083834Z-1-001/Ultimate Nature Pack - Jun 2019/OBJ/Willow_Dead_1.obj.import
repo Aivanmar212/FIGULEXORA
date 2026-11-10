@@ -1,0 +1,25 @@
+[remap]
+
+importer="wavefront_obj"
+importer_version=1
+type="Mesh"
+uid="uid://by25bghg2dgn1"
+path="res://.godot/imported/Willow_Dead_1.obj-ce44160a217e1639e1804420cd73e75f.mesh"
+
+[deps]
+
+files=["res://.godot/imported/Willow_Dead_1.obj-ce44160a217e1639e1804420cd73e75f.mesh"]
+
+source_file="res://external_assets/nature/Ultimate Nature Pack - Jun 2019-20261108T083834Z-1-001/Ultimate Nature Pack - Jun 2019/OBJ/Willow_Dead_1.obj"
+dest_files=["res://.godot/imported/Willow_Dead_1.obj-ce44160a217e1639e1804420cd73e75f.mesh", "res://.godot/imported/Willow_Dead_1.obj-ce44160a217e1639e1804420cd73e75f.mesh"]
+
+[params]
+
+generate_tangents=true
+generate_lods=true
+generate_shadow_mesh=true
+generate_lightmap_uv2=false
+generate_lightmap_uv2_texel_size=0.2
+scale_mesh=Vector3(1, 1, 1)
+offset_mesh=Vector3(0, 0, 0)
+force_disable_mesh_compression=false

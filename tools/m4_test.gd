@@ -67,6 +67,7 @@ func _run() -> void:
 	_question_engine_edges()
 	_scoring_and_rules()
 	_save_integrity()
+	_simulate_docx()
 	await _all_endings()
 	await _group_flows()
 	await _all_95_through_play()
@@ -260,6 +261,61 @@ func _scoring_and_rules() -> void:
 	_check(not SaveService.is_cleared(String(Content.questions("simile")[3].get("question_id", ""))),
 		"simulate did not clear a level")
 
+## ------------------------------------------------------------- SIMULATE (DOCX P0)
+func _simulate_docx() -> void:
+	_reset()
+	# S1-S9: 5 questions, from session pool, distinct levels (one per level in band)
+	for n in [1, 2, 4, 7]:
+		var sess := Content.session(n)
+		var pool: Array = Content.session_questions(sess)
+		var pool_ids: Dictionary = {}
+		var pool_levels: Dictionary = {}
+		for q in pool:
+			pool_ids[String(q.get("question_id", ""))] = true
+			pool_levels[int(q.get("level", 0))] = String(q.get("type", ""))
+		var seen_sizes := {}
+		var ok := true
+		for _i in range(12):
+			var pick: Array = Content.simulate_questions(sess)
+			seen_sizes[pick.size()] = true
+			if pick.size() != 5:
+				ok = false
+			var levels := {}
+			for q in pick:
+				var qid := String(q.get("question_id", ""))
+				if not pool_ids.has(qid):
+					ok = false
+				var lvl := int(q.get("level", 0))
+				if levels.has(lvl):
+					ok = false
+				levels[lvl] = true
+				if not pool_levels.has(lvl) or String(pool_levels[lvl]) != String(q.get("type", "")):
+					ok = false
+			# returned in level order
+			for j in range(1, pick.size()):
+				if int(pick[j].get("level", 0)) < int(pick[j-1].get("level", 0)):
+					ok = false
+		_check(ok and seen_sizes.has(5), "simulate session %d: 5 random questions, distinct valid levels/types, level-ordered" % n)
+	# S10 mastery: 5 questions (all mastery items), random order acceptable
+	var ms := Content.session(10)
+	var mp: Array = Content.simulate_questions(ms)
+	_check(mp.size() == 5, "simulate mastery (S10): returns 5 questions")
+	var m_ok := true
+	for q in mp:
+		if String(q.get("figure", "")) != "mastery":
+			m_ok = false
+	_check(m_ok, "simulate mastery: questions from mastery pool")
+	# No timer/points/progress contribution (behavioral contract; screen is untimed)
+	SaveService.reset_for_testing()
+	SaveService.set_identity("Explorer", "aivan", "solo")
+	Flow.set_session(1)
+	var before_pts := SaveService.points()
+	var before_cleared := SaveService.total_correct()
+	SaveService.mark_simulated("simile_1")
+	_check(SaveService.points() == before_pts and SaveService.total_correct() == before_cleared,
+		"simulate marking/completion awards no points and clears no PLAY progress")
+	_check(SaveService.session_simulated("simile_1"), "simulate records practice session")
+
 ## ------------------------------------------------------------- save integrity
 func _save_integrity() -> void:
 	_reset()
@@ -273,8 +329,8 @@ func _save_integrity() -> void:
 	_check(SaveService.is_cleared(String(q.get("question_id", ""))), "save persists cleared level")
 	_check(SaveService.session_learned("metaphor_1") and SaveService.session_explored("metaphor_1"), "save persists session flags")
 	_check(SaveService.ending_seen("metaphor_1"), "save persists ending_seen")
-	# schema present
-	_check(SaveService._cfg.get_value("meta", "schema", 0) == 2, "save schema is v2")
+	# schema present (v3: controlled crash-story legacy migration marker)
+	_check(SaveService._cfg.get_value("meta", "schema", 0) == 3, "save schema is v3")
 	# progress reset keeps identity
 	SaveService.set_identity("Ruby", "ruby", "solo")
 	SaveService.reset_progress_keep_identity()
@@ -282,11 +338,14 @@ func _save_integrity() -> void:
 
 ## ------------------------------------------------------------- endings (all 10)
 func _all_endings() -> void:
+	# New client flow: Session End -> modal transition (genuine figure complete) or WorldMap/Home.
+	# M4 clears only the current session's questions, so whole-figure mission completion
+	# does not occur for sessions 1-9 here; session 10 (mastery) completes mastery mission.
 	var expected_next := {
-		1: ["SessionHubScreen", "simile_2"], 2: ["SessionHubScreen", "simile_3"], 3: ["MissionMapScreen", "metaphor_1"],
-		4: ["SessionHubScreen", "metaphor_2"], 5: ["SessionHubScreen", "metaphor_3"], 6: ["MissionMapScreen", "personification_1"],
-		7: ["SessionHubScreen", "personification_2"], 8: ["SessionHubScreen", "personification_3"], 9: ["MasteryScreen", "mastery_1"],
-		10: ["FinaleScreen", ""],
+		1: "WorldMapScreen", 2: "WorldMapScreen", 3: "WorldMapScreen",
+		4: "WorldMapScreen", 5: "WorldMapScreen", 6: "WorldMapScreen",
+		7: "WorldMapScreen", 8: "WorldMapScreen", 9: "WorldMapScreen",
+		10: "HomeScreen", # mastery complete -> transition modal (confirmed) -> Home (preserves final_congrats destination)
 	}
 	for n in range(1, 11):
 		_reset()
@@ -301,19 +360,29 @@ func _all_endings() -> void:
 		var end_screen := await _goto("res://scenes/session_end/session_end.tscn", 0.35)
 		_check(end_screen != null and end_screen.name == "SessionEndScreen", "session %d ending screen loads" % n)
 		_check(SaveService.ending_seen(sid), "session %d ending marked seen" % n)
-		# label/title present
+		# label/title present (NextButton or FinishButton depending on flow)
 		var next_btn: Button = null
 		if end_screen:
 			next_btn = end_screen.find_child("NextButton", true, false) as Button
+			if next_btn == null:
+				next_btn = end_screen.find_child("FinishButton", true, false) as Button
 		_check(next_btn != null and next_btn.text != "", "session %d ending has next label" % n)
 		if next_btn:
 			next_btn.emit_signal("pressed")
 			await get_tree().create_timer(0.45).timeout
+		# Genuine figure-completion may show AdventureTransitionModal overlay on SessionEnd.
+		var modal := get_tree().current_scene.find_child("AdventureTransitionModal", true, false) if get_tree().current_scene else null
+		if modal:
+			var pbtn := modal.find_child("PrimaryButton", true, false) as Button
+			if pbtn:
+				pbtn.emit_signal("pressed")
+				await get_tree().create_timer(0.45).timeout
 		var dest := get_tree().current_scene
-		var expect: Array = expected_next[n]
-		_check(dest != null and dest.name == String(expect[0]),
-			"session %d routes to %s (got %s)" % [n, String(expect[0]), dest.name if dest else "none"])
-		# once-only replay: re-open play for this cleared session must not show ending again for answered item
+		var expect_name: String = expected_next[n]
+		_check(dest != null and dest.name == expect_name,
+			"session %d routes to %s (got %s)" % [n, expect_name, dest.name if dest else "none"])
+		# Replay safety: answering one challenge mid-session must not jump to Session End.
+		# (New flow: a fully completed gameplay run always shows Session End; partial replay continues.)
 		_reset()
 		for q in Content.session_questions(sess):
 			SaveService.complete_level(q, true, 2.5)
@@ -329,7 +398,7 @@ func _all_endings() -> void:
 				fb.emit_signal("pressed")
 				await get_tree().create_timer(0.4).timeout
 		_check(get_tree().current_scene == null or get_tree().current_scene.name != "SessionEndScreen",
-			"session %d ending does not replay when already seen" % n)
+			"session %d mid-replay answer does not jump to ending" % n)
 
 ## ------------------------------------------------------------- group flows
 func _group_flows() -> void:

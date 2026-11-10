@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1080" width="1920" height="1080">
+  <defs>
+    <linearGradient id="pg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2C8A6E"/><stop offset="0.45" stop-color="#3FA37C"/><stop offset="1" stop-color="#1B6753"/>
+    </linearGradient>
+    <linearGradient id="proad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#E4CE9C"/><stop offset="1" stop-color="#CFB27C"/>
+    </linearGradient>
+    <radialGradient id="psun" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#FFF6C9" stop-opacity="0.40"/><stop offset="1" stop-color="#FFF6C9" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="pvig" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#04231C" stop-opacity="0.55"/><stop offset="0.35" stop-color="#04231C" stop-opacity="0.08"/><stop offset="1" stop-color="#04231C" stop-opacity="0.5"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="1920" height="1080" fill="url(#pg)"/>
+  <ellipse cx="1320" cy="220" rx="680" ry="400" fill="url(#psun)"/>
+
+  <!-- terrain patches -->
+  <g opacity="0.4">
+    <ellipse cx="420" cy="800" rx="480" ry="250" fill="#4FB98D"/>
+    <ellipse cx="1420" cy="780" rx="520" ry="270" fill="#2C8A6E"/>
+    <ellipse cx="940" cy="300" rx="540" ry="240" fill="#4AAE84"/>
+  </g>
+
+  <!-- road -->
+  <path d="M-40 980 Q 300 900 520 860 Q 780 810 980 700 Q 1180 590 1380 560 Q 1600 530 1960 620"
+        stroke="url(#proad)" stroke-width="92" fill="none" stroke-linecap="round"/>
+  <path d="M-40 980 Q 300 900 520 860 Q 780 810 980 700 Q 1180 590 1380 560 Q 1600 530 1960 620"
+        stroke="#B89A67" stroke-width="14" fill="none" stroke-linecap="round" opacity="0.55" stroke-dasharray="2 30"/>
+
+  <!-- work site -->
+  <g transform="translate(1080 470)">
+    <ellipse cx="0" cy="40" rx="210" ry="90" fill="#1B4F3F" opacity="0.28"/>
+    <rect x="-150" y="-40" width="220" height="80" rx="10" fill="#D9D4C4" stroke="#6E6A5E" stroke-width="8"/>
+    <path d="M-150 -40 L -60 -96 L 60 -60 L 70 -40 Z" fill="#B9B3A3" stroke="#6E6A5E" stroke-width="8"/>
+    <path d="M-60 -96 L -14 -60 L 20 -70 Z" fill="#E8E4D6" opacity="0.9"/>
+    <g stroke="#F2B33C" stroke-width="14" stroke-linecap="round">
+      <line x1="-190" y1="70" x2="-120" y2="20"/><line x1="90" y1="72" x2="160" y2="20"/>
+    </g>
+    <g fill="#F2B33C"><circle cx="-190" cy="70" r="12"/><circle cx="160" cy="20" r="12"/></g>
+  </g>
+
+  <!-- tools / crates -->
+  <g transform="translate(760 760)">
+    <rect x="-46" y="-46" width="92" height="92" rx="8" fill="#B7793C" stroke="#7A4A21" stroke-width="6"/>
+    <path d="M-46 -14 H46 M-46 16 H46" stroke="#7A4A21" stroke-width="6"/>
+  </g>
+  <g transform="translate(1450 820)">
+    <rect x="-40" y="-40" width="80" height="80" rx="8" fill="#C98A4A" stroke="#7A4A21" stroke-width="6"/>
+    <path d="M-40 0 H40" stroke="#7A4A21" stroke-width="6"/>
+  </g>
+
+  <!-- canopy -->
+  <g fill="#0B4A38" opacity="0.5">
+    <circle cx="130" cy="230" r="112"/><circle cx="350" cy="140" r="96"/><circle cx="560" cy="240" r="118"/>
+    <circle cx="1650" cy="180" r="110"/><circle cx="1840" cy="110" r="92"/>
+  </g>
+  <g fill="#2C9B72">
+    <circle cx="120" cy="210" r="88"/><circle cx="340" cy="122" r="76"/><circle cx="550" cy="222" r="96"/>
+    <circle cx="1640" cy="164" r="90"/><circle cx="1832" cy="94" r="74"/>
+  </g>
+  <g fill="#4CC19A" opacity="0.9">
+    <circle cx="160" cy="190" r="46"/><circle cx="380" cy="104" r="40"/><circle cx="590" cy="202" r="48"/>
+    <circle cx="1680" cy="144" r="44"/>
+  </g>
+
+  <!-- foreground --> 
+  <g fill="#0B4A2E">
+    <path d="M0 1080 L0 900 Q160 840 300 920 L300 1080 Z"/>
+    <path d="M1920 1080 L1920 900 Q1760 840 1620 930 L1620 1080 Z"/>
+  </g>
+
+  <rect width="1920" height="1080" fill="url(#pvig)"/>
+</svg>

@@ -16,3 +16,4 @@ func _ready() -> void:
 	theme.default_font = body_font
 	theme.default_font_size = 24
 	get_tree().root.theme = theme
+	UIKit.apply_settings()

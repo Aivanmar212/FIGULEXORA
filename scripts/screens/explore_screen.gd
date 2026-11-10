@@ -43,6 +43,7 @@ func _ready() -> void:
 	move_child(d, 0)
 	add_scrim(0.58)
 	AudioManager.play_open()
+	AudioManager.play_context("adventure")
 	_build_shell()
 	_refresh()
 
@@ -59,29 +60,52 @@ func _build_shell() -> void:
 	column.add_theme_constant_override("separation", 6)
 	margin.add_child(column)
 
+	var header := PanelContainer.new()
+	var hst := UIKit.style_glass(UIKit.RADIUS_MD, Color(0.03, 0.09, 0.20), 0.82)
+	hst.content_margin_left = 14
+	hst.content_margin_right = 14
+	hst.content_margin_top = 8
+	hst.content_margin_bottom = 8
+	header.add_theme_stylebox_override("panel", hst)
+	column.add_child(header)
 	var top := HBoxContainer.new()
-	top.add_theme_constant_override("separation", 12)
-	column.add_child(top)
-	var back := UIKit.make_medallion("‹", UIKit.WOOD_LIGHT, 74.0)
+	top.add_theme_constant_override("separation", 16)
+	header.add_child(top)
+	var back := UIKit.make_medallion("‹", UIKit.NAVY_DEEP, 74.0)
 	back.name = "BackButton"
-	back.add_theme_font_size_override("font_size", 50)
-	back.pressed.connect(func(): AudioManager.play_close(); change_scene("res://scenes/session_hub/session_hub.tscn"))
+	back.add_theme_font_size_override("font_size", 48)
+	back.pressed.connect(func():
+		AudioManager.play_close()
+		var target := Flow.return_scene if Flow.return_scene != "" else "res://scenes/session_hub/session_hub.tscn"
+		Flow.return_scene = ""
+		change_scene(target))
 	top.add_child(back)
-	var sign := UIKit.make_wood_sign("EXPLORE · SESSION %d" % int(_sess.get("number", 1)), String(_ex.get("title", "")), 34)
-	sign.custom_minimum_size = Vector2(700, 0)
-	top.add_child(sign)
-	top.add_child(UIKit.make_spacer_h())
-	_progress_chip = UIKit.make_chip("0 / 0", UIKit.GOLD, 22)
+	var titles := VBoxContainer.new()
+	titles.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	titles.alignment = BoxContainer.ALIGNMENT_CENTER
+	titles.add_theme_constant_override("separation", -4)
+	top.add_child(titles)
+	var title := UIKit.make_display("EXPLORE · SESSION %d" % int(_sess.get("number", 1)), 32, UIKit.WHITE, HORIZONTAL_ALIGNMENT_LEFT)
+	title.add_theme_color_override("font_outline_color", Color(0.02, 0.06, 0.14, 0.45))
+	title.add_theme_constant_override("outline_size", 6)
+	titles.add_child(title)
+	titles.add_child(UIKit.make_label(String(_ex.get("title", "")), 18, Color(1, 1, 1, 0.80), HORIZONTAL_ALIGNMENT_LEFT))
+	_progress_chip = UIKit.make_stat_chip_dark("0 / 0", UIKit.YELLOW, 20)
 	top.add_child(_progress_chip)
 	var hint_btn := UIKit.make_medallion("?", UIKit.SKY, 70.0)
 	hint_btn.name = "HintButton"
 	hint_btn.pressed.connect(func(): AudioManager.play_click(); show_toast(String(_ex.get("hint", "Look closely, Explorer!")), UIKit.SKY, 4.0))
 	top.add_child(hint_btn)
 
-	var instruction := UIKit.wrap_label(String(_ex.get("instruction", "")), 22, Color("#FFF3D6"))
-	instruction.add_theme_color_override("font_outline_color", Color("#2A2418"))
-	instruction.add_theme_constant_override("outline_size", 3)
-	column.add_child(instruction)
+	var instruction_panel := PanelContainer.new()
+	var ist := UIKit.style_glass(UIKit.RADIUS_MD, Color(0.03, 0.09, 0.20), 0.74)
+	ist.content_margin_left = 20
+	ist.content_margin_right = 20
+	ist.content_margin_top = 8
+	ist.content_margin_bottom = 8
+	instruction_panel.add_theme_stylebox_override("panel", ist)
+	instruction_panel.add_child(UIKit.wrap_label(String(_ex.get("instruction", "")), 20, UIKit.WHITE))
+	column.add_child(instruction_panel)
 
 	var scroll := ScrollContainer.new()
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -154,28 +178,26 @@ func _maybe_complete() -> void:
 		return
 	_finished = true
 	AudioManager.play_complete()
-	var panel := UIKit.make_parchment()
-	panel.set_anchors_preset(Control.PRESET_CENTER)
-	panel.offset_left = -440
-	panel.offset_right = 440
-	panel.offset_top = -210
-	panel.offset_bottom = 210
-	panel.name = "ExploreComplete"
-	var dim := ColorRect.new()
-	dim.color = Color(0, 0, 0, 0.55)
-	dim.set_anchors_preset(Control.PRESET_FULL_RECT)
+	# Unified dialog recipe: STOP dim + cream panel + entrance pop.
+	var dim := UIKit.make_dialog_dim(Color(0, 0, 0, 0.60))
 	dim.name = "ExploreCompleteDim"
 	add_child(dim)
-	add_child(panel)
+	var center := UIKit.make_dialog_center()
+	add_child(center)
+	var panel := UIKit.make_dialog_panel(minf(840.0, get_viewport_rect().size.x - 120.0), UIKit.RADIUS_LG)
+	panel.name = "ExploreComplete"
+	center.add_child(panel)
+	UIKit.animate_modal_enter(panel)
 	var box := VBoxContainer.new()
 	box.alignment = BoxContainer.ALIGNMENT_CENTER
 	box.add_theme_constant_override("separation", 14)
 	panel.add_child(box)
-	box.add_child(UIKit.make_label("EXPLORATION COMPLETE!", 40, UIKit.JUNGLE))
-	box.add_child(UIKit.wrap_label("You found every figure of speech in this scene. The survivors are one step closer to home.", 24, UIKit.INK))
-	var finish := UIKit.make_button("BACK TO SESSION HUB", "green", 28)
+	box.add_child(UIKit.make_label("EXPLORATION COMPLETE!", 38, UIKit.JUNGLE))
+	box.add_child(UIKit.make_divider(Color("#EDF2F9"), 2))
+	box.add_child(UIKit.wrap_label("You found every figure of speech in this scene. The survivors are one step closer to home.", 23, UIKit.INK))
+	var finish := UIKit.make_button("BACK TO SESSION HUB", "green", 26)
 	finish.name = "FinishExploreButton"
-	finish.custom_minimum_size = Vector2(420, 92)
+	finish.custom_minimum_size = Vector2(400, 92)
 	finish.pressed.connect(func():
 		AudioManager.play_select()
 		SaveService.mark_explored(String(_sess.get("id", "")))
@@ -188,12 +210,14 @@ func _refresh_hotspot(classify: bool) -> void:
 	cols.add_theme_constant_override("separation", 18)
 	_content.add_child(cols)
 
-	var left := UIKit.make_parchment()
-	left.custom_minimum_size = Vector2(600, 0)
+	var left := UIKit.make_game_card(UIKit.SKY, UIKit.RADIUS_LG)
+	left.custom_minimum_size = Vector2(320, 0)
+	left.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	left.size_flags_stretch_ratio = 0.95
 	var grid := GridContainer.new()
 	grid.columns = 2
-	grid.add_theme_constant_override("h_separation", 10)
-	grid.add_theme_constant_override("v_separation", 10)
+	grid.add_theme_constant_override("h_separation", 12)
+	grid.add_theme_constant_override("v_separation", 12)
 	left.add_child(grid)
 	for item in _items:
 		var id := String(item.get("id", ""))
@@ -201,7 +225,8 @@ func _refresh_hotspot(classify: bool) -> void:
 		var b := Button.new()
 		b.text = ("★ " if done else "• ") + String(item.get("label", id))
 		b.name = "Item_" + id
-		b.custom_minimum_size = Vector2(270, 92)
+		b.custom_minimum_size = Vector2(270, 96)
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		b.add_theme_font_size_override("font_size", 26)
 		UIKit.apply_font(b, true)
 		b.add_theme_stylebox_override("normal", UIKit.style_primary("green" if done else ("blue" if id == _selected_id else "gold")))
@@ -217,11 +242,11 @@ func _refresh_hotspot(classify: bool) -> void:
 		grid.add_child(b)
 	cols.add_child(left)
 
-	var right := UIKit.make_parchment()
+	var right := UIKit.make_game_card(UIKit.YELLOW, UIKit.RADIUS_LG)
 	right.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	var box := VBoxContainer.new()
-	box.add_theme_constant_override("separation", 10)
-	right.add_child(box)
+	right.size_flags_stretch_ratio = 1.1
+	var box := VBoxContainer.new(); right.add_child(box)
+	box.add_theme_constant_override("separation", 12)
 	cols.add_child(right)
 	var item := _selected_item()
 	if item.is_empty():
@@ -233,11 +258,11 @@ func _refresh_hotspot(classify: bool) -> void:
 	if classify:
 		box.add_child(UIKit.make_label("STEP 1 — Is it a simile or a metaphor?", 22, UIKit.WOOD_MID, HORIZONTAL_ALIGNMENT_LEFT))
 		var type_row := HBoxContainer.new()
-		type_row.add_theme_constant_override("separation", 10)
+		type_row.add_theme_constant_override("separation", 12)
 		for option in ["simile", "metaphor"]:
 			var tb := Button.new()
 			tb.text = option.to_upper()
-			tb.custom_minimum_size = Vector2(180, 62)
+			tb.custom_minimum_size = Vector2(180, 88)
 			tb.add_theme_font_size_override("font_size", 24)
 			UIKit.apply_font(tb, true)
 			tb.add_theme_stylebox_override("normal", UIKit.style_primary("green" if _picked_type == option else "blue"))
@@ -250,11 +275,11 @@ func _refresh_hotspot(classify: bool) -> void:
 	else:
 		box.add_child(UIKit.make_label("STEP 1 — Which signal word joins the comparison?", 22, UIKit.WOOD_MID, HORIZONTAL_ALIGNMENT_LEFT))
 		var sig_row := HBoxContainer.new()
-		sig_row.add_theme_constant_override("separation", 10)
+		sig_row.add_theme_constant_override("separation", 12)
 		for option in ["like", "as"]:
 			var sb := Button.new()
 			sb.text = option.to_upper()
-			sb.custom_minimum_size = Vector2(150, 60)
+			sb.custom_minimum_size = Vector2(150, 88)
 			sb.add_theme_font_size_override("font_size", 26)
 			UIKit.apply_font(sb, true)
 			sb.add_theme_stylebox_override("normal", UIKit.style_primary("green" if _picked_signal == option else "blue"))
@@ -266,13 +291,13 @@ func _refresh_hotspot(classify: bool) -> void:
 		box.add_child(sig_row)
 	box.add_child(UIKit.make_label("STEP 2 — Tap the two things being compared.", 22, UIKit.WOOD_MID, HORIZONTAL_ALIGNMENT_LEFT))
 	var chip_row := HBoxContainer.new()
-	chip_row.add_theme_constant_override("separation", 10)
+	chip_row.add_theme_constant_override("separation", 12)
 	for chip_text in item.get("chips", []):
 		var ctext := String(chip_text)
 		var cb := Button.new()
 		cb.text = ctext
-		cb.custom_minimum_size = Vector2(170, 58)
-		cb.add_theme_font_size_override("font_size", 21)
+		cb.custom_minimum_size = Vector2(170, 88)
+		cb.add_theme_font_size_override("font_size", 22)
 		UIKit.apply_font(cb, false)
 		cb.add_theme_stylebox_override("normal", UIKit.style_primary("green" if _picked_things.has(ctext) else "gold"))
 		cb.pressed.connect(func():
@@ -286,7 +311,7 @@ func _refresh_hotspot(classify: bool) -> void:
 	box.add_child(chip_row)
 	var check := UIKit.make_button("CHECK", "orange", 26)
 	check.name = "CheckHotspot"
-	check.custom_minimum_size = Vector2(260, 76)
+	check.custom_minimum_size = Vector2(260, 88)
 	check.pressed.connect(func(): _check_hotspot(classify))
 	box.add_child(check)
 
@@ -328,19 +353,22 @@ func _refresh_personification() -> void:
 	var cols := HBoxContainer.new()
 	cols.add_theme_constant_override("separation", 18)
 	_content.add_child(cols)
-	var left := UIKit.make_parchment()
-	left.custom_minimum_size = Vector2(600, 0)
+	var left := UIKit.make_game_card(UIKit.SKY, UIKit.RADIUS_LG)
+	left.custom_minimum_size = Vector2(320, 0)
+	left.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	left.size_flags_stretch_ratio = 0.95
 	var grid := GridContainer.new()
 	grid.columns = 2
-	grid.add_theme_constant_override("h_separation", 10)
-	grid.add_theme_constant_override("v_separation", 10)
+	grid.add_theme_constant_override("h_separation", 12)
+	grid.add_theme_constant_override("v_separation", 12)
 	left.add_child(grid)
 	for item in _items:
 		var id := String(item.get("id", ""))
 		var done := _done.has(id)
 		var b := Button.new()
 		b.text = ("★ " if done else "• ") + String(item.get("label", id))
-		b.custom_minimum_size = Vector2(270, 92)
+		b.custom_minimum_size = Vector2(270, 96)
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		b.add_theme_font_size_override("font_size", 26)
 		UIKit.apply_font(b, true)
 		b.add_theme_stylebox_override("normal", UIKit.style_primary("green" if done else ("blue" if id == _selected_id else "gold")))
@@ -354,11 +382,11 @@ func _refresh_personification() -> void:
 		grid.add_child(b)
 	cols.add_child(left)
 
-	var right := UIKit.make_parchment()
+	var right := UIKit.make_game_card(UIKit.YELLOW, UIKit.RADIUS_LG)
 	right.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	var box := VBoxContainer.new()
-	box.add_theme_constant_override("separation", 10)
-	right.add_child(box)
+	right.size_flags_stretch_ratio = 1.1
+	var box := VBoxContainer.new(); right.add_child(box)
+	box.add_theme_constant_override("separation", 12)
 	cols.add_child(right)
 	var item := _selected_item()
 	if item.is_empty():
@@ -369,13 +397,13 @@ func _refresh_personification() -> void:
 	box.add_child(UIKit.wrap_label("“%s”" % String(item.get("sentence", "")), 30, UIKit.INK, HORIZONTAL_ALIGNMENT_LEFT))
 	box.add_child(UIKit.make_label("STEP 1 — Tap the human action.", 22, UIKit.WOOD_MID, HORIZONTAL_ALIGNMENT_LEFT))
 	var actions := HBoxContainer.new()
-	actions.add_theme_constant_override("separation", 10)
+	actions.add_theme_constant_override("separation", 12)
 	for option in item.get("options", []):
 		var otext := String(option)
 		var ob := Button.new()
 		ob.text = otext
-		ob.custom_minimum_size = Vector2(180, 60)
-		ob.add_theme_font_size_override("font_size", 23)
+		ob.custom_minimum_size = Vector2(180, 88)
+		ob.add_theme_font_size_override("font_size", 22)
 		UIKit.apply_font(ob, false)
 		ob.add_theme_stylebox_override("normal", UIKit.style_primary("green" if _picked_action == otext else "blue"))
 		ob.pressed.connect(func():
@@ -386,13 +414,13 @@ func _refresh_personification() -> void:
 	box.add_child(actions)
 	box.add_child(UIKit.make_label("STEP 2 — Tap the non-human thing that is given the action.", 22, UIKit.WOOD_MID, HORIZONTAL_ALIGNMENT_LEFT))
 	var things := HBoxContainer.new()
-	things.add_theme_constant_override("separation", 10)
+	things.add_theme_constant_override("separation", 12)
 	for candidate in _thing_candidates(item):
 		var ctext := String(candidate)
 		var cb := Button.new()
 		cb.text = ctext
-		cb.custom_minimum_size = Vector2(190, 58)
-		cb.add_theme_font_size_override("font_size", 21)
+		cb.custom_minimum_size = Vector2(190, 88)
+		cb.add_theme_font_size_override("font_size", 22)
 		UIKit.apply_font(cb, false)
 		cb.add_theme_stylebox_override("normal", UIKit.style_primary("green" if _picked_thing == ctext else "gold"))
 		cb.pressed.connect(func():
@@ -402,7 +430,7 @@ func _refresh_personification() -> void:
 		things.add_child(cb)
 	box.add_child(things)
 	var check := UIKit.make_button("CHECK", "orange", 26)
-	check.custom_minimum_size = Vector2(260, 76)
+	check.custom_minimum_size = Vector2(260, 88)
 	check.pressed.connect(_check_personification)
 	box.add_child(check)
 
@@ -444,20 +472,18 @@ func _refresh_match() -> void:
 	var cols := HBoxContainer.new()
 	cols.add_theme_constant_override("separation", 26)
 	_content.add_child(cols)
-	var left := UIKit.make_parchment()
-	left.custom_minimum_size = Vector2(760, 0)
+	var left := UIKit.make_game_card(UIKit.SKY, UIKit.RADIUS_LG)
+	left.custom_minimum_size = Vector2(320, 0)
 	left.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	var lbox := VBoxContainer.new()
-	lbox.add_theme_constant_override("separation", 8)
-	left.add_child(lbox)
+	var lbox := VBoxContainer.new(); left.add_child(lbox)
+	lbox.add_theme_constant_override("separation", 10)
 	lbox.add_child(UIKit.make_label("SENTENCE", 22, UIKit.WOOD_MID))
 	cols.add_child(left)
-	var right := UIKit.make_parchment()
-	right.custom_minimum_size = Vector2(760, 0)
+	var right := UIKit.make_game_card(UIKit.YELLOW, UIKit.RADIUS_LG)
+	right.custom_minimum_size = Vector2(320, 0)
 	right.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	var rbox := VBoxContainer.new()
+	var rbox: VBoxContainer = right.get_node("ContentBody")
 	rbox.add_theme_constant_override("separation", 8)
-	right.add_child(rbox)
 	rbox.add_child(UIKit.make_label("MEANING", 22, UIKit.WOOD_MID))
 	cols.add_child(right)
 	var meanings: Array = []
@@ -469,7 +495,8 @@ func _refresh_match() -> void:
 		var done := _done.has(statement)
 		var sb := Button.new()
 		sb.text = statement
-		sb.custom_minimum_size = Vector2(0, 74)
+		sb.custom_minimum_size = Vector2(0, 88)
+		sb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		sb.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		sb.add_theme_font_size_override("font_size", 23)
 		UIKit.apply_font(sb, false)
@@ -486,7 +513,8 @@ func _refresh_match() -> void:
 		var done := _done.has(owner)
 		var mb := Button.new()
 		mb.text = mtext
-		mb.custom_minimum_size = Vector2(0, 74)
+		mb.custom_minimum_size = Vector2(0, 88)
+		mb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		mb.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		mb.add_theme_font_size_override("font_size", 23)
 		UIKit.apply_font(mb, false)
@@ -552,8 +580,9 @@ func _refresh_passage() -> void:
 		var opened := _opened.has(text)
 		var b := Button.new()
 		b.text = ("✓ " if opened else "") + text
-		b.custom_minimum_size = Vector2(0, 64)
-		b.add_theme_font_size_override("font_size", 21)
+		b.custom_minimum_size = Vector2(0, 88)
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		b.add_theme_font_size_override("font_size", 22)
 		UIKit.apply_font(b, false)
 		b.add_theme_stylebox_override("normal", UIKit.style_primary("green" if opened else "gold"))
 		b.pressed.connect(func(): _open_expression(expr))
@@ -582,8 +611,8 @@ func _refresh_passage() -> void:
 				for option in [figure_label, "LITERAL"]:
 					var ob := Button.new()
 					ob.text = option
-					ob.custom_minimum_size = Vector2(180, 58)
-					ob.add_theme_font_size_override("font_size", 20)
+					ob.custom_minimum_size = Vector2(180, 88)
+					ob.add_theme_font_size_override("font_size", 22)
 					UIKit.apply_font(ob, true)
 					ob.add_theme_stylebox_override("normal", UIKit.style_primary("blue"))
 					ob.pressed.connect(func(): _check_classify(key, entry, option))
@@ -598,31 +627,29 @@ func _open_expression(expr: Dictionary) -> void:
 	var text := String(expr.get("text", ""))
 	_opened[text] = true
 	var overlay := Control.new()
-	overlay.set_anchors_preset(Control.PRESET_FULL_RECT)
 	overlay.name = "ExpressionPanel"
-	var dim := ColorRect.new()
-	dim.color = Color(0, 0, 0, 0.6)
-	dim.set_anchors_preset(Control.PRESET_FULL_RECT)
-	overlay.add_child(dim)
-	var panel := UIKit.make_parchment()
-	panel.set_anchors_preset(Control.PRESET_CENTER)
-	panel.offset_left = -460
-	panel.offset_right = 460
-	panel.offset_top = -260
-	panel.offset_bottom = 260
-	overlay.add_child(panel)
+	overlay.set_anchors_preset(Control.PRESET_FULL_RECT)
+	overlay.mouse_filter = Control.MOUSE_FILTER_STOP
+	overlay.add_child(UIKit.make_dialog_dim(Color(0, 0, 0, 0.60)))
+	var center := UIKit.make_dialog_center()
+	overlay.add_child(center)
+	var panel := UIKit.make_dialog_panel(minf(880.0, get_viewport_rect().size.x - 120.0), UIKit.RADIUS_LG)
+	center.add_child(panel)
+	UIKit.animate_modal_enter(panel)
 	var box := VBoxContainer.new()
 	box.add_theme_constant_override("separation", 10)
 	panel.add_child(box)
 	box.add_child(UIKit.make_label("THREE-STEP ANALYSIS", 30, UIKit.NAVY))
+	box.add_child(UIKit.make_divider(Color("#EDF2F9"), 2))
 	box.add_child(UIKit.wrap_label("“%s”" % text, 30, UIKit.INK))
-	box.add_child(UIKit.make_label("THINGS COMPARED", 20, UIKit.WOOD_MID, HORIZONTAL_ALIGNMENT_LEFT))
-	box.add_child(UIKit.wrap_label(String(expr.get("things", "")), 24, UIKit.INK))
-	box.add_child(UIKit.make_label("SHARED QUALITY", 20, UIKit.WOOD_MID, HORIZONTAL_ALIGNMENT_LEFT))
-	box.add_child(UIKit.wrap_label(String(expr.get("quality", "")), 24, UIKit.INK))
-	box.add_child(UIKit.make_label("WHAT IT MEANS", 20, UIKit.WOOD_MID, HORIZONTAL_ALIGNMENT_LEFT))
-	box.add_child(UIKit.wrap_label(String(expr.get("meaning", "")), 24, UIKit.INK))
-	var close := UIKit.make_button("GOT IT!", "green", 28)
+	box.add_child(UIKit.make_label("THINGS COMPARED", 19, UIKit.MUTED, HORIZONTAL_ALIGNMENT_LEFT))
+	box.add_child(UIKit.wrap_label(String(expr.get("things", "")), 23, UIKit.INK))
+	box.add_child(UIKit.make_label("SHARED QUALITY", 19, UIKit.MUTED, HORIZONTAL_ALIGNMENT_LEFT))
+	box.add_child(UIKit.wrap_label(String(expr.get("quality", "")), 23, UIKit.INK))
+	box.add_child(UIKit.make_label("WHAT IT MEANS", 19, UIKit.MUTED, HORIZONTAL_ALIGNMENT_LEFT))
+	box.add_child(UIKit.wrap_label(String(expr.get("meaning", "")), 23, UIKit.INK))
+	var close := UIKit.make_button("GOT IT!", "green", 26)
+	close.custom_minimum_size = Vector2(280, 84)
 	close.pressed.connect(func(): AudioManager.play_close(); overlay.queue_free(); _refresh())
 	box.add_child(close)
 	add_child(overlay)
@@ -668,7 +695,7 @@ func _refresh_sort() -> void:
 		for figure in ["simile", "metaphor", "personification"]:
 			var b := Button.new()
 			b.text = Content.figure_title(figure)
-			b.custom_minimum_size = Vector2(280, 82)
+			b.custom_minimum_size = Vector2(280, 88)
 			b.add_theme_font_size_override("font_size", 24)
 			UIKit.apply_font(b, true)
 			var accent := Content.figure_color(figure)
@@ -690,8 +717,8 @@ func _refresh_sort() -> void:
 		for clue in ["like/as", "is", "human action"]:
 			var cb := Button.new()
 			cb.text = clue
-			cb.custom_minimum_size = Vector2(240, 78)
-			cb.add_theme_font_size_override("font_size", 23)
+			cb.custom_minimum_size = Vector2(240, 88)
+			cb.add_theme_font_size_override("font_size", 22)
 			UIKit.apply_font(cb, true)
 			cb.add_theme_stylebox_override("normal", UIKit.style_primary("gold"))
 			cb.add_theme_stylebox_override("hover", UIKit.style_primary("gold"))

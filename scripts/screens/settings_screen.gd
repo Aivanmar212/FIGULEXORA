@@ -1,247 +1,217 @@
 class_name SettingsScreen
 extends FigulexoraScreen
-## Settings — client rows (PDF p2) + ratified decisions:
-##   MUSIC (on/off + volume), SOUND FX (on/off + volume), HOT STYLE (Default/Colored),
-##   FONT SIZE (3 steps), EDT CATEGORY LEVEL (per-category levels viewer),
-##   ADVENTURER RANK (Safe/Beginner/Intermediate/Mastery — cosmetic title only).
-## All settings persist immediately via SaveService and apply to audio buses.
-
-var _rows: Dictionary = {}
+## Settings (2D): Native game menu — grouped AUDIO / DISPLAY / GAMEPLAY / NOTIFICATIONS.
+## Uses premium toggle switches + compact sliders. Persists via SaveService (all keys preserved).
 
 func _ready() -> void:
 	super()
 	add_backdrop("res://assets/art/backgrounds/bg_home.svg")
-	add_scrim(0.45)
+	add_scrim(0.40)
 	AudioManager.play_open()
-	var m := safe_margins()
+	AudioManager.play_context("menu")
+	var content := build_page("SETTINGS", "Make the adventure yours", _on_back, _on_back)
 
-	var margin := MarginContainer.new()
-	margin.set_anchors_preset(Control.PRESET_FULL_RECT)
-	margin.add_theme_constant_override("margin_left", m.left + 32)
-	margin.add_theme_constant_override("margin_right", m.right + 32)
-	margin.add_theme_constant_override("margin_top", m.top + 16)
-	margin.add_theme_constant_override("margin_bottom", m.bottom + 16)
-	add_child(margin)
-	var column := VBoxContainer.new()
-	column.add_theme_constant_override("separation", 8)
-	margin.add_child(column)
-
-	# top bar: title + X
-	var top := HBoxContainer.new()
-	column.add_child(top)
-	top.add_child(UIKit.make_label("SETTINGS", 54, UIKit.GOLD, HORIZONTAL_ALIGNMENT_LEFT))
-	var spacer := Control.new()
-	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	top.add_child(spacer)
-	var close_btn := UIKit.make_medallion("✕", UIKit.RED, 96.0)
-	close_btn.name = "CloseButton"
-	close_btn.pressed.connect(func(): AudioManager.play_close(); change_scene("res://scenes/home/home.tscn"))
-	top.add_child(close_btn)
-
-	# panel
-	var panel := UIKit.make_parchment()
-	panel.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	column.add_child(panel)
+	var scroll := ScrollContainer.new()
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	content.add_child(scroll)
 	var list := VBoxContainer.new()
-	list.add_theme_constant_override("separation", 10)
-	panel.add_child(list)
+	list.add_theme_constant_override("separation", 18)
+	list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	scroll.add_child(list)
 
-	list.add_child(_toggle_row("MUSIC", "Music and adventure ambience.", "music_on", UIKit.SKY))
-	list.add_child(_volume_row("Music volume", "music_vol", UIKit.SKY))
-	list.add_child(_toggle_row("SOUND FX", "Buttons, correct/wrong chimes, fanfares.", "sfx_on", UIKit.JUNGLE))
-	list.add_child(_volume_row("Sound FX volume", "sfx_vol", UIKit.JUNGLE))
-	list.add_child(_hot_style_row())
-	list.add_child(_font_size_row())
-	list.add_child(_category_levels_row())
+	# ---- AUDIO ----
+	list.add_child(UIKit.make_section_header("AUDIO  🔊", UIKit.YELLOW))
+	list.add_child(_sfx_toggle_row())
+	list.add_child(_music_toggle_row())
+	list.add_child(_sfx_volume_row())
+	list.add_child(_music_volume_row())
+
+	# ---- DISPLAY ----
+	list.add_child(UIKit.make_section_header("DISPLAY  ✦", UIKit.SKY))
+	list.add_child(_theme_row())
+	list.add_child(_font_slider_row())
+
+	# ---- GAMEPLAY ----
+	list.add_child(UIKit.make_section_header("GAMEPLAY  🎯", UIKit.JUNGLE))
+	list.add_child(_category_level_row())
+
+	# ---- NOTIFICATIONS ----
+	list.add_child(UIKit.make_section_header("NOTIFICATIONS  🔔", UIKit.PINK))
+	list.add_child(_push_toggle_row())
+
+	# Rank footer (cosmetic only, preserved from SaveService)
 	list.add_child(_rank_row())
+	list.add_child(UIKit.make_label("Settings save automatically. No account or internet needed.", 16, Color(1, 1, 1, 0.65), HORIZONTAL_ALIGNMENT_CENTER))
+	# Ensure scroll starts at the top so the AUDIO header is fully visible on open.
+	scroll.scroll_vertical = 0
+	scroll.scroll_horizontal = 0
 
-	# footer hint
-	var foot := UIKit.make_label("Progress saves on this device. No account, no internet.", 19, Color("#DFF3FF", 0.75))
-	column.add_child(foot)
+func _on_back() -> void:
+	AudioManager.play_close()
+	var target := Flow.return_scene if Flow.return_scene != "" else "res://scenes/home/home.tscn"
+	Flow.return_scene = ""
+	change_scene(target)
 
-func _row_base(title: String, caption: String) -> HBoxContainer:
+func _row(title: String, caption: String) -> HBoxContainer:
+	var card := UIKit.make_game_card(Color("transparent"), UIKit.RADIUS_MD)
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 18)
+	card.add_child(row)
 	var box := VBoxContainer.new()
 	box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	box.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	box.add_theme_constant_override("separation", 0)
+	box.alignment = BoxContainer.ALIGNMENT_CENTER
+	box.add_theme_constant_override("separation", 2)
 	row.add_child(box)
-	var t := UIKit.make_label(title, 30, UIKit.NAVY, HORIZONTAL_ALIGNMENT_LEFT)
-	box.add_child(t)
-	var c := UIKit.make_label(caption, 18, UIKit.INK, HORIZONTAL_ALIGNMENT_LEFT)
-	c.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	box.add_child(c)
+	box.add_child(UIKit.make_display(title, 26, UIKit.NAVY, HORIZONTAL_ALIGNMENT_LEFT))
+	box.add_child(UIKit.wrap_label(caption, 18, UIKit.MUTED))
+	row.set_meta("card", card)
 	return row
 
-func _toggle(on: bool) -> Button:
-	var b := Button.new()
-	b.custom_minimum_size = Vector2(170, 84)
-	b.toggle_mode = true
-	b.button_pressed = on
-	var style := StyleBoxFlat.new()
-	style.set_corner_radius_all(999)
-	style.set_border_width_all(4)
-	style.border_color = UIKit.WOOD_DARK
-	style.content_margin_left = 18
-	style.content_margin_right = 18
-	b.add_theme_stylebox_override("normal", _toggle_style(true))
-	b.add_theme_stylebox_override("pressed", _toggle_style(true))
-	b.add_theme_stylebox_override("hover", _toggle_style(true))
-	b.text = "ON" if on else "OFF"
-	return b
+func _toggle_control(on: bool, name_hint: String) -> Button:
+	# Game toggle — blue pill ON, grey pill OFF; 160×72 thumb-safe.
+	var btn := UIKit.make_toggle(on, UIKit.BLUE)
+	btn.name = name_hint
+	btn.custom_minimum_size = Vector2(160, 72)
+	return btn
 
-func _toggle_style(enabled: bool) -> StyleBoxFlat:
-	var s := StyleBoxFlat.new()
-	s.set_corner_radius_all(999)
-	s.set_border_width_all(4)
-	s.border_color = UIKit.WOOD_DARK
-	s.bg_color = UIKit.JUNGLE if enabled else Color("#B8B8B0")
-	s.content_margin_left = 10
-	s.content_margin_right = 10
-	return s
-
-func _refresh_toggle(button: Button, on: bool) -> void:
-	button.text = "ON" if on else "OFF"
-	button.add_theme_stylebox_override("normal", _toggle_style(on))
-	button.add_theme_stylebox_override("pressed", _toggle_style(on))
-
-func _toggle_row(title: String, caption: String, key: String, _accent: Color) -> HBoxContainer:
-	var row := _row_base(title, caption)
-	var toggle := Button.new()
-	var on := bool(SaveService.setting(key))
-	toggle.name = "Toggle_" + key
-	toggle.custom_minimum_size = Vector2(170, 84)
-	toggle.toggle_mode = true
-	toggle.button_pressed = on
-	toggle.text = "ON" if on else "OFF"
-	toggle.add_theme_font_size_override("font_size", 32)
-	toggle.add_theme_color_override("font_color", Color("#FFFDF2"))
-	toggle.add_theme_stylebox_override("normal", _toggle_style(on))
-	toggle.add_theme_stylebox_override("hover", _toggle_style(on))
-	toggle.add_theme_stylebox_override("pressed", _toggle_style(on))
-	toggle.toggled.connect(func(pressed: bool):
-		SaveService.set_setting(key, pressed)
-		AudioManager.play_click()
+func _sfx_toggle_row() -> Control:
+	var control := _toggle_control(SaveService.sfx_on(), "SoundButton")
+	control.pressed.connect(func():
+		var on := not SaveService.sfx_on()
+		SaveService.set_setting("sfx_on", on)
 		SaveService.apply_audio_settings()
-		_refresh_toggle(toggle, pressed))
-	row.add_child(toggle)
-	return row
+		UIKit.apply_settings()
+		UIKit.set_toggle_visual(control, on, UIKit.BLUE)
+		AudioManager.play_click())
+	return UIKit.make_settings_row(UIKit.ICON_SOUND, UIKit.BLUE, "SOUND EFFECTS", "Turn sound effects on or off.", control)
 
-func _volume_row(title: String, key: String, _accent: Color) -> HBoxContainer:
-	var row := _row_base(title.to_upper(), "Slide right for louder.")
-	var slider := HSlider.new()
-	slider.name = "Volume_" + key
+func _music_toggle_row() -> Control:
+	var control := _toggle_control(SaveService.music_on(), "MusicButton")
+	control.pressed.connect(func():
+		var on := not SaveService.music_on()
+		SaveService.set_setting("music_on", on)
+		SaveService.apply_audio_settings()
+		UIKit.set_toggle_visual(control, on, UIKit.PINK)
+		AudioManager.play_click())
+	return UIKit.make_settings_row(UIKit.ICON_MUSIC, UIKit.PINK, "MUSIC", "Background adventure music.", control)
+
+func _sfx_volume_row() -> Control:
+	var slider := UIKit.make_game_slider(UIKit.BLUE)
 	slider.min_value = 0.0
 	slider.max_value = 1.0
 	slider.step = 0.05
-	slider.value = float(SaveService.setting(key))
-	slider.custom_minimum_size = Vector2(360, 56)
-	slider.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	slider.value = float(SaveService.sfx_volume())
+	slider.name = "SfxVolumeSlider"
 	slider.value_changed.connect(func(v: float):
-		SaveService.set_setting(key, v)
+		SaveService.set_setting("sfx_vol", v)
 		SaveService.apply_audio_settings())
-	slider.drag_ended.connect(func(_value_changed: bool): AudioManager.play_click())
-	row.add_child(slider)
-	return row
+	slider.drag_ended.connect(func(_c: bool): AudioManager.play_click())
+	return UIKit.make_settings_row(UIKit.ICON_SOUND, UIKit.SKY, "SFX VOLUME", "Adjust sound effects volume.", slider)
 
-func _hot_style_row() -> HBoxContainer:
-	var row := _row_base("HOT STYLE", "Default = classic blue/yellow. Colored = category-accented panels.")
+func _music_volume_row() -> Control:
+	var slider := UIKit.make_game_slider(UIKit.PINK)
+	slider.min_value = 0.0
+	slider.max_value = 1.0
+	slider.step = 0.05
+	slider.value = float(SaveService.music_volume())
+	slider.name = "MusicVolumeSlider"
+	slider.value_changed.connect(func(v: float):
+		SaveService.set_setting("music_vol", v)
+		SaveService.apply_audio_settings())
+	slider.drag_ended.connect(func(_c: bool): AudioManager.play_click())
+	return UIKit.make_settings_row(UIKit.ICON_MUSIC, UIKit.PINK, "MUSIC VOLUME", "Adjust background music volume.", slider)
+
+func _theme_row() -> Control:
 	var current := SaveService.hot_style()
-	var button := UIKit.make_button("DEFAULT" if current == "default" else "COLORED", "blue", 28)
-	button.name = "HotStyleButton"
-	button.custom_minimum_size = Vector2(220, 84)
-	button.pressed.connect(func():
-		var new_style := "colored" if SaveService.hot_style() == "default" else "default"
-		SaveService.set_setting("hot_style", new_style)
-		button.text = "DEFAULT" if new_style == "default" else "COLORED"
+	var btn := UIKit.make_game_secondary("DEFAULT" if current == "default" else "COLORED", "", 22)
+	btn.name = "ThemeButton"
+	btn.custom_minimum_size = Vector2(220, 84)
+	btn.pressed.connect(func():
+		var n := "colored" if SaveService.hot_style() == "default" else "default"
+		SaveService.set_setting("hot_style", n)
+		UIKit.apply_settings()
+		btn.text = "DEFAULT" if n == "default" else "COLORED"
 		AudioManager.play_click())
-	row.add_child(button)
-	return row
+	return UIKit.make_settings_row("🎨", UIKit.ORANGE, "THEME", "Default or Colored style.", btn)
 
-func _font_size_row() -> HBoxContainer:
-	var row := _row_base("FONT SIZE", "Small · Normal · Large. Larger text for younger readers.")
-	var box := HBoxContainer.new()
-	box.add_theme_constant_override("separation", 8)
-	var labels := ["SMALL", "NORMAL", "LARGE"]
-	for step in range(3):
-		var b := Button.new()
-		b.name = "FontStep%d" % step
-		b.text = labels[step]
-		b.custom_minimum_size = Vector2(120, 84)
-		b.toggle_mode = true
-		b.button_pressed = SaveService.font_step() == step
-		b.add_theme_font_size_override("font_size", 22)
-		var proc := func(font_step: int):
-			return func():
-				SaveService.set_setting("font_step", font_step)
-				AudioManager.play_click()
-				for child in box.get_children():
-					if child is Button:
-						child.button_pressed = int(String(child.name).replace("FontStep", "")) == font_step
-		b.pressed.connect(proc.call(step))
-		box.add_child(b)
-	row.add_child(box)
-	return row
+func _font_slider_row() -> Control:
+	var slider := UIKit.make_game_slider(UIKit.JUNGLE)
+	slider.min_value = 0
+	slider.max_value = 2
+	slider.step = 1
+	slider.value = float(SaveService.font_step())
+	slider.name = "FontSizeSlider"
+	var value_lbl := UIKit.make_pill(_font_label(SaveService.font_step()), "collected")
+	slider.value_changed.connect(func(v: float):
+		var step := int(round(v))
+		SaveService.set_setting("font_step", step)
+		UIKit.apply_settings()
+		value_lbl.get_child(0).text = _font_label(step)
+		AudioManager.play_click())
+	return UIKit.make_settings_row("A", UIKit.JUNGLE, "FONT SIZE", "Small, Normal, or Large text.", slider)
 
-func _category_levels_row() -> HBoxContainer:
-	var row := _row_base("EDT CATEGORY LEVEL", "Your level in each figure of speech. Finishes unlock the next mission.")
-	var button := UIKit.make_button("VIEW", "green", 28)
-	button.name = "CategoryLevelsButton"
-	button.custom_minimum_size = Vector2(220, 84)
-	button.pressed.connect(func(): AudioManager.play_open(); _open_category_panel())
-	row.add_child(button)
-	return row
+func _font_label(step: int) -> String:
+	match step:
+		0: return "SMALL"
+		2: return "LARGE"
+		_: return "NORMAL"
+
+func _push_toggle_row() -> Control:
+	var control := _toggle_control(SaveService.push_on(), "PushButton")
+	control.pressed.connect(func():
+		var on := not SaveService.push_on()
+		SaveService.set_setting("push_on", on)
+		UIKit.set_toggle_visual(control, on, UIKit.PINK)
+		AudioManager.play_click())
+	return UIKit.make_settings_row("🔔", UIKit.PINK, "PUSH REMINDERS", "Local reminder preference only. No external push service or account.", control)
+
+func _category_level_row() -> Control:
+	var btn := UIKit.make_game_secondary("VIEW", "", 22)
+	btn.name = "CategoryLevelsButton"
+	btn.custom_minimum_size = Vector2(180, 84)
+	btn.pressed.connect(func(): AudioManager.play_open(); _open_category_panel())
+	return UIKit.make_settings_row(UIKit.ICON_BADGE, UIKit.GOLD, "CATEGORY LEVELS", "View your level in each category (Simile, Metaphor, Personification, Mastery).", btn)
+
+func _rank_row() -> Control:
+	var row := _row("EXPLORER RANK", "Cosmetic title earned through play. Does not affect gameplay.")
+	var pill := UIKit.make_pill(SaveService.rank().to_upper(), "next")
+	row.add_child(pill)
+	row.add_child(UIKit.make_label("  ", 18, UIKit.MUTED))
+	return row.get_meta("card")
 
 func _open_category_panel() -> void:
 	var overlay := Control.new()
-	overlay.set_anchors_preset(Control.PRESET_FULL_RECT)
 	overlay.name = "CategoryLevelsPanel"
-	var dim := ColorRect.new()
-	dim.color = Color(0, 0, 0, 0.62)
-	dim.set_anchors_preset(Control.PRESET_FULL_RECT)
-	overlay.add_child(dim)
-	var panel := UIKit.make_parchment()
-	panel.set_anchors_preset(Control.PRESET_CENTER)
-	panel.offset_left = -470
-	panel.offset_top = -280
-	panel.offset_right = 470
-	panel.offset_bottom = 280
-	overlay.add_child(panel)
+	overlay.set_anchors_preset(Control.PRESET_FULL_RECT)
+	overlay.mouse_filter = Control.MOUSE_FILTER_STOP
+	overlay.add_child(UIKit.make_dialog_dim(Color(0.03, 0.06, 0.12, 0.72)))
+	var center := UIKit.make_dialog_center()
+	overlay.add_child(center)
+	var panel := UIKit.make_modal_panel(minf(860.0, get_viewport_rect().size.x - 120.0))
+	center.add_child(panel)
+	UIKit.animate_modal_enter(panel)
 	var box := VBoxContainer.new()
-	box.alignment = BoxContainer.ALIGNMENT_CENTER
 	box.add_theme_constant_override("separation", 12)
 	panel.add_child(box)
-	box.add_child(UIKit.make_label("CATEGORY LEVELS", 38, UIKit.NAVY))
-	# Live per-figure ledgers from the M3 save schema.
+	box.add_child(UIKit.make_display("CATEGORY LEVELS", 32, UIKit.NAVY, HORIZONTAL_ALIGNMENT_LEFT))
 	for entry in [["SIMILE", "simile", 30, UIKit.JUNGLE], ["METAPHOR", "metaphor", 30, UIKit.SKY], ["PERSONIFICATION", "personification", 30, UIKit.ORANGE], ["MASTERY", "mastery", 5, UIKit.GOLD]]:
-		var line := HBoxContainer.new()
-		line.add_theme_constant_override("separation", 14)
-		var name := UIKit.make_label(String(entry[0]), 24, UIKit.INK, HORIZONTAL_ALIGNMENT_LEFT)
-		name.custom_minimum_size = Vector2(240, 0)
-		line.add_child(name)
 		var cleared := Progress.cleared(String(entry[1]))
-		line.add_child(UIKit.make_progress_bar(cleared, int(entry[2]), entry[3] as Color))
-		line.add_child(UIKit.make_label("%d / %d" % [cleared, int(entry[2])], 22, UIKit.NAVY, HORIZONTAL_ALIGNMENT_RIGHT))
-		box.add_child(line)
-	box.add_child(UIKit.make_label("Category levels mirror your live save.", 19, UIKit.INK))
-	var close := UIKit.make_button("GOT IT!", "green", 30)
-	close.pressed.connect(func(): AudioManager.play_close(); overlay.queue_free())
-	box.add_child(close)
+		var r := HBoxContainer.new()
+		r.add_theme_constant_override("separation", 12)
+		var n := UIKit.make_label(String(entry[0]), 20, UIKit.INK, HORIZONTAL_ALIGNMENT_LEFT)
+		n.custom_minimum_size = Vector2(230, 0)
+		r.add_child(n)
+		r.add_child(UIKit.make_progress_bar(cleared, int(entry[2]), entry[3] as Color, 22))
+		r.add_child(UIKit.make_label("%d / %d" % [cleared, int(entry[2])], 18, UIKit.NAVY))
+		box.add_child(r)
+	var close := UIKit.make_game_secondary("CLOSE", "", 22)
+	close.custom_minimum_size = Vector2(200, 84)
+	close.pressed.connect(func():
+		AudioManager.play_close()
+		UIKit.animate_modal_exit(panel, func(): overlay.queue_free()))
+	var crow := HBoxContainer.new()
+	crow.alignment = BoxContainer.ALIGNMENT_CENTER
+	crow.add_child(close)
+	box.add_child(crow)
 	add_child(overlay)
-
-func _rank_row() -> HBoxContainer:
-	var row := _row_base("ADVENTURER RANK", "Safe · Beginner · Intermediate · Mastery. A title only — never changes questions, timers or retries.")
-	var current := SaveService.rank()
-	var button := UIKit.make_button(current.to_upper(), "green", 28)
-	button.name = "RankButton"
-	button.custom_minimum_size = Vector2(240, 84)
-	var ranks := ["Safe", "Beginner", "Intermediate", "Mastery"]
-	button.pressed.connect(func():
-		var idx := ranks.find(SaveService.rank())
-		var next: String = ranks[(idx + 1) % ranks.size()]
-		SaveService.set_setting("rank", next)
-		button.text = next.to_upper()
-		AudioManager.play_click())
-	row.add_child(button)
-	return row

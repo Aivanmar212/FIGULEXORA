@@ -26,7 +26,8 @@ const QA_RESET_ARG := "--qa-fresh-reset"
 # Compatibility aliases (production paths); active path is dynamic via is_qa_profile().
 const SAVE_PATH := PROD_SAVE_PATH
 const BACKUP_PATH := PROD_BACKUP_PATH
-const SCHEMA_VERSION := 2
+const SCHEMA_VERSION := 3
+const CRASH_MIGRATION_V3_KEY := "crash_story_migrated_v3"
 
 var _qa_profile := false
 var _qa_reset := false
@@ -50,10 +51,12 @@ const GROUP := "group"
 const LEVELS := "levels"
 const SESSIONS := "sessions"
 const BADGES := "badges"
+const TRANSITIONS := "transitions"
 
 const DEFAULT_PROGRESS := {
 	"points": 0, "correct": 0, "wrong": 0, "answered": 0,
 	"streak": 0, "best_streak": 0,
+	"session_hearts": 3,
 }
 const DEFAULT_SETTINGS := {
 	"sfx_on": true, "music_on": true,
@@ -61,11 +64,12 @@ const DEFAULT_SETTINGS := {
 	"font_step": 1,          # 0=small 1=normal 2=large
 	"hot_style": "default",  # default | colored
 	"rank": "Safe",          # cosmetic ONLY — no effect on gameplay
+	"push_on": false,        # PDF p2 Settings mockup; local UI state only (no external push API)
 }
 const DEFAULT_PROFILE := {
 	"name": "Explorer", "survivor": "aivan", "mode": "solo",
 	"story_complete": false, "intro_seen": false, "crash_story_seen": false,
-	"intro_lesson_page": 0,
+	"intro_lesson_page": 0, "has_profile": false,
 }
 
 var _cfg := ConfigFile.new()
@@ -101,15 +105,19 @@ func _load() -> void:
 		_flush()
 		return
 	var schema := int(_cfg.get_value(META, "schema", 1))
+	var changed := false
 	if schema < SCHEMA_VERSION:
 		# Keep the original file once so an upgrade can never lose a profile.
 		if not FileAccess.file_exists(_backup_path) and FileAccess.file_exists(_save_path):
 			DirAccess.copy_absolute(
 				ProjectSettings.globalize_path(_save_path),
 				ProjectSettings.globalize_path(_backup_path))
+		changed = _migrate_to_latest(schema) or changed
 		_cfg.set_value(META, "schema", SCHEMA_VERSION)
-		_flush()
+		changed = true
 	_ensure_defaults()
+	if changed:
+		_flush()
 
 func _set_defaults() -> void:
 	for key in DEFAULT_PROGRESS:
@@ -130,12 +138,78 @@ func _ensure_defaults() -> void:
 			_cfg.set_value(SETTINGS, key, DEFAULT_SETTINGS[key])
 	for key in DEFAULT_PROFILE:
 		if not _cfg.has_section_key(PROFILE, key):
-			# Backward compat: pre-nav-fix saves with intro_seen=true should not
-			# be forced through the Crash Site intro again.
-			if key == "crash_story_seen" and bool(_cfg.get_value(PROFILE, "intro_seen", false)):
-				_cfg.set_value(PROFILE, key, true)
+			# Keep intro lessons and Crash Site story as separate states.
+			# Missing crash_story_seen must NOT be inferred from intro_seen (lesson completion
+			# does not complete the Plane Crash story). Default false ensures a first-time
+			# CRASH SITE tap shows the story before Jungle Mission (client flow).
+			if key == "has_profile":
+				var n := String(_cfg.get_value(PROFILE, "name", ""))
+				var derived := n != "" and (n != "Explorer" or bool(_cfg.get_value(PROFILE, "intro_seen", false)))
+				_cfg.set_value(PROFILE, key, derived)
 			else:
 				_cfg.set_value(PROFILE, key, DEFAULT_PROFILE[key])
+
+func _migrate_to_latest(from_schema: int) -> bool:
+	var changed := false
+	# v3: controlled recovery for legacy saves where crash_story_seen may have been
+	# incorrectly persisted by an old intro->crash migration. Do NOT blindly reset all
+	# returning players. Preserve crash_story_seen=true when there is evidence of mission
+	# gameplay progress (legitimate access past Crash Site gate). If crash_story_seen is
+	# true but there is no gameplay progress and intro_seen is true, clear it so the
+	# player can see the required Plane Crash modal once (ambiguous legacy case; documented).
+	if from_schema < 3 and not bool(_cfg.get_value(META, CRASH_MIGRATION_V3_KEY, false)):
+		if bool(_cfg.get_value(PROFILE, "crash_story_seen", false)) \
+			and bool(_cfg.get_value(PROFILE, "intro_seen", false)) \
+			and not _has_any_gameplay_progress():
+			_cfg.set_value(PROFILE, "crash_story_seen", false)
+			_cfg.set_value(META, CRASH_MIGRATION_V3_KEY, true)
+			_cfg.set_value(META, "crash_story_v3_action", "cleared_no_progress")
+			changed = true
+		else:
+			_cfg.set_value(META, CRASH_MIGRATION_V3_KEY, true)
+			_cfg.set_value(META, "crash_story_v3_action", "preserved")
+			changed = true
+	return changed
+
+func _has_any_gameplay_progress() -> bool:
+	# Raw-config check (safe during load; does not depend on Content autoload).
+	if int(_cfg.get_value(PROGRESS, "answered", 0)) > 0: return true
+	if int(_cfg.get_value(PROGRESS, "correct", 0)) > 0: return true
+	if int(_cfg.get_value(PROGRESS, "wrong", 0)) > 0: return true
+	if int(_cfg.get_value(PROGRESS, "points", 0)) > 0: return true
+	# Levels: any attempt/clear/wrong mark indicates play.
+	if _cfg.has_section(LEVELS):
+		for key in _cfg.get_section_keys(LEVELS):
+			var st: Variant = _cfg.get_value(LEVELS, key, {})
+			if st is Dictionary:
+				if bool(st.get("cleared", false)): return true
+				if int(st.get("attempts", 0)) > 0: return true
+				if int(st.get("wrong", 0)) > 0: return true
+	# Sessions: any learning/explore/simulate/ending progress.
+	if _cfg.has_section(SESSIONS):
+		for key in _cfg.get_section_keys(SESSIONS):
+			var st: Variant = _cfg.get_value(SESSIONS, key, {})
+			if st is Dictionary:
+				if bool(st.get("learn", false)): return true
+				if bool(st.get("explore", false)): return true
+				if bool(st.get("simulate", false)): return true
+				if bool(st.get("ending_seen", false)): return true
+				if int(st.get("practice_stars", 0)) > 0: return true
+	# Badges earned can indicate progress (but be conservative: if badges exist, keep state).
+	if _cfg.has_section(BADGES):
+		for key in _cfg.get_section_keys(BADGES):
+			if bool(_cfg.get_value(BADGES, key, false)): return true
+	# Group players with any recorded activity.
+	var raw = _cfg.get_value(GROUP, "players", [])
+	if raw is Array:
+		for p in raw:
+			if p is Dictionary:
+				if int(p.get("answered", 0)) > 0: return true
+				if int(p.get("points", 0)) > 0: return true
+				if int(p.get("correct", 0)) > 0: return true
+				var earned: Variant = p.get("earned", [])
+				if earned is Array and not earned.is_empty(): return true
+	return false
 
 func flush() -> void:
 	## Public save barrier (atomic write). Safe to call after critical updates.
@@ -161,6 +235,11 @@ func points() -> int: return int(get_value("points"))
 func correct() -> int: return int(get_value("correct"))
 func wrong() -> int: return int(get_value("wrong"))
 func answered() -> int: return int(get_value("answered"))
+func session_hearts() -> int: return int(get_value("session_hearts"))
+
+func set_session_hearts(value: int) -> void:
+	_cfg.set_value(PROGRESS, "session_hearts", clampi(value, 0, 99))
+	_flush()
 
 func progress_summary() -> Dictionary:
 	var out := {}
@@ -319,6 +398,17 @@ func figure_cleared_count(figure: String) -> int:
 			n += 1
 	return n
 
+func first_try_clear_count() -> int:
+	var n := 0
+	for q in Content.all_questions():
+		var qid := String(q.get("question_id", ""))
+		var st := level_state(qid)
+		if bool(st.get("cleared", false)) and bool(st.get("first_try", false)):
+			n += 1
+	# Levels are shared across solo/group; first_try is sticky, so this counts
+	# distinct questions cleared on a first try (no replay farming).
+	return n
+
 func figure_total(figure: String) -> int:
 	return Content.mastery_questions().size() if figure == "mastery" else Content.questions(figure).size()
 
@@ -445,13 +535,17 @@ func set_crash_story_seen(v: bool) -> void:
 	_flush()
 
 func has_profile() -> bool:
-	return String(_cfg.get_value(PROFILE, "name", "")) != "Explorer" \
-		and String(_cfg.get_value(PROFILE, "name", "")) != ""
+	if bool(_cfg.get_value(PROFILE, "has_profile", false)):
+		return true
+	var n := String(_cfg.get_value(PROFILE, "name", ""))
+	return n != "" and n != "Explorer"
 
 func set_identity(player_name_v: String, survivor_id: String, play_mode: String) -> void:
 	_cfg.set_value(PROFILE, "name", player_name_v.substr(0, 24))
 	_cfg.set_value(PROFILE, "survivor", survivor_id)
 	_cfg.set_value(PROFILE, "mode", play_mode)
+	if player_name_v.strip_edges() != "" and player_name_v.strip_edges() != "Explorer":
+		_cfg.set_value(PROFILE, "has_profile", true)
 	_flush()
 
 func set_story_complete(v: bool) -> void:
@@ -535,9 +629,7 @@ func _evaluate_badges() -> void:
 		_cfg.set_value(BADGES, "badge_jungle", true)
 	if figure_cleared_count("metaphor") >= 30:
 		_cfg.set_value(BADGES, "badge_river", true)
-	if correct() >= 15:
-		_cfg.set_value(BADGES, "badge_rookie", true)
-	if total_correct() >= 15:
+	if first_try_clear_count() >= 15:
 		_cfg.set_value(BADGES, "badge_rookie", true)
 	if figure_cleared_count("simile") >= 30 \
 		and figure_cleared_count("metaphor") >= 30 \
@@ -561,6 +653,7 @@ func music_volume() -> float: return float(setting("music_vol"))
 func font_step() -> int: return int(setting("font_step"))
 func hot_style() -> String: return String(setting("hot_style"))
 func rank() -> String: return String(setting("rank"))
+func push_on() -> bool: return bool(setting("push_on"))
 
 func apply_audio_settings() -> void:
 	var music_bus := AudioServer.get_bus_index("Music")
@@ -576,11 +669,24 @@ func apply_audio_settings() -> void:
 		AudioServer.set_bus_mute(ambience_bus, not music_on())
 		AudioServer.set_bus_volume_db(ambience_bus, linear_to_db(clampf(music_volume(), 0.0, 1.0) + 0.0001) - 4.0)
 
+## ---------------------------------------------------------------- transitions (explicit, persistent)
+func transition_acknowledged(tid: String) -> bool:
+	return bool(_cfg.get_value(TRANSITIONS, tid, false))
+
+func acknowledge_transition(tid: String) -> void:
+	_cfg.set_value(TRANSITIONS, tid, true)
+	_flush()
+
+func clear_transition_ack(tid: String) -> void:
+	if _cfg.has_section_key(TRANSITIONS, tid):
+		_cfg.erase_section_key(TRANSITIONS, tid)
+		_flush()
+
 ## ---------------------------------------------------------------- testing
 func reset_for_testing() -> void:
 	_set_defaults()
 	_cfg.set_value(META, "schema", SCHEMA_VERSION)
-	for section in [LEVELS, SESSIONS, BADGES, GROUP]:
+	for section in [LEVELS, SESSIONS, BADGES, GROUP, TRANSITIONS]:
 		if _cfg.has_section(section):
 			_cfg.erase_section(section)
 	_cfg.set_value(GROUP, "players", [])

@@ -185,6 +185,152 @@ func figure_area(figure: String) -> String:
 		"mastery": return "Great Tagongon"
 	return ""
 
+## Mini-lesson payload for a figure (data-driven from sessions.json; no hardcoded UI copy).
+## Returns {title, definition, example, reminder, figure}.
+func figure_lesson(figure: String) -> Dictionary:
+	if figure == "mastery":
+		var ms := session(10)
+		var ml: Dictionary = ms.get("learn", {})
+		var ex := ""
+		var examples_m: Array = ml.get("examples", [])
+		if not examples_m.is_empty() and examples_m[0] is Dictionary:
+			ex = String(examples_m[0].get("sentence", ""))
+		return {
+			"figure": "mastery",
+			"title": "MASTERY CHALLENGE",
+			"definition": String(ml.get("lesson", "Use simile, metaphor, and personification to show what you have learned.")),
+			"example": ex,
+			"reminder": String(ml.get("reminder", "")),
+		}
+	var list := sessions_for_figure(figure)
+	if list.is_empty():
+		return {"figure": figure, "title": figure_title(figure), "definition": "", "example": "", "reminder": ""}
+	var learn: Dictionary = list[0].get("learn", {})
+	var example_text := ""
+	var examples: Array = learn.get("examples", [])
+	if not examples.is_empty() and examples[0] is Dictionary:
+		example_text = String(examples[0].get("sentence", ""))
+	return {
+		"figure": figure,
+		"title": figure_title(figure),
+		"definition": String(learn.get("lesson", "")),
+		"example": example_text,
+		"reminder": String(learn.get("reminder", "")),
+	}
+
+## Pick the gameplay session for a figure: first session with remaining uncleared levels.
+func next_session_for_figure(figure: String) -> Dictionary:
+	if figure == "mastery":
+		return session(10)
+	var list := sessions_for_figure(figure)
+	for s in list:
+		if not SaveService.session_complete(s):
+			return s
+	return list.back() if not list.is_empty() else {}
+
+## How To Play steps (client PDF p3, 7 steps) — data-driven for UI.
+## Tagline: "Learn the language, help the survivors, and find the way home."
+func how_to_steps() -> Array:
+	return [
+		{"n": "1", "title": "Choose a Game Mode", "body": "Pick SOLO to learn at your own pace, or GROUP to play and learn with friends."},
+		{"n": "2", "title": "Choose the Survivor", "body": "Select your survivor character to join the Great Language Adventure."},
+		{"n": "3", "title": "Opt for the Adventure", "body": "Get ready for the journey and begin the Great Language Adventure."},
+		{"n": "4", "title": "Walk the Paths", "body": "Follow the adventure path through the jungle, river, and repair missions."},
+		{"n": "5", "title": "Complete the Mission", "body": "Answer challenges to complete missions and help the survivors move forward."},
+		{"n": "6", "title": "Learn and Have Fun", "body": "Practice Simile, Metaphor, and Personification while you play and learn."},
+		{"n": "7", "title": "Find the Way Home", "body": "Finish the Mastery challenge and help the survivors find their way home."},
+	]
+
+func how_to_tagline() -> String:
+	return "Learn the language, help the survivors, and find the way home."
+
+## Story intro payloads (client narrative bridges). Data-driven for UI.
+func story_intro(id: String) -> Dictionary:
+	match id:
+		"plane_crash":
+			return {
+				"id": "plane_crash",
+				"title": "THE PLANE CRASH",
+				"body": "Welcome, Explorer! You and your friends were traveling over Tagongon, Tagbina, Surigao del Sur, when suddenly... CRASH! Everyone is safe, but the aircraft is badly damaged and the survivors cannot go home yet. The only way to safety is to travel through Tagongon and complete the Figures of Speech challenges. Your mission: help the survivors find their way home.",
+				"button": "YES",
+				"background": "res://assets/art/backgrounds/bg_map_jungle.svg",
+			}
+		"metaphor_complete":
+			# Story bridge after Metaphor mission complete -> Personification (Repair Site) begins.
+			return {
+				"id": "metaphor_complete",
+				"title": "THE JOURNEY CONTINUES",
+				"body": "Amazing work, Explorer! You caught all 10 fish and successfully completed the Metaphor Mission. Your efforts helped the survivors safely cross the Tagbina River. But just when the journey seemed easier... something surprising happens! A broken car appears near the riverbank. The car could help the survivors travel farther, but it is very broken and some of its parts are missing. Every missing car part has a Personification Challenge. Your next mission is PERSONIFICATION. Keep going, Explorer! The survivors are counting on you!",
+				"button": "NEXT",
+				"background": "res://assets/art/backgrounds/bg_map_repair.svg",
+			}
+		"car_breakdown":
+			# Story bridge after Simile mission complete -> Metaphor (Tagbina River) begins.
+			return {
+				"id": "car_breakdown",
+				"title": "THE JOURNEY CONTINUES",
+				"body": "Great job, Explorer! You completed the Simile mission and the path through the Tagongon Jungle Trail is now clear. But your journey is not over yet. A river appears ahead, and the only way to cross it is by boat. Your next mission is METAPHOR at the Tagbina River. Are you ready to continue the adventure?",
+				"button": "NEXT",
+				"background": "res://assets/art/backgrounds/bg_map_river.svg",
+			}
+		"map_damaged":
+			# Story bridge after Personification mission complete -> Mastery (torn map) begins.
+			return {
+				"id": "map_damaged",
+				"title": "THE MAP IS TORN!",
+				"body": "Fantastic, Explorer! You repaired all 10 car parts and the car is finally ready to drive. But suddenly... Oh no! The map is torn! Without the map, the survivors cannot find the right route home. Complete the final challenges and fix the map. Are you ready to finish the journey?",
+				"button": "NEXT",
+				"background": "res://assets/art/backgrounds/bg_mastery.svg",
+			}
+		"simile_intro":
+			return {
+				"id": "simile_intro",
+				"title": "JUNGLE MISSION: SIMILE",
+				"body": "Welcome to the Jungle Trail, Explorer! Help the survivors by learning about similes. A simile compares two things using \"like\" or \"as\". Get ready for your mini lesson!",
+				"button": "NEXT",
+				"background": "res://assets/art/backgrounds/bg_map_jungle.svg",
+			}
+		"metaphor_intro":
+			return {
+				"id": "metaphor_intro",
+				"title": "RIVER HUNT: METAPHOR",
+				"body": "The adventure continues at the river! A metaphor compares two things by saying one thing is another. Learn the lesson, then help the survivors move forward.",
+				"button": "NEXT",
+				"background": "res://assets/art/backgrounds/bg_map_river.svg",
+			}
+		"personification_intro":
+			return {
+				"id": "personification_intro",
+				"title": "REPAIR MISSION: PERSONIFICATION",
+				"body": "At the repair site, the survivors need your help! Personification gives human actions or feelings to things. Study the mini lesson and begin the mission.",
+				"button": "NEXT",
+				"background": "res://assets/art/backgrounds/bg_map_repair.svg",
+			}
+		"mastery_intro":
+			return {
+				"id": "mastery_intro",
+				"title": "MASTERY CHALLENGE",
+				"body": "This is it, Explorer! Use everything you know about similes, metaphors, and personification to complete the final challenge and guide the survivors home.",
+				"button": "NEXT",
+				"background": "res://assets/art/backgrounds/bg_mastery.svg",
+			}
+		"final_congrats":
+			return {
+				"id": "final_congrats",
+				"title": "JOURNEY COMPLETE",
+				"body": "Congratulations, Explorer! You did it! You completed the Great Tagongon Language Adventure and successfully helped the survivors find their way home. Throughout your journey, you showed what you have learned: Simile, Metaphor, and Personification. Because of your hard work, the survivors can finally go home. You are now a Tagongon Language Explorer!",
+				"button": "FINISH",
+				"background": "res://assets/art/backgrounds/bg_ending.svg",
+			}
+		_:
+			return {
+				"id": id,
+				"title": "ADVENTURE STORY",
+				"body": "Your adventure continues, Explorer!",
+				"button": "NEXT",
+				"background": "res://assets/art/backgrounds/bg_world_map.svg",
+			}
+
 ## ------------------------------------------------------------------ answers
 static func normalize(text: String) -> String:
 	var s := text.to_lower()
@@ -327,3 +473,27 @@ func answer_text(q: Dictionary) -> String:
 			return ""
 		_:
 			return String(q.get("answer_text", ""))
+
+## DOCX SIMULATE selection (P0, client-authorized): 5 random questions from the
+## session pool, one per level using that level's question type. S1-S9 sessions
+## have 10 questions (one per level in the band's level range) — pick 5 distinct
+## levels at random and return those questions in level order. S10 (mastery) has
+## 5 questions total — return all 5 in random order (DOCX S10 specifies 5 from
+## combined pool with 4 sentence construction + L4 MCQ; the app's mastery session
+## already matches this structure). Interpretation documented in
+## POST_AUDIT_IMPLEMENTATION_REPORT.md.
+func simulate_questions(session_dict: Dictionary) -> Array:
+	var pool: Array = session_questions(session_dict)
+	if pool.is_empty():
+		return []
+	var num := int(session_dict.get("number", 0))
+	if num == 10 or pool.size() <= 5:
+		var out := pool.duplicate()
+		out.shuffle()
+		return out
+	# S1-S9: 10 questions, one per level — select 5 distinct levels at random.
+	var picks := pool.duplicate()
+	picks.shuffle()
+	picks = picks.slice(0, 5)
+	picks.sort_custom(func(a, b): return int(a.get("level", 0)) < int(b.get("level", 0)))
+	return picks

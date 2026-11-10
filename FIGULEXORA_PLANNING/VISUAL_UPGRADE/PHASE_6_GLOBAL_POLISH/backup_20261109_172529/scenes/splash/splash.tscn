@@ -1,0 +1,8 @@
+[gd_scene format=3 uid="uid://mgxwxhh1oati"]
+
+[ext_resource type="Script" uid="uid://b3syxk0duggie" path="res://scripts/screens/splash_screen.gd" id="1"]
+
+[node name="SplashScreen" type="Control" unique_id=813810431]
+layout_mode = 3
+anchors_preset = 0
+script = ExtResource("1")

@@ -1,0 +1,25 @@
+[remap]
+
+importer="wavefront_obj"
+importer_version=1
+type="Mesh"
+uid="uid://ccqu61058mpoq"
+path="res://.godot/imported/Flowers.obj-fc0843906bb232dc2672150428f75740.mesh"
+
+[deps]
+
+files=["res://.godot/imported/Flowers.obj-fc0843906bb232dc2672150428f75740.mesh"]
+
+source_file="res://external_assets/nature/Ultimate Nature Pack - Jun 2019-20261108T083834Z-1-001/Ultimate Nature Pack - Jun 2019/OBJ/Flowers.obj"
+dest_files=["res://.godot/imported/Flowers.obj-fc0843906bb232dc2672150428f75740.mesh", "res://.godot/imported/Flowers.obj-fc0843906bb232dc2672150428f75740.mesh"]
+
+[params]
+
+generate_tangents=true
+generate_lods=true
+generate_shadow_mesh=true
+generate_lightmap_uv2=false
+generate_lightmap_uv2_texel_size=0.2
+scale_mesh=Vector3(1, 1, 1)
+offset_mesh=Vector3(0, 0, 0)
+force_disable_mesh_compression=false

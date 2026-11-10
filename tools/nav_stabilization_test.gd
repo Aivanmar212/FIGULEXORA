@@ -43,6 +43,27 @@ func _press_text(root: Node, text: String) -> bool:
 func _scene_name() -> String:
 	return get_tree().current_scene.name if get_tree().current_scene else "none"
 
+func _find_crash_marker(root: Node) -> TextureButton:
+	if root == null:
+		return null
+	var holder := root.find_child("Holder_crash", true, false)
+	if holder:
+		for c in holder.find_children("*", "TextureButton", true, false):
+			return c as TextureButton
+	for c in root.find_children("*", "TextureButton", true, false):
+		if String(c.name) == "LandmarkCrash":
+			return c as TextureButton
+	return null
+
+func _crash_modal(root: Node) -> Control:
+	if root == null: return null
+	return root.find_child("CrashStoryModal", true, false) as Control
+
+func _modal_blocks_input(modal: Control) -> bool:
+	if modal == null: return false
+	var dim := modal.find_child("ModalDim", true, false) as Control
+	return dim != null and dim.mouse_filter == Control.MOUSE_FILTER_STOP
+
 func _test_migration() -> void:
 	# 1. Completely new profile (defaults).
 	SaveService.reset_for_testing()
@@ -52,7 +73,9 @@ func _test_migration() -> void:
 	_check(SaveService.intro_seen() == false, "migration 1: new/missing intro_seen defaults false")
 	_check(SaveService.crash_story_seen() == false, "migration 1: new/missing crash_story_seen defaults false")
 
-	# 2. Legacy profile intro_seen=true, no crash_story_seen key.
+	# 2. Legacy profile intro_seen=true, no crash_story_seen key (corrected separation).
+	# Intro lessons and Plane Crash story are independent; missing crash_story_seen must
+	# NOT be inferred from intro_seen. Player may see Crash Site story once (correct flow).
 	SaveService.reset_for_testing()
 	SaveService._cfg.set_value(SaveService.PROFILE, "intro_seen", true)
 	SaveService._cfg.erase_section_key(SaveService.PROFILE, "crash_story_seen")
@@ -61,8 +84,8 @@ func _test_migration() -> void:
 	SaveService._cfg.set_value(SaveService.PROGRESS, "points", 77)
 	SaveService._ensure_defaults()
 	_check(SaveService.intro_seen() == true, "migration 2: intro_seen preserved true")
-	_check(SaveService.crash_story_seen() == true, "migration 2: legacy intro_seen=true -> crash_story_seen migrated true (no forced repeat)")
-	_check(SaveService._cfg.has_section_key(SaveService.PROFILE, "crash_story_seen"), "migration 2: crash_story_seen key now present")
+	_check(SaveService.crash_story_seen() == false, "migration 2: missing crash_story_seen NOT inferred from intro_seen (story required)")
+	_check(SaveService._cfg.has_section_key(SaveService.PROFILE, "crash_story_seen"), "migration 2: crash_story_seen key now present (default false)")
 	_check(SaveService.is_cleared("sim_01"), "migration 2: progress preserved (level)")
 	_check(int(SaveService._cfg.get_value(SaveService.PROGRESS, "points", 0)) == 77, "migration 2: progress preserved (points)")
 
@@ -113,7 +136,86 @@ func _test_migration() -> void:
 	_check(SaveService.badge_earned("badge_jungle"), "migration 7: badges preserved")
 	_check(SaveService.group_players().size() == 1, "migration 7: group players preserved")
 	_check(SaveService.session_explored("simile_2"), "migration 7: session progress preserved")
-	_check(SaveService.crash_story_seen() == true, "migration 7: additive migration applied without resetting data")
+	_check(SaveService.crash_story_seen() == false, "migration 7: additive migration keeps crash_story_seen independent (no intro->story inference), data preserved")
+
+	# v3 migration (controlled legacy recovery): affected profile with incorrectly persisted
+	# crash_story_seen=true, intro_seen=true, NO gameplay progress -> clear crash_story_seen
+	# so player sees required Plane Crash modal once. Ambiguity documented (may re-show once).
+	SaveService.reset_for_testing()
+	SaveService._cfg.erase_section_key(SaveService.META, SaveService.CRASH_MIGRATION_V3_KEY)
+	SaveService._cfg.erase_section_key(SaveService.META, "crash_story_v3_action")
+	SaveService._cfg.set_value(SaveService.META, "schema", 2)
+	SaveService._cfg.set_value(SaveService.PROFILE, "name", "sd")
+	SaveService._cfg.set_value(SaveService.PROFILE, "survivor", "dimple")
+	SaveService._cfg.set_value(SaveService.PROFILE, "mode", "solo")
+	SaveService._cfg.set_value(SaveService.PROFILE, "has_profile", true)
+	SaveService._cfg.set_value(SaveService.PROFILE, "intro_seen", true)
+	SaveService._cfg.set_value(SaveService.PROFILE, "crash_story_seen", true)
+	SaveService._cfg.set_value(SaveService.PROFILE, "intro_lesson_page", 0)
+	# no levels/sessions/badges/group activity/progress counters
+	var changed := SaveService._migrate_to_latest(2)
+	_check(changed, "migration v3a: affected legacy profile migration reports change")
+	_check(SaveService.crash_story_seen() == false, "migration v3a: affected legacy (crash_story_seen=true, intro_seen=true, no progress) -> crash_story_seen cleared (controlled recovery)")
+	_check(SaveService.intro_seen() == true, "migration v3a: intro_seen preserved")
+	_check(SaveService.player_name() == "sd", "migration v3a: identity name preserved")
+	_check(SaveService.survivor() == "dimple", "migration v3a: survivor preserved")
+	_check(SaveService.mode() == "solo", "migration v3a: mode preserved")
+	_check(String(SaveService._cfg.get_value(SaveService.META, "crash_story_v3_action", "")) == "cleared_no_progress", "migration v3a: records controlled recovery action")
+
+	# v3: legitimate returning player with gameplay progress -> preserve crash_story_seen=true.
+	SaveService.reset_for_testing()
+	SaveService._cfg.erase_section_key(SaveService.META, SaveService.CRASH_MIGRATION_V3_KEY)
+	SaveService._cfg.erase_section_key(SaveService.META, "crash_story_v3_action")
+	SaveService._cfg.set_value(SaveService.META, "schema", 2)
+	SaveService._cfg.set_value(SaveService.PROFILE, "intro_seen", true)
+	SaveService._cfg.set_value(SaveService.PROFILE, "crash_story_seen", true)
+	SaveService._cfg.set_value(SaveService.PROFILE, "name", "Player2")
+	SaveService._cfg.set_value(SaveService.PROGRESS, "points", 50)
+	SaveService._cfg.set_value(SaveService.PROGRESS, "answered", 5)
+	SaveService._cfg.set_value(SaveService.LEVELS, "sim_01", {"cleared": true, "attempts": 1, "stars": 5})
+	SaveService._cfg.set_value(SaveService.BADGES, "badge_jungle", true)
+	SaveService._cfg.set_value(SaveService.GROUP, "players", [{"name":"G","points":10,"correct":1,"wrong":0,"answered":1,"earned":["sim_01"],"survivor":"aivan"}])
+	SaveService._cfg.set_value(SaveService.GROUP, "active", 0)
+	SaveService._migrate_to_latest(2)
+	_check(SaveService.crash_story_seen() == true, "migration v3b: legitimate progressed player keeps crash_story_seen=true (no unnecessary repeat)")
+	_check(int(SaveService._cfg.get_value(SaveService.PROGRESS, "points", 0)) == 50, "migration v3b: points preserved")
+	_check(SaveService.is_cleared("sim_01"), "migration v3b: level progress preserved")
+	_check(SaveService.badge_earned("badge_jungle"), "migration v3b: badges preserved")
+	_check(SaveService.group_players().size() == 1, "migration v3b: group players preserved")
+	_check(SaveService.player_name() == "Player2", "migration v3b: identity preserved")
+	_check(String(SaveService._cfg.get_value(SaveService.META, "crash_story_v3_action", "")) == "preserved", "migration v3b: records preserved action")
+
+	# v3: level-attempt evidence alone preserves (conservative).
+	SaveService.reset_for_testing()
+	SaveService._cfg.erase_section_key(SaveService.META, SaveService.CRASH_MIGRATION_V3_KEY)
+	SaveService._cfg.erase_section_key(SaveService.META, "crash_story_v3_action")
+	SaveService._cfg.set_value(SaveService.META, "schema", 2)
+	SaveService._cfg.set_value(SaveService.PROFILE, "intro_seen", true)
+	SaveService._cfg.set_value(SaveService.PROFILE, "crash_story_seen", true)
+	SaveService._cfg.set_value(SaveService.LEVELS, "sim_02", {"cleared": false, "attempts": 1, "wrong": 1})
+	SaveService._migrate_to_latest(2)
+	_check(SaveService.crash_story_seen() == true, "migration v3c: gameplay attempt evidence preserves crash_story_seen")
+
+	# v3: session progress evidence preserves.
+	SaveService.reset_for_testing()
+	SaveService._cfg.erase_section_key(SaveService.META, SaveService.CRASH_MIGRATION_V3_KEY)
+	SaveService._cfg.erase_section_key(SaveService.META, "crash_story_v3_action")
+	SaveService._cfg.set_value(SaveService.META, "schema", 2)
+	SaveService._cfg.set_value(SaveService.PROFILE, "intro_seen", true)
+	SaveService._cfg.set_value(SaveService.PROFILE, "crash_story_seen", true)
+	SaveService._cfg.set_value(SaveService.SESSIONS, "simile_1", {"learn": true})
+	SaveService._migrate_to_latest(2)
+	_check(SaveService.crash_story_seen() == true, "migration v3d: session progress preserves crash_story_seen")
+
+	# v3: crash_story_seen=false not touched; intro_seen=false not wrongly cleared.
+	SaveService.reset_for_testing()
+	SaveService._cfg.erase_section_key(SaveService.META, SaveService.CRASH_MIGRATION_V3_KEY)
+	SaveService._cfg.erase_section_key(SaveService.META, "crash_story_v3_action")
+	SaveService._cfg.set_value(SaveService.META, "schema", 2)
+	SaveService._cfg.set_value(SaveService.PROFILE, "intro_seen", false)
+	SaveService._cfg.set_value(SaveService.PROFILE, "crash_story_seen", false)
+	SaveService._migrate_to_latest(2)
+	_check(SaveService.crash_story_seen() == false and SaveService.intro_seen() == false, "migration v3e: new/false states preserved")
 
 func _open_crash_site_story() -> void:
 	SaveService.reset_for_testing()
@@ -122,27 +224,31 @@ func _open_crash_site_story() -> void:
 	SaveService._cfg.set_value(SaveService.PROFILE, "crash_story_seen", false)
 	SaveService._flush()
 	await _goto("res://scenes/world_map/world_map.tscn")
-	var crash := get_tree().current_scene.find_child("Marker_crash", true, false) as Button
+	var crash := _find_crash_marker(get_tree().current_scene)
 	if crash:
 		crash.emit_signal("pressed")
 		await get_tree().create_timer(0.5).timeout
 
 func _test_abandoned_flows() -> void:
-	# Crash Site Story: abandon before YES -> returns; re-enter shows story again.
+	# Crash Site Story modal: abandon before YES -> modal closes; re-enter shows modal again.
 	await _open_crash_site_story()
-	_check(_scene_name() == "StoryScreen", "abandon-story: Crash Site opens separate story")
-	await _goto("res://scenes/world_map/world_map.tscn")
-	_check(_scene_name() == "WorldMapScreen", "abandon-story: can return to world map")
+	_check(_scene_name() == "WorldMapScreen", "abandon-story: Crash Site keeps World Map visible")
+	_check(_crash_modal(get_tree().current_scene) != null, "abandon-story: opens Plane Crash story modal overlay")
+	_check(_modal_blocks_input(_crash_modal(get_tree().current_scene)), "abandon-story: modal blocks background interaction")
+	_check(_press_text(get_tree().current_scene, "BACK"), "abandon-story: BACK/CLOSE control works")
+	await get_tree().create_timer(0.45).timeout
+	_check(_scene_name() == "WorldMapScreen" and _crash_modal(get_tree().current_scene) == null, "abandon-story: BACK closes modal, remains on world map")
 	_check(not SaveService.crash_story_seen(), "abandon-story: crash_story_seen not set")
 	_check(SaveService.intro_seen(), "abandon-story: intro_seen preserved")
-	var crash := get_tree().current_scene.find_child("Marker_crash", true, false) as Button
+	var crash := _find_crash_marker(get_tree().current_scene)
 	if crash:
 		crash.emit_signal("pressed")
 		await get_tree().create_timer(0.5).timeout
-	_check(_scene_name() == "StoryScreen", "abandon-story: re-enter Crash Site shows story again")
+	_check(_crash_modal(get_tree().current_scene) != null and _scene_name() == "WorldMapScreen", "abandon-story: re-enter Crash Site shows story modal again")
 
-	# Crash Site Story YES opens SIMILE mission map (separate from mini-lessons).
+	# Crash Site Story YES closes modal and opens SIMILE mission map (separate from mini-lessons).
 	await _open_crash_site_story()
+	_check(_crash_modal(get_tree().current_scene) != null, "crash-story-yes: modal open before confirmation")
 	_press_text(get_tree().current_scene, "YES!")
 	await get_tree().create_timer(0.5).timeout
 	_check(_scene_name() == "MissionMapScreen", "crash-story-yes: opens SIMILE mission map")
@@ -153,7 +259,7 @@ func _test_abandoned_flows() -> void:
 
 	# Completed Crash Site does not repeat story unnecessarily.
 	await _goto("res://scenes/world_map/world_map.tscn")
-	crash = get_tree().current_scene.find_child("Marker_crash", true, false) as Button
+	crash = _find_crash_marker(get_tree().current_scene)
 	if crash:
 		crash.emit_signal("pressed")
 		await get_tree().create_timer(0.5).timeout
@@ -207,18 +313,21 @@ func _test_abandoned_flows() -> void:
 	Flow.crash_intro_pending = true
 	Flow.from_crash_site = true
 	await _goto("res://scenes/world_map/world_map.tscn")
-	var sim := get_tree().current_scene.find_child("Marker_simile", true, false) as Button
+	var sim := get_tree().current_scene.find_child("Marker_simile", true, false) as TextureButton
 	if sim:
 		sim.emit_signal("pressed")
-		await get_tree().create_timer(0.5).timeout
-	_check(_scene_name() == "MissionMapScreen", "stale-pending: selecting another mission opens its mission map")
+		await get_tree().create_timer(0.55).timeout
+	_check(_scene_name() in ["MissionMapScreen", "StoryIntroScreen", "MiniLessonScreen"],
+		"stale-pending: selecting another mission opens its mission path (got %s)" % _scene_name())
 	_check(Flow.figure == "simile", "stale-pending: mission target correct")
 	_check(not Flow.crash_intro_pending, "stale-pending: mission navigation clears stale crash intro pending")
 
 
 
 func _test_start_adventure_flow() -> void:
-	# 1. New player Start Adventure path (name screen) -> Mini Lessons, not world map.
+	# 1. New player establishes identity via Name screen -> Home (identity persisted).
+	#    (The six-page Mini Lesson Introduction is reached from Home/WorldMap guards,
+	#     not directly from Name; see flow_test for the lessons->map journey.)
 	SaveService.reset_for_testing()
 	SaveService.set_identity("New", "aivan", "solo")
 	SaveService._cfg.set_value(SaveService.PROFILE, "intro_seen", false)
@@ -226,17 +335,24 @@ func _test_start_adventure_flow() -> void:
 	SaveService._flush()
 	await _goto("res://scenes/name/name.tscn")
 	var name_screen := get_tree().current_scene
-	if name_screen and name_screen.has_method("_on_solo_start"):
+	if name_screen and name_screen.has_method("_on_identity_ok"):
 		var le: LineEdit = null
 		for c in name_screen.find_children("*", "LineEdit", true, false):
 			le = c; break
 		if le: le.text = "Tester"
-		name_screen.call("_on_solo_start")
+		name_screen.call("_on_identity_ok")
 		await get_tree().create_timer(0.55).timeout
-	_check(_scene_name() == "LessonsScreen", "start-adventure: new player routes to Mini Lessons (not world map)")
+	_check(_scene_name() == "HomeScreen", "start-adventure: new player identity entry routes to Home (not world map directly)")
 
-	# 2. NEXT advances through all 6 pages; final START opens Main Adventure Map.
+	# 2. NEXT advances through all 6 pages of the Mini Lesson Introduction; final START opens Main Adventure Map.
+	#    (Driven directly from lessons.tscn, matching the abandon-lesson blocks.)
+	SaveService.reset_for_testing()
+	SaveService.set_identity("New", "aivan", "solo")
+	SaveService._cfg.set_value(SaveService.PROFILE, "intro_seen", false)
+	SaveService._cfg.set_value(SaveService.PROFILE, "intro_lesson_page", 0)
+	SaveService._flush()
 	Flow.clear_crash_intro()
+	await _goto("res://scenes/lessons/lessons.tscn")
 	var steps := [["YES","NEXT","BEGIN"],["START","NEXT"],["NEXT"],["NEXT"],["NEXT"]]
 	for i in range(steps.size()):
 		var btn := _find_any_button(get_tree().current_scene, steps[i])
@@ -320,9 +436,9 @@ func _test_start_adventure_flow() -> void:
 	var le2: LineEdit = null
 	for c in ns2.find_children("*", "LineEdit", true, false): le2 = c; break
 	if le2: le2.text = "OldPlayer"
-	if ns2 and ns2.has_method("_on_solo_start"): ns2.call("_on_solo_start")
+	if ns2 and ns2.has_method("_on_identity_ok"): ns2.call("_on_identity_ok")
 	await get_tree().create_timer(0.55).timeout
-	_check(_scene_name() == "WorldMapScreen", "returning: intro_seen player routes to Main Adventure Map")
+	_check(_scene_name() == "HomeScreen", "returning: intro_seen player identity entry routes to Home (map reached via Continue)")
 
 func _find_any_button(root: Node, texts: Array) -> Button:
 	if root == null: return null
@@ -339,9 +455,200 @@ func _find_button_with_text(root: Node, text: String) -> Button:
 			return b
 	return null
 
+func _transition_modal(root: Node) -> Control:
+	if root == null: return null
+	return root.find_child("AdventureTransitionModal", true, false) as Control
+
+func _clear_figure(figure: String) -> void:
+	for q in Content.questions(figure):
+		SaveService._cfg.set_value(SaveService.LEVELS, String(q.get("question_id","")), {"cleared":true,"attempts":1,"stars":5,"first_try":true})
+	SaveService._flush()
+
+func _open_session_end(session_num: int, setup_complete_figure: String = "") -> void:
+	SaveService.reset_for_testing()
+	SaveService.set_identity("Tester", "aivan", "solo")
+	SaveService.set_intro_seen(true)
+	SaveService.set_crash_story_seen(true)
+	if setup_complete_figure != "":
+		_clear_figure(setup_complete_figure)
+	var sess := Content.session(session_num)
+	var sid := String(sess.get("id", ""))
+	# mark session cleared/learned/explored for stable session-end state
+	for q in Content.session_questions(sess):
+		SaveService._cfg.set_value(SaveService.LEVELS, String(q.get("question_id","")), {"cleared":true,"attempts":1,"stars":5,"first_try":true})
+	SaveService._flush()
+	if sid != "":
+		SaveService.mark_learned(sid)
+		SaveService.mark_explored(sid)
+	Flow.set_session(session_num)
+	await _goto("res://scenes/session_end/session_end.tscn", 0.45)
+
+func _test_transition_modals() -> void:
+	# 1. CRASH SITE modal remains functional (regression guard).
+	await _open_crash_site_story()
+	_check(_scene_name() == "WorldMapScreen" and _crash_modal(get_tree().current_scene) != null, "modal-regression: CRASH SITE modal still functional")
+	_press_text(get_tree().current_scene, "BACK")
+	await get_tree().create_timer(0.35).timeout
+
+	# 2-3. Simile completion shows correct congratulations modal; Metaphor map does not open before confirmation.
+	await _open_session_end(3, "simile")
+	_check(_scene_name() == "SessionEndScreen", "T1 simile-complete: session end loads (S3, all simile cleared)")
+	_check(Progress.mission_complete("simile"), "T1 simile-complete: genuine simile mission completion")
+	var sbtn := _find_any_button(get_tree().current_scene, ["NEXT", "FINISH"])
+	_check(sbtn != null, "T1 simile-complete: session end has action")
+	if sbtn: sbtn.emit_signal("pressed")
+	await get_tree().create_timer(0.45).timeout
+	_check(_scene_name() == "SessionEndScreen", "T1: stays on session end while modal overlay shown (no abrupt map change)")
+	var tm := _transition_modal(get_tree().current_scene)
+	_check(tm != null, "T2: Simile completion shows congratulations/transition modal")
+	if tm:
+		var pbtn := tm.find_child("PrimaryButton", true, false) as Button
+		var ptxt := pbtn.text if pbtn else ""
+		_check(ptxt.to_upper().find("METAPHOR") != -1 or ptxt.to_upper().find("START") != -1, "T2: modal primary action starts Metaphor adventure (got '%s')" % ptxt)
+	_check(_scene_name() != "MissionMapScreen" or (tm != null), "T3: Metaphor mission map does not open before modal confirmation")
+	# 8/close behavior: secondary closes to world map without acknowledging next-adventure intro
+	if tm:
+		var sec := tm.find_child("SecondaryButton", true, false) as Button
+		if sec: sec.emit_signal("pressed")
+		await get_tree().create_timer(0.45).timeout
+	_check(_scene_name() == "WorldMapScreen", "T8a: secondary closes modal and returns safely")
+	_check(not SaveService.transition_acknowledged("simile_to_metaphor"), "T8b: secondary does not acknowledge transition")
+	_check(Progress.mission_complete("simile"), "T8c: mission completion remains genuine (not revoked)")
+	# reopen session end -> modal appears again (not acknowledged)
+	Flow.set_session(3)
+	await _goto("res://scenes/session_end/session_end.tscn", 0.45)
+	sbtn = _find_any_button(get_tree().current_scene, ["NEXT", "FINISH"])
+	if sbtn: sbtn.emit_signal("pressed")
+	await get_tree().create_timer(0.45).timeout
+	tm = _transition_modal(get_tree().current_scene)
+	_check(tm != null, "T9a: unacknowledged transition modal reappears after interruption/close")
+	# confirm primary
+	if tm:
+		var pbtn := tm.find_child("PrimaryButton", true, false) as Button
+		if pbtn: pbtn.emit_signal("pressed")
+		await get_tree().create_timer(0.5).timeout
+	_check(SaveService.transition_acknowledged("simile_to_metaphor"), "T9b: primary confirmation persists transition acknowledgement")
+	_check(Progress.mission_complete("metaphor") == false, "T5 guard: confirming Simile transition does not complete Metaphor")
+	_check(_scene_name() != "SessionEndScreen", "T1-confirm: confirmation advances from session end")
+
+	# 4. Metaphor completion shows its own modal.
+	await _open_session_end(6, "simile")
+	_clear_figure("metaphor")
+	# rebuild S6 session end context with metaphor complete
+	Flow.set_session(6)
+	await _goto("res://scenes/session_end/session_end.tscn", 0.45)
+	_check(Progress.mission_complete("metaphor"), "T4 setup: genuine metaphor completion")
+	sbtn = _find_any_button(get_tree().current_scene, ["NEXT", "FINISH"])
+	if sbtn: sbtn.emit_signal("pressed")
+	await get_tree().create_timer(0.45).timeout
+	tm = _transition_modal(get_tree().current_scene)
+	_check(tm != null, "T4: Metaphor completion shows its own transition modal")
+	if tm:
+		var pbtn := tm.find_child("PrimaryButton", true, false) as Button
+		_check(pbtn != null and pbtn.text.to_upper().find("PERSON") != -1 or (pbtn != null and pbtn.text.to_upper().find("START") != -1), "T4b: modal targets Personification")
+		pbtn = tm.find_child("PrimaryButton", true, false) as Button
+		if pbtn: pbtn.emit_signal("pressed")
+		await get_tree().create_timer(0.45).timeout
+	_check(SaveService.transition_acknowledged("metaphor_to_personification"), "T4c: metaphor transition acknowledgement persisted")
+	_check(not Progress.mission_complete("personification"), "T5: Personification not unlocked/completed prematurely by metaphor confirmation")
+
+	# 6. Mastery completion correctly recognized (genuine only).
+	await _open_session_end(10, "simile")
+	_clear_figure("metaphor"); _clear_figure("personification"); _clear_figure("mastery")
+	Flow.set_session(10)
+	await _goto("res://scenes/session_end/session_end.tscn", 0.45)
+	_check(Progress.mission_complete("mastery"), "T6 setup: genuine mastery completion")
+	sbtn = _find_any_button(get_tree().current_scene, ["NEXT", "FINISH"])
+	if sbtn: sbtn.emit_signal("pressed")
+	await get_tree().create_timer(0.45).timeout
+	tm = _transition_modal(get_tree().current_scene)
+	_check(tm != null, "T6: Mastery completion shows transition/completion modal")
+	if tm:
+		var pbtn := tm.find_child("PrimaryButton", true, false) as Button
+		if pbtn: pbtn.emit_signal("pressed")
+		await get_tree().create_timer(0.5).timeout
+	_check(SaveService.transition_acknowledged("mastery_complete"), "T6b: mastery completion acknowledgement persisted")
+
+	# 7. Finale/whole-game completion not falsely marked by single mission.
+	SaveService.reset_for_testing(); SaveService.set_identity("T","aivan","solo"); SaveService.set_intro_seen(true); SaveService.set_crash_story_seen(true)
+	_clear_figure("simile")
+	_check(Progress.mission_complete("simile"), "T7a: simile complete alone")
+	_check(not Progress.mission_complete("mastery"), "T7b: mastery not complete from simile alone")
+	_check(not Progress.mission_complete("personification"), "T7c: personification not complete from simile alone")
+
+	# 10. App restart while modal pending handled (no ack -> modal can appear again; completion persists).
+	await _open_session_end(3, "simile")
+	sbtn = _find_any_button(get_tree().current_scene, ["NEXT", "FINISH"])
+	if sbtn: sbtn.emit_signal("pressed")
+	await get_tree().create_timer(0.45).timeout
+	tm = _transition_modal(get_tree().current_scene)
+	_check(tm != null, "T10a: modal pending shown")
+	# simulate restart: reload scene context without ack
+	await _goto("res://scenes/home/home.tscn", 0.35)
+	Flow.set_session(3)
+	await _goto("res://scenes/session_end/session_end.tscn", 0.45)
+	sbtn = _find_any_button(get_tree().current_scene, ["NEXT", "FINISH"])
+	if sbtn: sbtn.emit_signal("pressed")
+	await get_tree().create_timer(0.45).timeout
+	_check(_transition_modal(get_tree().current_scene) != null, "T10b: restart while pending (unacknowledged) shows modal again safely")
+	_check(Progress.mission_complete("simile"), "T10c: genuine completion persisted across restart simulation")
+
+	# 11. Solo progression works (modal path).
+	SaveService.reset_for_testing(); SaveService.set_identity("Solo","aivan","solo"); SaveService.set_intro_seen(true); SaveService.set_crash_story_seen(true)
+	_clear_figure("simile")
+	Flow.set_session(3); await _goto("res://scenes/session_end/session_end.tscn", 0.45)
+	sbtn = _find_any_button(get_tree().current_scene, ["NEXT","FINISH"])
+	if sbtn: sbtn.emit_signal("pressed")
+	await get_tree().create_timer(0.45).timeout
+	tm = _transition_modal(get_tree().current_scene)
+	if tm:
+		var pb := tm.find_child("PrimaryButton", true, false) as Button
+		if pb: pb.emit_signal("pressed")
+		await get_tree().create_timer(0.45).timeout
+	_check(SaveService.mode() == "solo" and SaveService.transition_acknowledged("simile_to_metaphor"), "T11: solo progression modal confirm works")
+
+	# 12. Group progression works.
+	SaveService.reset_for_testing(); SaveService.set_identity("G1","aivan","group")
+	SaveService.set_group_players([{"name":"A","survivor":"aivan"},{"name":"B","survivor":"ruby"}])
+	SaveService.set_intro_seen(true); SaveService.set_crash_story_seen(true)
+	_clear_figure("simile")
+	Flow.set_session(3); await _goto("res://scenes/session_end/session_end.tscn", 0.45)
+	sbtn = _find_any_button(get_tree().current_scene, ["NEXT","FINISH"])
+	if sbtn: sbtn.emit_signal("pressed")
+	await get_tree().create_timer(0.45).timeout
+	tm = _transition_modal(get_tree().current_scene)
+	if tm:
+		var pb := tm.find_child("PrimaryButton", true, false) as Button
+		if pb: pb.emit_signal("pressed")
+		await get_tree().create_timer(0.45).timeout
+	_check(SaveService.mode() == "group" and SaveService.group_players().size() == 2 and SaveService.transition_acknowledged("simile_to_metaphor"), "T12: group progression modal confirm works, group identity preserved")
+
+	# 13. No duplicate completion states/rewards (ack idempotent; mission complete not duplicated).
+	SaveService.reset_for_testing(); SaveService.set_identity("T","aivan","solo"); SaveService.set_intro_seen(true); SaveService.set_crash_story_seen(true)
+	_clear_figure("simile")
+	SaveService.acknowledge_transition("simile_to_metaphor")
+	SaveService.acknowledge_transition("simile_to_metaphor")
+	_check(SaveService.transition_acknowledged("simile_to_metaphor"), "T13a: duplicate ack idempotent")
+	Flow.set_session(3); await _goto("res://scenes/session_end/session_end.tscn", 0.45)
+	sbtn = _find_any_button(get_tree().current_scene, ["NEXT","FINISH"])
+	if sbtn: sbtn.emit_signal("pressed")
+	await get_tree().create_timer(0.45).timeout
+	_check(_transition_modal(get_tree().current_scene) == null, "T13b: acknowledged transition modal not repeated")
+
+	# 14. Existing unrelated navigation remains intact.
+	SaveService.reset_for_testing(); SaveService.set_identity("T","aivan","solo"); SaveService.set_intro_seen(true); SaveService.set_crash_story_seen(true)
+	_clear_figure("simile")
+	await _goto("res://scenes/world_map/world_map.tscn")
+	var meta_m := get_tree().current_scene.find_child("Marker_metaphor", true, false) as TextureButton
+	if meta_m:
+		meta_m.emit_signal("pressed")
+		await get_tree().create_timer(0.55).timeout
+	_check(_scene_name() in ["MissionMapScreen","StoryIntroScreen","MiniLessonScreen","WorldMapScreen"], "T14: unrelated metaphor navigation intact (got %s)" % _scene_name())
+
 func _run() -> void:
 	_test_migration()
 	await _test_abandoned_flows()
+	await _test_transition_modals()
 	await _test_start_adventure_flow()
 	print("NAV STAB SUMMARY: %d checks, %d failed" % [_checks, _failures])
 	get_tree().quit(0 if _failures == 0 else 1)

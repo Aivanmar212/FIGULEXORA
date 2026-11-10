@@ -64,13 +64,15 @@ var _progress: HBoxContainer
 var _page_label: Label
 var _page_chip: PanelContainer
 var _confirm_layer: CanvasLayer
+var _skip_panel: PanelContainer
 var _explorer: TextureRect
 
 func _ready() -> void:
 	super()
-	add_backdrop("res://assets/art/backgrounds/bg_map_jungle.svg")
-	add_scrim(0.22)
+	add_backdrop("res://assets/art/backgrounds/bg_map_jungle_v2.svg" if ResourceLoader.exists("res://assets/art/backgrounds/bg_map_jungle_v2.svg") else "res://assets/art/backgrounds/bg_map_jungle.svg")
+	add_scrim(0.30)
 	AudioManager.play_open()
+	AudioManager.play_context("adventure")
 
 	var margin := MarginContainer.new()
 	margin.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -84,23 +86,36 @@ func _ready() -> void:
 	root.add_theme_constant_override("separation", 6)
 	margin.add_child(root)
 
+	var header := PanelContainer.new()
+	var hst := UIKit.style_glass(UIKit.RADIUS_MD, Color(0.03, 0.09, 0.20), 0.82)
+	hst.content_margin_left = 18
+	hst.content_margin_right = 18
+	hst.content_margin_top = 10
+	hst.content_margin_bottom = 10
+	hst.border_color = Color(1, 1, 1, 0.16)
+	header.add_theme_stylebox_override("panel", hst)
+	root.add_child(header)
 	var top := HBoxContainer.new()
 	top.alignment = BoxContainer.ALIGNMENT_CENTER
-	top.add_theme_constant_override("separation", 10)
-	root.add_child(top)
-	_page_chip = UIKit.make_chip("1 / %d" % PAGES.size(), UIKit.SKY, 22)
+	top.add_theme_constant_override("separation", 14)
+	header.add_child(top)
+	_page_chip = UIKit.make_stat_chip_dark("1 / %d" % PAGES.size(), UIKit.YELLOW, 20)
 	_page_chip.name = "PageIndicator"
 	_page_label = _page_chip.get_child(0) as Label
 	top.add_child(_page_chip)
-	top.add_child(_hspacer())
-	var lesson_sign := UIKit.make_wood_sign("MINI LESSON", "Introduction", 28)
-	lesson_sign.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	lesson_sign.custom_minimum_size = Vector2(380, 0)
-	top.add_child(lesson_sign)
-	top.add_child(_hspacer())
-	_skip_button = UIKit.make_button("SKIP", "red", 24)
+	var titles := VBoxContainer.new()
+	titles.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	titles.alignment = BoxContainer.ALIGNMENT_CENTER
+	titles.add_theme_constant_override("separation", -4)
+	top.add_child(titles)
+	var t := UIKit.make_display("MINI LESSON", 30, UIKit.WHITE, HORIZONTAL_ALIGNMENT_LEFT)
+	t.add_theme_color_override("font_outline_color", Color(0.02, 0.06, 0.14, 0.45))
+	t.add_theme_constant_override("outline_size", 6)
+	titles.add_child(t)
+	titles.add_child(UIKit.make_label("Introduction", 18, Color(1, 1, 1, 0.78), HORIZONTAL_ALIGNMENT_LEFT))
+	_skip_button = UIKit.make_button("SKIP", "light", 20)
 	_skip_button.name = "SkipButton"
-	_skip_button.custom_minimum_size = Vector2(150, 64)
+	_skip_button.custom_minimum_size = Vector2(160, 68)
 	_skip_button.pressed.connect(_on_skip_pressed)
 	top.add_child(_skip_button)
 
@@ -110,7 +125,7 @@ func _ready() -> void:
 	content.alignment = BoxContainer.ALIGNMENT_CENTER
 	root.add_child(content)
 
-	# Explorer character (client reference: explorer with illustrated jungle lesson).
+	# Explorer character (live 3D rig + SVG fallback, animated per stage).
 	var left := VBoxContainer.new()
 	left.alignment = BoxContainer.ALIGNMENT_END
 	left.custom_minimum_size = Vector2(300, 0)
@@ -123,7 +138,19 @@ func _ready() -> void:
 	_explorer.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	_explorer.custom_minimum_size = Vector2(280, 430)
 	_explorer.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_explorer.name = "LessonExplorerArt"
 	left.add_child(_explorer)
+	UIKit.bind_svg_idle(_explorer)
+	var stage_view := UIKit.make_stage_viewport(SaveService.survivor(), Vector2(512, 640))
+	stage_view.name = "LessonStageView"
+	stage_view.custom_minimum_size = Vector2(280, 430)
+	stage_view.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	left.add_child(stage_view)
+	var lesson_stage := stage_view.get_node("StageViewport/CharacterStage")
+	if lesson_stage.has_method("set_spin"):
+		lesson_stage.call("set_spin", false)
+	_explorer.visible = false
+	set_meta("lesson_stage", lesson_stage)
 
 	# Illustrated speech/lesson card.
 	var right := VBoxContainer.new()
@@ -134,7 +161,12 @@ func _ready() -> void:
 	content.add_child(right)
 
 	_panel = _make_speech_card()
-	right.add_child(_panel)
+	var card_scroll := ScrollContainer.new()
+	card_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	card_scroll.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	card_scroll.custom_minimum_size = Vector2(0, 400)
+	right.add_child(card_scroll)
+	card_scroll.add_child(_panel)
 	var box: VBoxContainer = _panel.get_node("Box")
 	_kicker = box.get_node("Kicker")
 	_title = box.get_node("Title")
@@ -171,24 +203,16 @@ func _ready() -> void:
 	_show_page(start_page)
 
 func _make_speech_card() -> PanelContainer:
-	var panel := PanelContainer.new()
+	var panel := UIKit.make_game_card(Color("transparent"), UIKit.RADIUS_LG)
 	panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	var st := StyleBoxFlat.new()
-	st.bg_color = Color("#FFF7E3")
-	st.border_color = Color("#1F3A93")
-	st.set_border_width_all(6)
-	st.set_corner_radius_all(28)
-	st.corner_radius_top_left = 34
-	st.corner_radius_top_right = 34
-	st.corner_radius_bottom_right = 34
-	st.corner_radius_bottom_left = 14
-	st.shadow_color = Color(0.15, 0.12, 0.08, 0.22)
-	st.shadow_size = 10
-	st.shadow_offset = Vector2(0, 5)
-	st.content_margin_left = 26
-	st.content_margin_right = 26
-	st.content_margin_top = 18
-	st.content_margin_bottom = 18
+	var st := UIKit.style_card(UIKit.RADIUS_LG)
+	st.content_margin_left = 32
+	st.content_margin_right = 32
+	st.content_margin_top = 22
+	st.content_margin_bottom = 22
+	st.shadow_color = Color(0.02, 0.08, 0.16, 0.30)
+	st.shadow_size = 22
+	st.shadow_offset = Vector2(0, 10)
 	panel.add_theme_stylebox_override("panel", st)
 	var box := VBoxContainer.new()
 	box.name = "Box"
@@ -198,31 +222,29 @@ func _make_speech_card() -> PanelContainer:
 	kicker.name = "Kicker"
 	kicker.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	kicker.add_theme_font_size_override("font_size", 20)
-	kicker.add_theme_color_override("font_color", UIKit.WOOD_MID)
+	kicker.add_theme_color_override("font_color", UIKit.MUTED)
 	box.add_child(kicker)
 	var title := Label.new()
 	title.name = "Title"
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	title.add_theme_font_size_override("font_size", 42)
-	title.add_theme_color_override("font_color", Color("#1F3A93"))
+	title.add_theme_font_size_override("font_size", 36)
+	title.add_theme_color_override("font_color", UIKit.NAVY)
 	box.add_child(title)
 	var subtitle := Label.new()
 	subtitle.name = "Subtitle"
 	subtitle.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	subtitle.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	subtitle.add_theme_font_size_override("font_size", 26)
-	subtitle.add_theme_color_override("font_color", UIKit.WOOD_MID)
+	subtitle.add_theme_font_size_override("font_size", 24)
+	subtitle.add_theme_color_override("font_color", UIKit.MUTED)
 	box.add_child(subtitle)
-	var body := UIKit.wrap_label("", 26, UIKit.INK, HORIZONTAL_ALIGNMENT_CENTER)
+	var body := UIKit.wrap_label("", 22, UIKit.INK, HORIZONTAL_ALIGNMENT_CENTER)
 	body.name = "Body"
 	box.add_child(body)
 	var example_box := PanelContainer.new()
 	example_box.name = "ExampleBox"
 	var estyle := StyleBoxFlat.new()
-	estyle.bg_color = Color("#E8F3FF")
-	estyle.border_color = Color("#2E8BD0")
-	estyle.set_border_width_all(4)
+	estyle.bg_color = Color("#F1F7FF")
 	estyle.set_corner_radius_all(18)
 	estyle.content_margin_left = 20
 	estyle.content_margin_right = 20
@@ -233,14 +255,14 @@ func _make_speech_card() -> PanelContainer:
 	ev.name = "ExampleVBox"
 	ev.add_theme_constant_override("separation", 4)
 	example_box.add_child(ev)
-	ev.add_child(UIKit.make_label("EXAMPLE", 18, Color("#1F3A93")))
-	var ex := UIKit.make_label("", 34, UIKit.INK, HORIZONTAL_ALIGNMENT_CENTER)
+	ev.add_child(UIKit.make_eyebrow("EXAMPLE", UIKit.BLUE))
+	var ex := UIKit.make_label("", 28, UIKit.INK, HORIZONTAL_ALIGNMENT_CENTER)
 	ex.name = "Example"
 	ex.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	ev.add_child(ex)
 	box.add_child(example_box)
-	box.add_child(UIKit.make_label("REMEMBER", 18, UIKit.WOOD_MID))
-	var remember := UIKit.wrap_label("", 22, Color("#1F3A93"), HORIZONTAL_ALIGNMENT_CENTER)
+	box.add_child(UIKit.make_eyebrow("REMEMBER"))
+	var remember := UIKit.wrap_label("", 22, UIKit.BLUE_DEEP, HORIZONTAL_ALIGNMENT_CENTER)
 	remember.name = "Remember"
 	box.add_child(remember)
 	return panel
@@ -249,47 +271,44 @@ func _dot_style(active: bool) -> StyleBoxFlat:
 	var dstyle := StyleBoxFlat.new()
 	dstyle.set_corner_radius_all(9999)
 	dstyle.set_border_width_all(2)
-	dstyle.border_color = UIKit.WOOD_DARK
+	dstyle.border_color = Color(0, 0, 0, 0)
 	dstyle.content_margin_left = 7
 	dstyle.content_margin_right = 7
 	dstyle.content_margin_top = 7
 	dstyle.content_margin_bottom = 7
-	dstyle.bg_color = UIKit.GOLD if active else Color("#6B4220")
+	dstyle.bg_color = UIKit.GOLD if active else Color("#DCE5F2")
 	return dstyle
 
 func _build_skip_confirm() -> void:
 	_confirm_layer = CanvasLayer.new()
 	_confirm_layer.name = "SkipConfirmLayer"
+	_confirm_layer.layer = UIKit.LAYER_MODAL
 	_confirm_layer.visible = false
 	add_child(_confirm_layer)
-	var dim := ColorRect.new()
-	dim.set_anchors_preset(Control.PRESET_FULL_RECT)
-	dim.color = Color(0, 0, 0, 0.55)
-	dim.mouse_filter = Control.MOUSE_FILTER_STOP
-	_confirm_layer.add_child(dim)
-	var center := CenterContainer.new()
-	center.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_confirm_layer.add_child(UIKit.make_dialog_dim())
+	var center := UIKit.make_dialog_center()
 	_confirm_layer.add_child(center)
-	var panel := UIKit.make_parchment()
-	panel.custom_minimum_size = Vector2(720, 0)
+	var panel := UIKit.make_dialog_panel(minf(760.0, get_viewport_rect().size.x - 120.0), UIKit.RADIUS_LG)
+	_skip_panel = panel
 	center.add_child(panel)
 	var box := VBoxContainer.new()
 	box.add_theme_constant_override("separation", 14)
 	panel.add_child(box)
-	box.add_child(UIKit.make_label("SKIP INTRODUCTION?", 34, UIKit.NAVY))
+	box.add_child(UIKit.make_label("SKIP INTRODUCTION?", 32, UIKit.NAVY))
 	box.add_child(UIKit.wrap_label("Skip the remaining mini lessons and go to the Main Adventure Map? You can still learn during the adventure.", 22, UIKit.INK, HORIZONTAL_ALIGNMENT_CENTER))
+	box.add_child(UIKit.make_divider(Color("#EDF2F9"), 2))
 	var row := HBoxContainer.new()
 	row.alignment = BoxContainer.ALIGNMENT_CENTER
-	row.add_theme_constant_override("separation", 16)
+	row.add_theme_constant_override("separation", 14)
 	box.add_child(row)
-	var cancel := UIKit.make_button("CONTINUE INTRO", "blue", 24)
+	var cancel := UIKit.make_button("CONTINUE INTRO", "light", 23)
 	cancel.name = "SkipCancelButton"
-	cancel.custom_minimum_size = Vector2(280, 84)
+	cancel.custom_minimum_size = Vector2(280, 88)
 	cancel.pressed.connect(_on_skip_cancel)
 	row.add_child(cancel)
-	var confirm := UIKit.make_button("SKIP INTRO", "orange", 24)
+	var confirm := UIKit.make_button("SKIP INTRO", "orange", 23)
 	confirm.name = "SkipConfirmButton"
-	confirm.custom_minimum_size = Vector2(240, 84)
+	confirm.custom_minimum_size = Vector2(240, 88)
 	confirm.pressed.connect(_on_skip_confirm)
 	row.add_child(confirm)
 
@@ -318,6 +337,28 @@ func _show_page(index: int) -> void:
 	for i in range(_progress.get_child_count()):
 		var dot := _progress.get_child(i) as PanelContainer
 		dot.add_theme_stylebox_override("panel", _dot_style(i == _page))
+	# Mini-lesson motion: character + card enter per stage (content unchanged).
+	var stage: Node = get_meta("lesson_stage") as Node
+	if stage != null and stage.has_method("play_state"):
+		match _page:
+			0:
+				stage.call("play_state", "greeting")
+			1:
+				stage.call("play_state", "waving")
+			2, 3, 4:
+				stage.call("play_state", "pointing")
+			5:
+				stage.call("play_state", "celebrating")
+	if _explorer != null and _explorer.visible:
+		UIKit.svg_point(_explorer)
+	_panel.modulate.a = 0.0
+	var tw := create_tween()
+	tw.tween_property(_panel, "modulate:a", 1.0, 0.30).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	if _example_box.visible:
+		_example_box.modulate.a = 0.0
+		var etw := create_tween()
+		etw.tween_interval(0.18)
+		etw.tween_property(_example_box, "modulate:a", 1.0, 0.28).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
 
 func _on_next() -> void:
 	AudioManager.play_click()
@@ -327,8 +368,11 @@ func _on_next() -> void:
 	_complete_intro_to_map()
 
 func _on_skip_pressed() -> void:
-	AudioManager.play_click()
+	AudioManager.play_open()
+	AudioManager.play_context("adventure")
 	_confirm_layer.visible = true
+	if _skip_panel != null:
+		UIKit.animate_modal_enter(_skip_panel)
 
 func _on_skip_cancel() -> void:
 	AudioManager.play_close()

@@ -1,0 +1,113 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1080" width="1920" height="1080">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#0E3A6E"/>
+      <stop offset="0.28" stop-color="#2C74C4"/>
+      <stop offset="0.52" stop-color="#66B7EC"/>
+      <stop offset="0.68" stop-color="#A7DDF9"/>
+      <stop offset="0.80" stop-color="#FFE9B8"/>
+      <stop offset="0.92" stop-color="#FFD07A"/>
+      <stop offset="1" stop-color="#F7B45E"/>
+    </linearGradient>
+    <radialGradient id="sun" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#FFFDF0" stop-opacity="0.95"/>
+      <stop offset="0.35" stop-color="#FFE9A8" stop-opacity="0.85"/>
+      <stop offset="0.68" stop-color="#FFC93C" stop-opacity="0.35"/>
+      <stop offset="1" stop-color="#FFC93C" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="seaFar" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2E7FB8"/>
+      <stop offset="1" stop-color="#17567F"/>
+    </linearGradient>
+    <linearGradient id="seaNear" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1E669B"/>
+      <stop offset="1" stop-color="#0E3855"/>
+    </linearGradient>
+    <linearGradient id="islandFar" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#3F8F9E"/>
+      <stop offset="1" stop-color="#2A6B7C"/>
+    </linearGradient>
+    <linearGradient id="islandNear" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2C7C63"/>
+      <stop offset="1" stop-color="#14503D"/>
+    </linearGradient>
+    <linearGradient id="sand" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FBE7B4"/>
+      <stop offset="1" stop-color="#E9C983"/>
+    </linearGradient>
+    <linearGradient id="vignette" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#07182E" stop-opacity="0.55"/>
+      <stop offset="0.35" stop-color="#07182E" stop-opacity="0.10"/>
+      <stop offset="0.75" stop-color="#07182E" stop-opacity="0.05"/>
+      <stop offset="1" stop-color="#07182E" stop-opacity="0.45"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="1920" height="1080" fill="url(#sky)"/>
+  <circle cx="1180" cy="700" r="300" fill="url(#sun)"/>
+  <circle cx="1180" cy="700" r="86" fill="#FFF3C4" opacity="0.95"/>
+
+  <!-- soft cloud bands -->
+  <g fill="#FFFFFF" opacity="0.16">
+    <ellipse cx="420" cy="250" rx="300" ry="34"/>
+    <ellipse cx="640" cy="300" rx="220" ry="24"/>
+    <ellipse cx="1480" cy="230" rx="260" ry="28"/>
+    <ellipse cx="1600" cy="300" rx="170" ry="20"/>
+  </g>
+
+  <!-- distant mountain layers -->
+  <path d="M0 640 L190 520 L330 610 L470 470 L620 610 L760 530 L900 640 L1920 640 L1920 700 L0 700 Z" fill="url(#islandFar)" opacity="0.55"/>
+  <path d="M0 690 L150 610 L300 690 L430 590 L580 700 L720 640 L860 700 L1920 700 L1920 760 L0 760 Z" fill="url(#islandFar)" opacity="0.75"/>
+
+  <!-- sea -->
+  <rect y="700" width="1920" height="180" fill="url(#seaFar)"/>
+  <g stroke="#DFF6FF" stroke-opacity="0.35" stroke-width="5" stroke-linecap="round">
+    <line x1="220" y1="750" x2="420" y2="750"/>
+    <line x1="700" y1="790" x2="860" y2="790"/>
+    <line x1="1180" y1="760" x2="1400" y2="760"/>
+    <line x1="1520" y1="810" x2="1700" y2="810"/>
+    <line x1="90" y1="820" x2="260" y2="820"/>
+  </g>
+
+  <!-- mid island with waterfall + palms -->
+  <path d="M1160 870 Q1160 720 1310 686 Q1470 652 1610 716 Q1712 758 1732 870 Z" fill="url(#islandNear)"/>
+  <path d="M1400 742 q10 50 -6 96 q22 -12 34 0 q-18 -60 -2 -96 Z" fill="#DFF6FF" opacity="0.9"/>
+  <g stroke="#0E3A2A" stroke-width="6" fill="none" stroke-linecap="round">
+    <path d="M1500 720 q6 -54 26 -74"/><path d="M1508 706 q-38 -18 -56 -6"/><path d="M1514 698 q42 -20 60 -8"/>
+    <path d="M1580 736 q4 -44 22 -60"/><path d="M1586 726 q-32 -14 -48 -4"/><path d="M1592 720 q34 -16 50 -6"/>
+  </g>
+
+  <!-- foreground beach curve -->
+  <path d="M0 1080 L0 900 Q420 830 900 900 Q1400 970 1920 890 L1920 1080 Z" fill="url(#sand)"/>
+  <path d="M0 1080 L0 980 Q420 910 900 980 Q1400 1050 1920 960 L1920 1080 Z" fill="#E2BE76" opacity="0.7"/>
+
+  <!-- left jungle headland -->
+  <path d="M0 1080 L0 760 Q120 700 260 760 Q360 700 470 800 L470 1080 Z" fill="#134A38"/>
+  <g fill="#1D6448">
+    <circle cx="110" cy="742" r="46"/><circle cx="210" cy="706" r="54"/>
+    <circle cx="320" cy="744" r="44"/><circle cx="410" cy="780" r="52"/>
+  </g>
+  <g fill="#2A7C5A" opacity="0.85">
+    <circle cx="140" cy="776" r="26"/><circle cx="260" cy="750" r="30"/><circle cx="372" cy="790" r="28"/>
+  </g>
+
+  <!-- right jungle headland -->
+  <path d="M1920 1080 L1920 800 Q1800 740 1690 800 Q1600 760 1520 850 L1520 1080 Z" fill="#0F3F30"/>
+  <g fill="#1C6046">
+    <circle cx="1800" cy="780" r="50"/><circle cx="1700" cy="752" r="44"/><circle cx="1608" cy="812" r="40"/>
+  </g>
+
+  <!-- birds -->
+  <g stroke="#123A57" stroke-width="5" fill="none" stroke-linecap="round" opacity="0.6">
+    <path d="M520 300 q18 -14 36 0 q18 -14 36 0"/>
+    <path d="M640 250 q14 -11 28 0 q14 -11 28 0"/>
+    <path d="M1420 360 q16 -12 32 0 q16 -12 32 0"/>
+  </g>
+
+  <!-- Y2K wave accents bottom -->
+  <g opacity="0.25" fill="#FFFFFF">
+    <path d="M0 1040 Q240 1000 480 1040 T960 1040 T1440 1040 T1920 1040 V1080 H0 Z"/>
+  </g>
+
+  <rect width="1920" height="1080" fill="url(#vignette)"/>
+</svg>
