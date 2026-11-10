@@ -27,6 +27,7 @@ func _ready() -> void:
 	_build_water()
 	_build_river_channel()
 	_build_river_crossing()
+	_build_extra_bridges()
 	_build_paths()
 	_build_instanced_nature()
 	_build_river_palms()
@@ -169,8 +170,9 @@ func _sph(r: float, mat_key: String, pos: Vector3, scl := Vector3.ONE, seg := 12
 
 ## River centreline in world XZ. Flows from the mastery ridge to the southern sea.
 const RIVER_PATH := [
-	Vector2(8.2, -7.4), Vector2(6.2, -5.4), Vector2(3.2, -5.8), Vector2(0.0, -6.4),
-	Vector2(-3.4, -6.2), Vector2(-6.6, -7.0), Vector2(-9.6, -8.4), Vector2(-12.6, -9.4),
+	Vector2(9.6, -7.4), Vector2(7.4, -5.2), Vector2(4.6, -5.6), Vector2(1.8, -6.0),
+	Vector2(-1.4, -5.8), Vector2(-4.2, -6.4), Vector2(-7.0, -7.2), Vector2(-9.8, -8.6),
+	Vector2(-12.2, -9.6),
 ]
 const RIVER_HALF_WIDTH := 2.0
 const RIVER_BANK := 4.6
@@ -192,32 +194,57 @@ func _river_dist(x: float, z: float) -> float:
 
 func _height_at(x: float, z: float) -> float:
 	var n := _noise.get_noise_2d(x, z)
-	var h := n * 0.95
-	# Main island falloff with a softer, more natural shoreline.
-	var dx := (x - 1.5) / 17.0
-	var dz := (z - 1.5) / 14.5
-	var falloff := 1.0 - clampf(dx*dx + dz*dz, 0.0, 1.0)
-	h += falloff * 1.55
-	# Secondary connected island lobes for a richer, less flat silhouette.
-	h += 0.72 * exp(-((x+10.5)*(x+10.5) + (z-4.5)*(z-4.5)) / 16.0)  # crash jungle lobe
-	h += 0.55 * exp(-((x-9.0)*(x-9.0) + (z+7.5)*(z+7.5)) / 13.0)    # mastery ridge lobe
-	h += 0.48 * exp(-((x+2.0)*(x+2.0) + (z+9.0)*(z+9.0)) / 18.0)     # river mouth lobe
-	# Key hills / landmarks
-	h += 0.95 * exp(-((x+6.8)*(x+6.8) + (z+3.2)*(z+3.2)) / 18.0) # crash/jungle ridge
-	h += 1.55 * exp(-((x-6.8)*(x-6.8) + (z+4.0)*(z+4.0)) / 13.0) # mastery summit
-	h += 0.55 * exp(-((x-0.5)*(x-0.5) + (z-5.8)*(z-5.8)) / 18.0)
-	h += 0.42 * exp(-((x+3.0)*(x+3.0) + (z-2.0)*(z-2.0)) / 12.0)  # simile clearing rise
-	# Cliff bands: raise high ground edges for more dramatic silhouettes.
-	var cliff := smoothstep(1.9, 2.35, h)
-	h += cliff * 0.35
-	# Carve the river valley: smooth banks down into a shallow channel.
+	var h := n * 0.55
+	# Archipelago composition: a main island plus smaller connected islands.
+	var islands := [
+		# cx, cz, radius, height, ridge
+		Vector4(1.5, 1.5, 15.0, 1.35),
+		Vector4(-7.4, -3.2, 5.2, 1.05),
+		Vector4(-3.8, 1.1, 4.6, 0.85),
+		Vector4(2.0, 2.8, 4.8, 0.9),
+		Vector4(5.2, 5.8, 5.0, 0.95),
+		Vector4(6.8, -4.0, 4.4, 1.65),
+		Vector4(9.6, 5.9, 4.6, 0.85),
+		Vector4(-10.5, 4.5, 3.6, 0.7),
+		Vector4(12.0, -2.0, 3.4, 0.65),
+		Vector4(0.0, -9.0, 3.8, 0.6),
+		Vector4(-4.0, 8.5, 3.2, 0.55),
+	]
+	for isl: Vector4 in islands:
+		var dx := (x - isl.x) / isl.z
+		var dz := (z - isl.y) / isl.z
+		var d2 := dx*dx + dz*dz
+		if d2 > 1.0:
+			continue
+		var falloff := 1.0 - d2
+		falloff = falloff * falloff * (3.0 - 2.0 * falloff)
+		h += falloff * isl.w
+		# Elevated ridges on larger islands
+		if isl.w > 1.0:
+			h += falloff * 0.35 * exp(-d2 * 2.5)
+	# Landmark hills
+	h += 0.95 * exp(-((x+6.8)*(x+6.8) + (z+3.2)*(z+3.2)) / 12.0)
+	h += 1.55 * exp(-((x-6.8)*(x-6.8) + (z+4.0)*(z+4.0)) / 10.0)
+	h += 0.55 * exp(-((x-0.5)*(x-0.5) + (z-5.8)*(z-5.8)) / 14.0)
+	h += 0.42 * exp(-((x+3.0)*(x+3.0) + (z-2.0)*(z-2.0)) / 9.0)
+	h += 0.5 * exp(-((x-9.6)*(x-9.6) + (z-5.9)*(z-5.9)) / 10.0)
+	# Cliff bands
+	var cliff := smoothstep(1.85, 2.3, h)
+	h += cliff * 0.4
+	# Carve river channels between islands (water valleys)
 	var rd := _river_dist(x, z)
 	var carve := smoothstep(RIVER_BANK, RIVER_HALF_WIDTH + 0.6, rd)
 	if carve > 0.001:
 		h = lerp(h, -RIVER_DEPTH, carve)
-	# Beach shelf: flatten very low ground near water for natural shorelines.
-	if h < 0.25 and h > -0.15:
-		h = lerp(h, 0.05, 0.35)
+	# Extra straits: lower water between some islands
+	for strait in [Vector2(-1.0, -2.0), Vector2(4.0, 0.5), Vector2(8.0, 1.0)]:
+		var sd := Vector2(x - strait.x, z - strait.y).length()
+		if sd < 3.2:
+			var sc := smoothstep(3.2, 1.2, sd)
+			h = lerp(h, -0.55, sc * 0.55)
+	# Beach shelf
+	if h < 0.28 and h > -0.2:
+		h = lerp(h, 0.06, 0.4)
 	return h
 
 func _build_terrain_mesh() -> void:
@@ -421,6 +448,28 @@ func _build_river_crossing() -> void:
 		for z in [north.y, cross.y, south.y]:
 			add_child(_box(Vector3(0.12, 0.72, 0.12), "wood_d",
 				Vector3(cross.x + 1.02 * s, deck_y + 0.28, z), Vector3.ZERO, Vector3.ONE, false))
+
+func _build_extra_bridges() -> void:
+	# Additional natural bridges connecting the archipelago islands.
+	var bridges := [
+		[Vector2(-3.8, 1.1), Vector2(-1.0, 2.0)],
+		[Vector2(2.0, 2.8), Vector2(5.2, 5.8)],
+		[Vector2(6.8, -4.0), Vector2(9.6, 5.9)],
+	]
+	for b in bridges:
+		var a: Vector2 = b[0]; var bb: Vector2 = b[1]
+		var mid := (a + bb) * 0.5
+		var ay := _height_at(a.x, a.y) + 0.05
+		var by := _height_at(bb.x, bb.y) + 0.05
+		var deck_y := maxf(ay, by) + 0.12
+		var seg := _box(Vector3(1.6, 0.12, a.distance_to(bb) + 0.2), "wood",
+			Vector3(mid.x, deck_y, mid.y), Vector3.ZERO, Vector3.ONE, false)
+		add_child(seg)
+		seg.look_at(Vector3(bb.x, deck_y, bb.y), Vector3.UP)
+		for i in range(5):
+			var z := lerpf(a.y, bb.y, float(i) / 4.0)
+			var x := lerpf(a.x, bb.x, float(i) / 4.0)
+			add_child(_box(Vector3(1.7, 0.06, 0.24), "wood_d", Vector3(x, deck_y + 0.08, z), Vector3.ZERO, Vector3.ONE, false))
 
 func _build_paths() -> void:
 	var pts := [
@@ -636,8 +685,8 @@ func _try_build_external_nature() -> bool:
 		return false
 	var rng := RandomNumberGenerator.new(); rng.seed = 4242
 	var landmarks := [Vector3(-7.4,0,-3.2), Vector3(-3.8,0,1.1), Vector3(2.0,0,2.8), Vector3(5.2,0,5.8), Vector3(6.8,0,-4.0), Vector3(9.6,0,5.9)]
-	_scatter_external(tree_meshes, rng, landmarks, 70, false)
-	_scatter_external(rock_meshes, rng, landmarks, 35, true)
+	_scatter_external(tree_meshes, rng, landmarks, 95, false)
+	_scatter_external(rock_meshes, rng, landmarks, 50, true)
 	return true
 
 func _collect_nature_files(dir_path: String, out: Array[String]) -> void:
