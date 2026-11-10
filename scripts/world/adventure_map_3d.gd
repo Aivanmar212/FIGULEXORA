@@ -91,19 +91,19 @@ func _build_environment() -> void:
 	var we := WorldEnvironment.new()
 	var env := Environment.new()
 	env.background_mode = Environment.BG_COLOR
-	env.background_color = Color("#78C3EE")
+	env.background_color = Color("#6FB7E8")
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	env.ambient_light_color = Color("#BFE2F7")
-	env.ambient_light_energy = 0.30 # richer, less washed-out island colour
+	env.ambient_light_color = Color("#CFE9FB")
+	env.ambient_light_energy = 0.34 # richer, less washed-out island colour
 	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
-	env.tonemap_exposure = 0.88
+	env.tonemap_exposure = 0.92
 	env.tonemap_white = 1.0
 	env.fog_enabled = true
-	env.fog_light_color = Color("#8EC4E6")
-	env.fog_light_energy = 0.75
-	env.fog_density = 0.0022
-	env.fog_sky_affect = 0.3
-	env.fog_aerial_perspective = 0.12
+	env.fog_light_color = Color("#9FD0EE")
+	env.fog_light_energy = 0.82
+	env.fog_density = 0.0018
+	env.fog_sky_affect = 0.35
+	env.fog_aerial_perspective = 0.18
 	# Glow is a full-screen post-process; skip it on Android where the diorama
 	# already sits behind a bright 2D HUD and the fill-rate is precious.
 	env.glow_enabled = not OS.has_feature("mobile")
@@ -192,21 +192,32 @@ func _river_dist(x: float, z: float) -> float:
 
 func _height_at(x: float, z: float) -> float:
 	var n := _noise.get_noise_2d(x, z)
-	var h := n * 1.15
-	# island falloff
-	var dx := (x - 1.5) / 16.0
-	var dz := (z - 1.5) / 13.0
+	var h := n * 0.95
+	# Main island falloff with a softer, more natural shoreline.
+	var dx := (x - 1.5) / 17.0
+	var dz := (z - 1.5) / 14.5
 	var falloff := 1.0 - clampf(dx*dx + dz*dz, 0.0, 1.0)
-	h += falloff * 1.35
-	# key hills
-	h += 0.9 * exp(-((x+6.8)*(x+6.8) + (z+3.2)*(z+3.2)) / 18.0) # crash/jungle ridge
-	h += 1.35 * exp(-((x-6.8)*(x-6.8) + (z+4.0)*(z+4.0)) / 14.0) # mastery summit
-	h += 0.45 * exp(-((x-0.5)*(x-0.5) + (z-5.8)*(z-5.8)) / 20.0)
+	h += falloff * 1.55
+	# Secondary connected island lobes for a richer, less flat silhouette.
+	h += 0.72 * exp(-((x+10.5)*(x+10.5) + (z-4.5)*(z-4.5)) / 16.0)  # crash jungle lobe
+	h += 0.55 * exp(-((x-9.0)*(x-9.0) + (z+7.5)*(z+7.5)) / 13.0)    # mastery ridge lobe
+	h += 0.48 * exp(-((x+2.0)*(x+2.0) + (z+9.0)*(z+9.0)) / 18.0)     # river mouth lobe
+	# Key hills / landmarks
+	h += 0.95 * exp(-((x+6.8)*(x+6.8) + (z+3.2)*(z+3.2)) / 18.0) # crash/jungle ridge
+	h += 1.55 * exp(-((x-6.8)*(x-6.8) + (z+4.0)*(z+4.0)) / 13.0) # mastery summit
+	h += 0.55 * exp(-((x-0.5)*(x-0.5) + (z-5.8)*(z-5.8)) / 18.0)
+	h += 0.42 * exp(-((x+3.0)*(x+3.0) + (z-2.0)*(z-2.0)) / 12.0)  # simile clearing rise
+	# Cliff bands: raise high ground edges for more dramatic silhouettes.
+	var cliff := smoothstep(1.9, 2.35, h)
+	h += cliff * 0.35
 	# Carve the river valley: smooth banks down into a shallow channel.
 	var rd := _river_dist(x, z)
 	var carve := smoothstep(RIVER_BANK, RIVER_HALF_WIDTH + 0.6, rd)
 	if carve > 0.001:
 		h = lerp(h, -RIVER_DEPTH, carve)
+	# Beach shelf: flatten very low ground near water for natural shorelines.
+	if h < 0.25 and h > -0.15:
+		h = lerp(h, 0.05, 0.35)
 	return h
 
 func _build_terrain_mesh() -> void:
@@ -217,7 +228,7 @@ func _build_terrain_mesh() -> void:
 	var size_z := 28.0
 	var cx := 1.5
 	var cz := 1.5
-	var div := 64
+	var div := 72
 	for iz in range(div + 1):
 		for ix in range(div + 1):
 			var fx := float(ix) / float(div)
@@ -226,18 +237,25 @@ func _build_terrain_mesh() -> void:
 			var z := cz - size_z * 0.5 + fz * size_z
 			var y := _height_at(x, z)
 			var uv := Vector2(fx, fz)
-			var c := Color("#2A8B45").lerp(Color("#135C2C"), clampf(-_noise.get_noise_2d(x*1.7, z*1.7)*0.5+0.5, 0.0, 1.0))
+			var n2 := clampf(-_noise.get_noise_2d(x*1.7, z*1.7)*0.5+0.5, 0.0, 1.0)
+			var n3 := clampf(-_noise.get_noise_2d(x*3.1, z*2.9)*0.5+0.5, 0.0, 1.0)
+			var c := Color("#3DA84A").lerp(Color("#176B34"), n2*0.75)
+			c = c.lerp(Color("#2E8B45"), n3*0.25)
 			# Sun-bleached beach ring.
-			if y < 0.42: c = Color("#C9B078").lerp(c, clampf((y + 0.15) / 0.52, 0.0, 1.0))
+			if y < 0.45: c = Color("#D8C08A").lerp(c, clampf((y + 0.2) / 0.6, 0.0, 1.0))
 			# Rocky high ground and the mastery ridge.
-			if y > 2.05: c = c.lerp(Color("#7C8288"), clampf((y - 2.05) / 0.9, 0.0, 0.75))
+			if y > 1.85: c = c.lerp(Color("#7C8288"), clampf((y - 1.85) / 1.1, 0.0, 0.8))
+			if y > 2.5: c = c.lerp(Color("#636A72"), clampf((y - 2.5) / 0.8, 0.0, 0.6))
 			# Sandy river banks blending into grass.
 			var rd := _river_dist(x, z)
-			if rd < RIVER_BANK + 1.0:
-				var bank := smoothstep(RIVER_BANK + 1.0, RIVER_HALF_WIDTH - 0.2, rd)
-				c = c.lerp(Color("#CBB482"), bank)
-				if rd < RIVER_HALF_WIDTH - 0.4:
-					c = c.lerp(Color("#8C7A52"), 0.55)
+			if rd < RIVER_BANK + 1.2:
+				var bank := smoothstep(RIVER_BANK + 1.2, RIVER_HALF_WIDTH - 0.2, rd)
+				c = c.lerp(Color("#D2B884"), bank)
+				if rd < RIVER_HALF_WIDTH - 0.3:
+					c = c.lerp(Color("#9A855A"), 0.6)
+			# Tropical flower patches on high grass.
+			if y > 0.7 and n3 > 0.78:
+				c = c.lerp(Color("#F28C28"), 0.18)
 			st.set_uv(uv)
 			# Mesh vertex colours are linear; convert so authored hex values keep their
 			# intended saturation instead of washing out to pale mint.
@@ -465,7 +483,7 @@ func _build_instanced_nature() -> void:
 	var bush_xf: Array[Transform3D] = []
 	var rng := RandomNumberGenerator.new(); rng.seed = 4242
 	var landmarks := [Vector3(-7.4,0,-3.2), Vector3(-3.8,0,1.1), Vector3(2.0,0,2.8), Vector3(5.2,0,5.8), Vector3(6.8,0,-4.0), Vector3(9.6,0,5.9)]
-	for _i in range(84):
+	for _i in range(118):
 		var x := rng.randf_range(-13.2, 12.8)
 		var z := rng.randf_range(-10.2, 10.2)
 		var h := _height_at(x, z)
@@ -494,7 +512,7 @@ func _build_instanced_nature() -> void:
 			leafw_xf.append(Transform3D(Basis(Vector3.UP, yaw).scaled(Vector3(s*rng.randf_range(1.05,1.3), s*rng.randf_range(0.68,0.88), s*rng.randf_range(1.05,1.3))), Vector3(x, h + 1.02*s, z)))
 		if rng.randf() < 0.28:
 			bush_xf.append(Transform3D(Basis(Vector3.UP, rng.randf()*TAU).scaled(Vector3(s*rng.randf_range(0.7,1.05), s*rng.randf_range(0.55,0.8), s*rng.randf_range(0.7,1.05))), Vector3(x+rng.randf_range(-0.45,0.45), h+0.1*s, z+rng.randf_range(-0.45,0.45))))
-	for _i in range(42):
+	for _i in range(58):
 		var x := rng.randf_range(-12.0, 13.0); var z := rng.randf_range(-9.0, 9.0)
 		var h := _height_at(x, z)
 		if h < 0.15: continue
@@ -702,6 +720,10 @@ func _build_crash_site(p: Vector3) -> Node3D:
 	base.add_child(_cyl(0.055,0.065,1.45,"wood_d", Vector3(-1.35,0.88,0.95), Vector3(0,0,0), 6))
 	base.add_child(_box(Vector3(0.85,0.38,0.06),"wood", Vector3(-1.35,1.56,0.95), Vector3(0,10,0)))
 	base.add_child(_box(Vector3(0.72,0.08,0.07),"orange", Vector3(-1.35,1.56,0.95), Vector3(0,10,0), Vector3.ONE, false))
+	# Extra wreckage and jungle growth for a richer crash-site read.
+	base.add_child(_box(Vector3(0.95,0.12,0.34),"metal_d", Vector3(-0.35,0.18,1.15), Vector3(0,-12,6), Vector3.ONE, false))
+	base.add_child(_sph(0.34,"leaf3", Vector3(-1.9,0.35,0.35), Vector3(1.2,0.9,1.2), 8, 5, false))
+	base.add_child(_sph(0.26,"leaf2", Vector3(1.65,0.28,-0.55), Vector3(1.0,0.8,1.0), 7, 4, false))
 	return base
 
 func _build_jungle(p: Vector3) -> Node3D:
@@ -714,6 +736,10 @@ func _build_jungle(p: Vector3) -> Node3D:
 	# jungle gate marker
 	n.add_child(_cyl(0.08,0.09,1.7,"wood_d", Vector3(0,1.05,0), Vector3(0,0,0), 7))
 	n.add_child(_sph(0.26,"leaf3", Vector3(0,2.05,0), Vector3(1.1,0.8,1.1), 8, 5, false))
+	# denser jungle vignette
+	for o in [Vector3(-1.8,0,0.6), Vector3(1.6,0,1.2), Vector3(0.1,0,-1.3)]:
+		n.add_child(_cyl(0.07,0.11,1.2,"bark", o+Vector3(0,0.6,0), Vector3(0,0,0), 7))
+		n.add_child(_sph(0.42,"leaf", o+Vector3(0,1.35,0), Vector3(1.0,0.85,1.0), 8, 5, false))
 	return n
 
 func _build_river(p: Vector3) -> Node3D:
@@ -733,6 +759,10 @@ func _build_river(p: Vector3) -> Node3D:
 	boat.add_child(_box(Vector3(0.02,0.46,0.32),"white", Vector3(0.14,0.44,0), Vector3.ZERO, Vector3.ONE, false))
 	for o in [Vector3(-0.7,0,-1.4), Vector3(1.9,0,0.0), Vector3(-0.1,0,2.3)]:
 		n.add_child(_sph(0.2,"rock2", o+Vector3(0,0.14,0), Vector3(1.2,0.6,1.0), 7, 4, false))
+	# Riverside props: small dock + reeds for a distinct river-home identity.
+	n.add_child(_box(Vector3(1.6,0.08,0.5),"wood_d", Vector3(0.7,0.1,3.2), Vector3(0,0,0), Vector3.ONE, false))
+	for r in [Vector3(-1.1,0,1.0), Vector3(1.3,0,-0.8), Vector3(0.2,0,2.6)]:
+		n.add_child(_cyl(0.02,0.025,0.55,"leaf3", r+Vector3(0,0.27,0), Vector3(0,0,0), 5, false))
 	return n
 
 func _build_repair(p: Vector3) -> Node3D:
@@ -748,6 +778,9 @@ func _build_repair(p: Vector3) -> Node3D:
 		car.add_child(_cyl(0.125,0.125,0.09,"metal_d", wp, Vector3(90,0,0), 10, false))
 	n.add_child(_cyl(0.0,0.14,0.34,"orange", Vector3(1.05,0.2,0.5), Vector3(0,0,0), 8, false))
 	n.add_child(_box(Vector3(0.42,0.14,0.26),"wood_d", Vector3(-0.95,0.1,-0.42), Vector3(0,18,0), Vector3.ONE, false))
+	# Workshop clutter for a recognizable repair site.
+	n.add_child(_box(Vector3(0.55,0.12,0.35),"metal", Vector3(-0.4,0.1,-0.55), Vector3(0,0,0), Vector3.ONE, false))
+	n.add_child(_box(Vector3(0.3,0.28,0.3),"wood_d", Vector3(1.45,0.18,0.15), Vector3(0,12,0), Vector3.ONE, false))
 	return n
 
 func _build_mastery(p: Vector3) -> Node3D:
@@ -766,6 +799,9 @@ func _build_mastery(p: Vector3) -> Node3D:
 	_rotor.add_child(_box(Vector3(0.1,0.025,2.0),"metal_d", Vector3.ZERO, Vector3.ZERO, Vector3.ONE, false))
 	var glow := _sph(0.3,"gold", Vector3(0,1.35,0), Vector3.ONE, 10, 6, false)
 	n.add_child(glow)
+	# Summit beacon and rocky debris for a more impressive destination.
+	n.add_child(_box(Vector3(0.08,0.95,0.08),"gold", Vector3(0,0.72,0), Vector3(0,0,0), Vector3.ONE, false))
+	n.add_child(_sph(0.18,"rock", Vector3(1.35,0.15,-0.85), Vector3(1.2,0.5,1.0), 7, 4, false))
 	return n
 
 func _build_home(p: Vector3) -> Node3D:
@@ -779,6 +815,9 @@ func _build_home(p: Vector3) -> Node3D:
 	n.add_child(_box(Vector3(0.22,0.22,0.06),"glass", Vector3(0.32,0.52,0.5), Vector3.ZERO, Vector3.ONE, false))
 	n.add_child(_cyl(0.055,0.065,1.35,"wood_d", Vector3(0.92,0.72,0), Vector3(0,0,0), 6, false))
 	n.add_child(_box(Vector3(0.02,0.3,0.36),"gold", Vector3(1.08,1.22,0), Vector3.ZERO, Vector3.ONE, false))
+	# Garden and fence for a welcoming home environment.
+	n.add_child(_box(Vector3(1.9,0.05,1.6),"grass_c", Vector3(0,0.04,0), Vector3.ZERO, Vector3.ONE, false))
+	n.add_child(_box(Vector3(0.06,0.35,1.6),"wood_d", Vector3(0.95,0.2,0), Vector3.ZERO, Vector3.ONE, false))
 	return n
 
 func _build_distant_depth() -> void:
@@ -839,9 +878,9 @@ func _build_camera() -> void:
 	# Mobile-tuned: slightly closer + wider FOV so landmarks fill a 6" phone
 	# landscape viewport without making the diorama feel tiny.
 	_camera = Camera3D.new()
-	_camera.position = Vector3(10.8, 14.5, 10.8)
-	_camera.rotation_degrees = Vector3(-45, 45, 0)
-	_camera.fov = 42.0
+	_camera.position = Vector3(11.8, 16.2, 12.2)
+	_camera.rotation_degrees = Vector3(-48, 46, 0)
+	_camera.fov = 40.0
 	_camera.near = 0.15
 	_camera.far = 180.0
 	_camera.current = true
