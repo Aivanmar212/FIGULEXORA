@@ -5,7 +5,7 @@ extends FigulexoraScreen
 
 func _ready() -> void:
 	super()
-	add_backdrop("res://assets/art/backgrounds/bg_home.svg")
+	add_backdrop("res://assets/art/backgrounds/bg_fantasy_page.svg")
 	add_scrim(0.40)
 	AudioManager.play_open()
 	AudioManager.play_context("menu")
@@ -22,6 +22,8 @@ func _ready() -> void:
 
 	# ---- AUDIO ----
 	list.add_child(UIKit.make_section_header("AUDIO  🔊", UIKit.YELLOW))
+	list.add_child(_master_volume_row())
+	list.add_child(_mute_toggle_row())
 	list.add_child(_sfx_toggle_row())
 	list.add_child(_music_toggle_row())
 	list.add_child(_sfx_volume_row())
@@ -29,7 +31,11 @@ func _ready() -> void:
 
 	# ---- DISPLAY ----
 	list.add_child(UIKit.make_section_header("DISPLAY  ✦", UIKit.SKY))
+	list.add_child(_fullscreen_row())
 	list.add_child(_theme_row())
+
+	# ---- ACCESSIBILITY ----
+	list.add_child(UIKit.make_section_header("ACCESSIBILITY  ‹A›", UIKit.ORANGE))
 	list.add_child(_font_slider_row())
 
 	# ---- GAMEPLAY ----
@@ -39,6 +45,15 @@ func _ready() -> void:
 	# ---- NOTIFICATIONS ----
 	list.add_child(UIKit.make_section_header("NOTIFICATIONS  🔔", UIKit.PINK))
 	list.add_child(_push_toggle_row())
+
+	# ---- GENERAL ----
+	list.add_child(UIKit.make_section_header("GENERAL  ⚙", UIKit.MUTED))
+	list.add_child(_reset_row())
+	list.add_child(_reset_game_row())
+
+	# ---- TESTING ----
+	list.add_child(UIKit.make_section_header("TESTING MODE  🧪", UIKit.ORANGE))
+	list.add_child(_testing_mode_row())
 
 	# Rank footer (cosmetic only, preserved from SaveService)
 	list.add_child(_rank_row())
@@ -69,11 +84,44 @@ func _row(title: String, caption: String) -> HBoxContainer:
 	return row
 
 func _toggle_control(on: bool, name_hint: String) -> Button:
-	# Game toggle — blue pill ON, grey pill OFF; 160×72 thumb-safe.
+	# Game toggle — blue pill ON, grey pill OFF; 176×88 thumb-safe.
 	var btn := UIKit.make_toggle(on, UIKit.BLUE)
 	btn.name = name_hint
-	btn.custom_minimum_size = Vector2(160, 72)
+	btn.custom_minimum_size = Vector2(176, 104)
 	return btn
+
+func _master_volume_row() -> Control:
+	var slider := UIKit.make_game_slider(UIKit.GOLD)
+	slider.min_value = 0.0
+	slider.max_value = 1.0
+	slider.step = 0.05
+	slider.value = SaveService.master_volume()
+	slider.name = "MasterVolumeSlider"
+	slider.value_changed.connect(func(v: float):
+		SaveService.set_setting("master_vol", v)
+		SaveService.apply_audio_settings())
+	slider.drag_ended.connect(func(_c: bool): AudioManager.play_click())
+	return UIKit.make_settings_row(UIKit.ICON_SETTINGS, UIKit.GOLD, "MASTER VOLUME", "Overall loudness of music and effects.", slider)
+
+func _mute_toggle_row() -> Control:
+	var control := _toggle_control(SaveService.muted(), "MuteButton")
+	control.pressed.connect(func():
+		var on := not SaveService.muted()
+		SaveService.set_setting("muted", on)
+		SaveService.apply_audio_settings()
+		UIKit.set_toggle_visual(control, on, UIKit.ORANGE)
+		AudioManager.play_click())
+	return UIKit.make_settings_row(UIKit.ICON_SOUND, UIKit.ORANGE, "MUTE ALL", "Silence every sound until you unmute.", control)
+
+func _fullscreen_row() -> Control:
+	var control := _toggle_control(SaveService.fullscreen(), "FullscreenButton")
+	control.pressed.connect(func():
+		var on := not SaveService.fullscreen()
+		SaveService.set_setting("fullscreen", on)
+		SaveService.apply_window_settings()
+		UIKit.set_toggle_visual(control, on, UIKit.SKY)
+		AudioManager.play_click())
+	return UIKit.make_settings_row("⛶", UIKit.SKY, "FULLSCREEN", "Switch between windowed and fullscreen.", control)
 
 func _sfx_toggle_row() -> Control:
 	var control := _toggle_control(SaveService.sfx_on(), "SoundButton")
@@ -126,7 +174,7 @@ func _theme_row() -> Control:
 	var current := SaveService.hot_style()
 	var btn := UIKit.make_game_secondary("DEFAULT" if current == "default" else "COLORED", "", 22)
 	btn.name = "ThemeButton"
-	btn.custom_minimum_size = Vector2(220, 84)
+	btn.custom_minimum_size = Vector2(230, 104)
 	btn.pressed.connect(func():
 		var n := "colored" if SaveService.hot_style() == "default" else "default"
 		SaveService.set_setting("hot_style", n)
@@ -157,6 +205,20 @@ func _font_label(step: int) -> String:
 		2: return "LARGE"
 		_: return "NORMAL"
 
+## Full-unlock exploration mode: switches (on next launch) to the separate
+## QA test profile where every level, mission and badge is unlocked. The
+## production profile and its progress are kept untouched and return when
+## the toggle is off. Works in every build with no launch arguments.
+func _testing_mode_row() -> Control:
+	var control := _toggle_control(SaveService.testing_unlock_enabled(), "TestingModeButton")
+	control.pressed.connect(func():
+		var on := not SaveService.testing_unlock_enabled()
+		SaveService.set_testing_unlock_enabled(on)
+		UIKit.set_toggle_visual(control, on, UIKit.ORANGE)
+		AudioManager.play_click()
+		show_toast("TESTING MODE %s — restart the game to apply. All levels, missions and badges unlock in the separate test profile; your real progress is kept safe." % ("ON" if on else "OFF"), UIKit.ORANGE))
+	return UIKit.make_settings_row("🧪", UIKit.ORANGE, "TESTING MODE — UNLOCK ALL", "Exploration only: on the next launch, switches to the separate QA test profile with every level, mission and badge unlocked. Your real progress is kept safe. Restart the game to apply.", control)
+
 func _push_toggle_row() -> Control:
 	var control := _toggle_control(SaveService.push_on(), "PushButton")
 	control.pressed.connect(func():
@@ -169,9 +231,106 @@ func _push_toggle_row() -> Control:
 func _category_level_row() -> Control:
 	var btn := UIKit.make_game_secondary("VIEW", "", 22)
 	btn.name = "CategoryLevelsButton"
-	btn.custom_minimum_size = Vector2(180, 84)
+	btn.custom_minimum_size = Vector2(200, 104)
 	btn.pressed.connect(func(): AudioManager.play_open(); _open_category_panel())
 	return UIKit.make_settings_row(UIKit.ICON_BADGE, UIKit.GOLD, "CATEGORY LEVELS", "View your level in each category (Simile, Metaphor, Personification, Mastery).", btn)
+
+func _reset_row() -> Control:
+	var btn := UIKit.make_button("RESET", "red", 22)
+	btn.name = "ResetSettingsButton"
+	btn.custom_minimum_size = Vector2(200, 104)
+	btn.pressed.connect(func(): AudioManager.play_open(); _open_reset_confirm())
+	return UIKit.make_settings_row("⟲", UIKit.RED, "RESET SETTINGS", "Restore audio, display and text defaults. Your progress and profile are kept.", btn)
+
+func _open_reset_confirm() -> void:
+	var overlay := Control.new()
+	overlay.name = "ResetSettingsPanel"
+	overlay.set_anchors_preset(Control.PRESET_FULL_RECT)
+	overlay.mouse_filter = Control.MOUSE_FILTER_STOP
+	overlay.add_child(UIKit.make_dialog_dim(Color(0.03, 0.06, 0.12, 0.72)))
+	var center := UIKit.make_dialog_center()
+	overlay.add_child(center)
+	var panel := UIKit.make_modal_panel(minf(760.0, get_viewport_rect().size.x - 120.0))
+	center.add_child(panel)
+	UIKit.animate_modal_enter(panel)
+	var box := VBoxContainer.new()
+	box.add_theme_constant_override("separation", 14)
+	panel.add_child(box)
+	box.add_child(UIKit.make_display("RESET SETTINGS?", 32, UIKit.NAVY, HORIZONTAL_ALIGNMENT_LEFT))
+	box.add_child(UIKit.wrap_label("Audio, display mode and text size return to their defaults. Your profile, points and progress are not affected.", 20, UIKit.INK))
+	var row := HBoxContainer.new()
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	row.add_theme_constant_override("separation", 16)
+	var cancel := UIKit.make_game_secondary("CANCEL", "", 22)
+	cancel.custom_minimum_size = Vector2(220, 104)
+	cancel.pressed.connect(func():
+		AudioManager.play_close()
+		UIKit.animate_modal_exit(panel, func(): overlay.queue_free()))
+	var reset := UIKit.make_button("RESET", "red", 24)
+	reset.custom_minimum_size = Vector2(220, 104)
+	reset.pressed.connect(func():
+		SaveService.reset_settings()
+		SaveService.apply_audio_settings()
+		SaveService.apply_window_settings()
+		UIKit.apply_settings()
+		get_tree().reload_current_scene())
+	row.add_child(cancel)
+	row.add_child(reset)
+	box.add_child(row)
+	add_child(overlay)
+
+func _reset_game_row() -> Control:
+	var btn := UIKit.make_button("RESET GAME", "red", 22)
+	btn.name = "ResetGameButton"
+	btn.custom_minimum_size = Vector2(240, 104)
+	btn.pressed.connect(func(): AudioManager.play_open(); _open_reset_game_confirm())
+	return UIKit.make_settings_row("⟲", UIKit.RED, "RESET GAME", "Erase everything and start over like a new installation. All maps, badges, learning progress and rewards return to their original state. This action cannot be undone.", btn)
+
+## Global reset confirmation. Cancelling changes nothing. Confirming runs
+## the centralized SaveService.reset_entire_game() (fresh defaults flushed
+## atomically to the save file), clears transient Flow navigation, then
+## routes through the splash (the app entry point) so the player lands on
+## the fresh welcome screen exactly as after a fresh install — no
+## in-process screen keeps showing pre-reset progress.
+func _open_reset_game_confirm() -> void:
+	var overlay := Control.new()
+	overlay.name = "ResetGamePanel"
+	overlay.set_anchors_preset(Control.PRESET_FULL_RECT)
+	overlay.mouse_filter = Control.MOUSE_FILTER_STOP
+	overlay.add_child(UIKit.make_dialog_dim(Color(0.03, 0.06, 0.12, 0.72)))
+	var center := UIKit.make_dialog_center()
+	overlay.add_child(center)
+	var panel := UIKit.make_modal_panel(minf(820.0, get_viewport_rect().size.x - 120.0))
+	center.add_child(panel)
+	UIKit.animate_modal_enter(panel)
+	var box := VBoxContainer.new()
+	box.add_theme_constant_override("separation", 14)
+	panel.add_child(box)
+	box.add_child(UIKit.make_display("RESET ENTIRE GAME?", 32, UIKit.NAVY, HORIZONTAL_ALIGNMENT_LEFT))
+	box.add_child(UIKit.wrap_label("Are you sure you want to reset your entire game? All maps, badges, achievements, learning progress, and saved rewards will return to their original state. This action cannot be undone.", 20, UIKit.INK))
+	var row := HBoxContainer.new()
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	row.add_theme_constant_override("separation", 16)
+	var cancel := UIKit.make_game_secondary("CANCEL", "", 22)
+	cancel.name = "ResetGameCancelButton"
+	cancel.custom_minimum_size = Vector2(220, 104)
+	cancel.pressed.connect(func():
+		AudioManager.play_close()
+		UIKit.animate_modal_exit(panel, func(): overlay.queue_free()))
+	var reset := UIKit.make_button("RESET GAME", "red", 24)
+	reset.name = "ResetGameConfirmButton"
+	reset.custom_minimum_size = Vector2(260, 104)
+	reset.pressed.connect(func():
+		SaveService.reset_entire_game()
+		Flow.reset_transient()
+		SaveService.apply_audio_settings()
+		SaveService.apply_window_settings()
+		UIKit.apply_settings()
+		change_scene("res://scenes/splash/splash.tscn"))
+	row.add_child(cancel)
+	row.add_child(reset)
+	box.add_child(row)
+	add_child(overlay)
 
 func _rank_row() -> Control:
 	var row := _row("EXPLORER RANK", "Cosmetic title earned through play. Does not affect gameplay.")
@@ -206,7 +365,7 @@ func _open_category_panel() -> void:
 		r.add_child(UIKit.make_label("%d / %d" % [cleared, int(entry[2])], 18, UIKit.NAVY))
 		box.add_child(r)
 	var close := UIKit.make_game_secondary("CLOSE", "", 22)
-	close.custom_minimum_size = Vector2(200, 84)
+	close.custom_minimum_size = Vector2(220, 104)
 	close.pressed.connect(func():
 		AudioManager.play_close()
 		UIKit.animate_modal_exit(panel, func(): overlay.queue_free()))

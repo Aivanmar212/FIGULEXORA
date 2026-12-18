@@ -86,8 +86,8 @@ func _build_mcq() -> void:
 		b.name = "Choice%d" % i
 		b.text = "   %s.   %s" % [letters[i] if i < letters.size() else str(i + 1), String(choices[i])]
 		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
-		b.custom_minimum_size = Vector2(0, 108)
-		b.add_theme_font_size_override("font_size", 28)
+		b.custom_minimum_size = Vector2(0, 120)
+		b.add_theme_font_size_override("font_size", UIKit.scaled_font_size(28))
 		UIKit.apply_font(b, false)
 		var accent: Color = accent_order[i % accent_order.size()]
 		b.add_theme_stylebox_override("normal", _choice_style(UIKit.WHITE, UIKit.NAVY, UIKit.INK))
@@ -99,7 +99,7 @@ func _build_mcq() -> void:
 		b.add_theme_color_override("font_pressed_color", UIKit.NAVY)
 		b.add_theme_color_override("font_outline_color", Color(1, 1, 1, 0.0))
 		b.add_theme_constant_override("outline_size", 0)
-		b.add_theme_font_size_override("font_size", 28)
+		b.add_theme_font_size_override("font_size", UIKit.scaled_font_size(28))
 		b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 		UIKit.add_press_animation(b)
 		UIKit.add_hover_lift(b)
@@ -181,7 +181,7 @@ func _build_typed() -> void:
 	add_child(_field)
 	var submit := UIKit.make_button("SUBMIT ANSWER", "orange", 28)
 	submit.name = "SubmitTyped"
-	submit.custom_minimum_size = Vector2(300, 92)
+	submit.custom_minimum_size = Vector2(320, 108)
 	submit.size_flags_horizontal = Control.SIZE_SHRINK_END
 	submit.pressed.connect(_submit_typed)
 	add_child(submit)
@@ -220,7 +220,7 @@ func _build_arrange() -> void:
 	_tray.name = "AnswerTray"
 	_tray.add_theme_constant_override("h_separation", 10)
 	_tray.add_theme_constant_override("v_separation", 10)
-	_tray.custom_minimum_size = Vector2(0, 96)
+	_tray.custom_minimum_size = Vector2(0, 112)
 	tray_panel.add_child(_tray)
 	add_child(tray_panel)
 	var bank_panel := PanelContainer.new()
@@ -238,14 +238,14 @@ func _build_arrange() -> void:
 	_bank.name = "WordBank"
 	_bank.add_theme_constant_override("h_separation", 10)
 	_bank.add_theme_constant_override("v_separation", 10)
-	_bank.custom_minimum_size = Vector2(0, 96)
+	_bank.custom_minimum_size = Vector2(0, 112)
 	bank_panel.add_child(_bank)
 	add_child(bank_panel)
 	var actions := HBoxContainer.new()
 	actions.add_theme_constant_override("separation", 12)
 	add_child(actions)
 	var clear := UIKit.make_button("CLEAR", "blue", 24)
-	clear.custom_minimum_size = Vector2(190, 82)
+	clear.custom_minimum_size = Vector2(200, 104)
 	clear.pressed.connect(func():
 		AudioManager.play_click()
 		_ordered.clear()
@@ -253,7 +253,7 @@ func _build_arrange() -> void:
 	actions.add_child(clear)
 	_check = UIKit.make_button("CHECK SENTENCE", "orange", 26)
 	_check.name = "CheckArrange"
-	_check.custom_minimum_size = Vector2(0, 82)
+	_check.custom_minimum_size = Vector2(0, 104)
 	_check.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_check.pressed.connect(_check_arrange)
 	actions.add_child(_check)
@@ -291,8 +291,8 @@ func _rebuild_bank() -> void:
 func _tile_button(text: String) -> Button:
 	var b := Button.new()
 	b.text = text
-	b.custom_minimum_size = Vector2(maxf(100.0, 24.0 + text.length() * 14.0), 66)
-	b.add_theme_font_size_override("font_size", 23)
+	b.custom_minimum_size = Vector2(maxf(110.0, 28.0 + text.length() * 16.0), 88)
+	b.add_theme_font_size_override("font_size", UIKit.scaled_font_size(23))
 	UIKit.apply_font(b, false)
 	b.add_theme_stylebox_override("normal", UIKit.style_primary("gold"))
 	b.add_theme_stylebox_override("hover", UIKit.style_primary("gold"))

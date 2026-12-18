@@ -6,7 +6,7 @@ const FIGURES := ["simile", "metaphor", "personification", "mastery"]
 
 func _ready() -> void:
 	super()
-	add_backdrop("res://assets/art/backgrounds/bg_home.svg")
+	add_backdrop("res://assets/art/backgrounds/bg_fantasy_page.svg")
 	add_scrim(0.40)
 	AudioManager.play_open()
 	AudioManager.play_context("menu")

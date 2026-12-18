@@ -20,6 +20,8 @@ static func mission_complete(figure: String) -> bool:
 	return t > 0 and cleared(figure) >= t
 
 static func region_unlocked(figure: String) -> bool:
+	if SaveService.is_testing_unlock_active():
+		return true
 	match figure:
 		"simile":
 			return true
@@ -72,6 +74,8 @@ static func total_questions() -> int:
 
 ## ---------------------------------------------------------------- sessions
 static func session_unlocked(sess: Dictionary) -> bool:
+	if SaveService.is_testing_unlock_active():
+		return true
 	var number := int(sess.get("number", 1))
 	if number <= 1:
 		return true
@@ -90,6 +94,8 @@ static func node_state(q: Dictionary) -> String:
 	var qid := String(q.get("question_id", ""))
 	if SaveService.is_cleared(qid):
 		return "cleared"
+	if SaveService.is_testing_unlock_active():
+		return "next"
 	var figure := String(q.get("figure", ""))
 	if int(q.get("level", -1)) == SaveService.next_level(figure) \
 			and region_unlocked(figure):

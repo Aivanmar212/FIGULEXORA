@@ -89,7 +89,7 @@ func _build_ui() -> void:
 	_dots.alignment = BoxContainer.ALIGNMENT_CENTER
 	_dots.add_theme_constant_override("separation", 7)
 	top.add_child(_dots)
-	_counter = UIKit.make_chip("1 / %d" % _pages.size(), UIKit.YELLOW, 20)
+	_counter = UIKit.make_stat_chip("1 / %d" % _pages.size(), UIKit.GOLD, 20)
 	top.add_child(_counter)
 
 	# ---------------------------------------------------------------- body
@@ -125,6 +125,7 @@ func _build_ui() -> void:
 	# 3D educational demo viewport (figure-specific, same as mini-lesson).
 	var demo := _build_learn_3d_demo(String(_sess.get("figure", "simile")))
 	demo.custom_minimum_size = Vector2(0, 160)
+	demo.name = "Lesson3DDemo"
 	canvas.add_child(demo)
 	_stage_title = UIKit.make_display("", 32, UIKit.NAVY, HORIZONTAL_ALIGNMENT_LEFT)
 	canvas.add_child(_stage_title)
@@ -141,12 +142,12 @@ func _build_ui() -> void:
 	column.add_child(foot)
 	_prev = UIKit.make_button("BACK", "light", 26)
 	_prev.name = "PrevButton"
-	_prev.custom_minimum_size = Vector2(240, 90)
+	_prev.custom_minimum_size = Vector2(260, 108)
 	_prev.pressed.connect(_on_prev)
 	foot.add_child(_prev)
 	_next = UIKit.make_button("NEXT", "orange", 30)
 	_next.name = "NextButton"
-	_next.custom_minimum_size = Vector2(360, 94)
+	_next.custom_minimum_size = Vector2(380, 120)
 	_next.pressed.connect(_on_next)
 	foot.add_child(_next)
 	_rebuild_dots()
@@ -180,7 +181,7 @@ func _rebuild_rail() -> void:
 		return
 	for child in _rail.get_children():
 		child.queue_free()
-	var header := UIKit.make_label("YOUR BRIEFING", 16, Color(1, 1, 1, 0.55), HORIZONTAL_ALIGNMENT_LEFT)
+	var header := UIKit.make_label("YOUR BRIEFING", 16, Color("#3E5265"), HORIZONTAL_ALIGNMENT_LEFT)
 	_rail.add_child(header)
 	var seen := {}
 	for i in range(_pages.size()):
@@ -192,7 +193,7 @@ func _rebuild_rail() -> void:
 		var active := String((_pages[_page] as Dictionary).get("kind", "intro")) == kind
 		var item := PanelContainer.new()
 		var style := StyleBoxFlat.new()
-		style.bg_color = Color(1, 1, 1, 0.95) if active else Color(1, 1, 1, 0.14)
+		style.bg_color = Color(1, 1, 1, 0.95) if active else Color(0.08, 0.14, 0.20, 0.06)
 		style.border_color = UIKit.GOLD if active else Color(1, 1, 1, 0.0)
 		style.set_border_width_all(4 if active else 0)
 		style.set_corner_radius_all(UIKit.RADIUS_SM)
@@ -207,13 +208,13 @@ func _rebuild_rail() -> void:
 		var row := HBoxContainer.new()
 		row.add_theme_constant_override("separation", 10)
 		item.add_child(row)
-		var mark := UIKit.make_label("●" if active else "○", 20, UIKit.GOLD if active else Color(1, 1, 1, 0.5))
+		var mark := UIKit.make_label("●" if active else "○", 20, UIKit.GOLD if active else Color("#7A8B99"))
 		row.add_child(mark)
-		row.add_child(UIKit.make_label(label, 20, UIKit.NAVY if active else Color(1, 1, 1, 0.75), HORIZONTAL_ALIGNMENT_LEFT))
+		row.add_child(UIKit.make_label(label, 20, UIKit.NAVY if active else Color("#3E5265"), HORIZONTAL_ALIGNMENT_LEFT))
 		_rail.add_child(item)
 	var tip := UIKit.make_spacer_v()
 	_rail.add_child(tip)
-	var hint := UIKit.make_label("Read each page, then continue. You can come back any time.", 17, Color(1, 1, 1, 0.55))
+	var hint := UIKit.make_label("Read each page, then continue. You can come back any time.", 18, Color("#3E5265"))
 	hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_rail.add_child(hint)
 
@@ -234,12 +235,18 @@ func _show_page(index: int) -> void:
 	_body_host.add_child(scroll)
 	var content := VBoxContainer.new()
 	content.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	content.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	content.add_theme_constant_override("separation", 16)
 	scroll.add_child(content)
+	var demo := _panel.find_child("Lesson3DDemo", true, false)
+	if demo != null:
+		demo.visible = kind != "intro"
 
 	match kind:
 		"intro":
-			content.add_child(UIKit.wrap_label(String(page.get("text", "")), 32, UIKit.INK, HORIZONTAL_ALIGNMENT_LEFT))
+			content.add_child(UIKit.make_eyebrow("WELCOME, EXPLORER"))
+			var intro_text := UIKit.wrap_label(String(page.get("text", "")), 34, UIKit.INK, HORIZONTAL_ALIGNMENT_LEFT)
+			content.add_child(intro_text)
 		"lesson":
 			content.add_child(UIKit.make_label("WHAT YOU NEED TO KNOW", 19, UIKit.SKY))
 			content.add_child(UIKit.wrap_label(String(page.get("text", "")), 31, UIKit.INK, HORIZONTAL_ALIGNMENT_LEFT))
@@ -300,8 +307,7 @@ func _build_learn_3d_demo(figure: String) -> Control:
 	var root := Node3D.new()
 	vp.add_child(root)
 	var cam := Camera3D.new()
-	cam.position = Vector3(0, 1.2, 3.5)
-	cam.look_at(Vector3(0, 0.4, 0), Vector3.UP)
+	cam.look_at_from_position(Vector3(0, 1.2, 3.5), Vector3(0, 0.4, 0), Vector3.UP)
 	cam.fov = 48.0
 	vp.add_child(cam)
 	var light := DirectionalLight3D.new()

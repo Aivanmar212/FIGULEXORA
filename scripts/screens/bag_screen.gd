@@ -4,7 +4,7 @@ extends FigulexoraScreen
 
 func _ready() -> void:
 	super()
-	add_backdrop("res://assets/art/backgrounds/bg_home.svg")
+	add_backdrop("res://assets/art/backgrounds/bg_fantasy_page.svg")
 	add_scrim(0.40)
 	AudioManager.play_open()
 	AudioManager.play_context("menu")
@@ -30,7 +30,7 @@ func _ready() -> void:
 		groups[g].append(item)
 
 	for g in order:
-		root_list.add_child(UIKit.make_stat_chip_dark(g.to_upper(), UIKit.GOLD, 16))
+		root_list.add_child(UIKit.make_section_header(g.to_upper(), UIKit.GOLD))
 		var grid := GridContainer.new()
 		grid.columns = 2
 		grid.add_theme_constant_override("h_separation", 16)

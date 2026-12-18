@@ -55,3 +55,18 @@ FIGULEXORA_PLANNING/**/screenshots_raw/
 # Visual-upgrade derived client-reference renders/extractions (regeneratable from local PDF; large)
 FIGULEXORA_PLANNING/VISUAL_UPGRADE/pdf_pages/
 FIGULEXORA_PLANNING/VISUAL_UPGRADE/pdf_images/
+
+# Release artifacts and local tooling (never committed)
+RELEASE/
+FINAL_RELEASE/
+.tools/
+tools/_asset_check/
+__pycache__/
+*.pyc
+*.dpapi
+rclone.conf
+testing_mode.enabled
+git_status.txt
+
+# Editor backup snapshots
+*_BACKUP

@@ -149,14 +149,14 @@ func _build_ui() -> void:
 	foot.add_child(UIKit.make_spacer_h())
 	var hint := UIKit.make_button("HINT", "gold", 24)
 	hint.name = "HintButton"
-	hint.custom_minimum_size = Vector2(200, 88)
+	hint.custom_minimum_size = Vector2(220, 104)
 	hint.pressed.connect(func():
 		AudioManager.play_click()
 		_hint_label.text = "HINT: " + String(_questions[_index].get("hint", "Read the sentence carefully.")))
 	foot.add_child(hint)
 	var skip := UIKit.make_button("SKIP FOR NOW", "blue", 24)
 	skip.name = "SkipButton"
-	skip.custom_minimum_size = Vector2(260, 88)
+	skip.custom_minimum_size = Vector2(280, 104)
 	skip.pressed.connect(func():
 		AudioManager.play_click()
 		_show_question((_index + 1) % _questions.size()))
@@ -184,7 +184,7 @@ func _build_ui() -> void:
 	_feedback_body = UIKit.wrap_label("", 24, UIKit.INK, HORIZONTAL_ALIGNMENT_CENTER)
 	fbox.add_child(_feedback_body)
 	_feedback_button = UIKit.make_button("TRY AGAIN", "orange", 28)
-	_feedback_button.custom_minimum_size = Vector2(360, 92)
+	_feedback_button.custom_minimum_size = Vector2(380, 108)
 	_feedback_button.pressed.connect(_on_feedback_button)
 	fbox.add_child(_feedback_button)
 	add_child(_feedback_overlay)

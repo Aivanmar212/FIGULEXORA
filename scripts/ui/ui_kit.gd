@@ -11,58 +11,68 @@ static var font_scale := 1.0
 static var hot_style := "default"
 static var _checker_tex: Texture2D = null
 
+# Mobile readability tuning for the 1920x1080 design space. Every label made
+# through UIKit gets this base lift (plus the player's Small/Normal/Large font
+# setting) and can never fall below FONT_FLOOR. This keeps the hierarchy while
+# pulling small captions up to a child-friendly size.
+const READABILITY_SCALE := 1.15
+const FONT_FLOOR := 20
+
+static func scaled_font_size(base_size: int) -> int:
+	return int(round(maxf(float(base_size) * READABILITY_SCALE * font_scale, float(FONT_FLOOR))))
+
 # ------------------------------------------------------------------ palette
-# Brand core — reference-driven: checkerboard blues + warm cream + Y2K yellow.
-# Checker A is the reference sky blue; Checker B is pure white.
-const Y2K_BLUE := Color("#6FA8DC")
-const Y2K_BLUE_DEEP := Color("#2F6BFF")
-const Y2K_YELLOW := Color("#FFD23F")
-const Y2K_CREAM := Color("#FFF3C0")
-const Y2K_PINK := Color("#FF7AB6")
-const Y2K_NAVY := Color("#1E3A5F")
-const CHECKER_A := Color("#6FA8DC")
-const CHECKER_B := Color("#FFFFFF")
+# Fantasy-adventure core: twilight navy, antique gold, warm parchment.
+# Every screen draws from these tokens so the whole game reads as one world.
+const Y2K_BLUE := Color("#6FA3BF")
+const Y2K_BLUE_DEEP := Color("#2E6E9E")
+const Y2K_YELLOW := Color("#E2B96B")
+const Y2K_CREAM := Color("#F6EEDC")
+const Y2K_PINK := Color("#C77A8E")
+const Y2K_NAVY := Color("#102A3C")
+const CHECKER_A := Color("#6FA3BF")
+const CHECKER_B := Color("#F6EEDC")
 
 # Semantic scale
-const INK := Color("#1A2F5A")          # primary text on cream/white
-const MUTED := Color("#5B6B8A")        # secondary text
-const NAVY := Color("#1E3A5F")         # headings on light / branding
-const NAVY_LIGHT := Color("#2F6BFF")
-const NAVY_DEEP := Color("#14294D")
-const BLUE := Color("#2F6BFF")
-const BLUE_DEEP := Color("#1C4FD6")
-const SKY := Color("#5AA7E0")
-const SKY_LIGHT := Color("#A9D6E5")
-const AQUA := Color("#2ED3C3")
-const JUNGLE := Color("#5CB860")
-const JUNGLE_DEEP := Color("#3D8B45")
-const ORANGE := Color("#FF8A3D")
-const GOLD := Color("#FFC53D")
-const YELLOW := Color("#FFD23F")
-const PINK := Color("#FF7AB6")
-const RED := Color("#F04452")
-const LOCKED := Color("#9AA7BD")
+const INK := Color("#14202E")          # primary text on parchment/white
+const MUTED := Color("#55697C")        # secondary text
+const NAVY := Color("#12283A")         # headings on light / branding
+const NAVY_LIGHT := Color("#2F5570")
+const NAVY_DEEP := Color("#081826")
+const BLUE := Color("#2E6E9E")
+const BLUE_DEEP := Color("#1D5278")
+const SKY := Color("#6FA3BF")
+const SKY_LIGHT := Color("#A9C9DA")
+const AQUA := Color("#2FA79A")
+const JUNGLE := Color("#2F7D62")
+const JUNGLE_DEEP := Color("#1E5A46")
+const ORANGE := Color("#C97B43")
+const GOLD := Color("#E2B96B")
+const YELLOW := Color("#E9C46A")
+const PINK := Color("#C77A8E")
+const RED := Color("#C25450")
+const LOCKED := Color("#8A99A8")
 
-# Surfaces — cream is the hero surface; white is the content surface.
-const CREAM := Color("#FFF3C0")
-const CREAM_DEEP := Color("#FFE9A8")
-const CREAM_SOFT := Color("#FFF9E3")
-const PARCHMENT_EDGE := Color("#E8D9A8")
+# Surfaces — parchment is the hero surface; white is the content surface.
+const CREAM := Color("#F6EEDC")
+const CREAM_DEEP := Color("#E7D9BC")
+const CREAM_SOFT := Color("#FCF7EC")
+const PARCHMENT_EDGE := Color("#D9C9A6")
 const WHITE := Color("#FFFFFF")
-const SURFACE := Color("#FFFFFF")
-const SURFACE_ALT := Color("#FFFDF5")
-const GLASS := Color("#FFFFFF")
-const OFFSET_SHADOW := Color("#1E3A5F")
+const SURFACE := Color("#FCF8F0")
+const SURFACE_ALT := Color("#F4ECDC")
+const GLASS := Color("#0E2433")
+const OFFSET_SHADOW := Color("#0C1C2A")
 
 # Legacy surface aliases (previously wood tones). They resolve to navy/cream
 # so no screen looks like antique furniture or a generic dashboard.
-const WOOD_DARK := Color("#1E3A5F")
-const WOOD_MID := Color("#2C4E7E")
-const WOOD_LIGHT := Color("#FFD23F")
+const WOOD_DARK := Color("#102A3C")
+const WOOD_MID := Color("#1B3C52")
+const WOOD_LIGHT := Color("#E2B96B")
 
 # Android/touch comfort targets in the 1920x1080 design space.
-const TOUCH_MIN := 88.0
-const TOUCH_COMFORT := 104.0
+const TOUCH_MIN := 104.0
+const TOUCH_COMFORT := 116.0
 
 const RADIUS_SM := 16
 const RADIUS_MD := 24
@@ -76,15 +86,15 @@ const RADIUS_XL := 40
 # below are minima that guarantee thumb comfort on 5"-7" phones.
 # =====================================================================
 # Sizing hierarchy (importance > decoration)
-const BTN_H_PRIMARY := 104.0     # START / CONTINUE / PLAY / YES! / FINISH
-const BTN_H_SECONDARY := 88.0    # BACK / CANCEL / VIEW DETAILS
-const BTN_H_COMPACT := 76.0      # NEEDS-HINT / small actions
+const BTN_H_PRIMARY := 120.0     # START / CONTINUE / PLAY / YES! / FINISH
+const BTN_H_SECONDARY := 108.0   # BACK / CANCEL / VIEW DETAILS
+const BTN_H_COMPACT := 96.0      # NEEDS-HINT / small actions
 const BTN_W_PRIMARY_MIN := 360.0
 const BTN_W_SECONDARY_MIN := 240.0
-const ICON_SM := 56.0            # inline (slider, chip)
-const ICON_MD := 68.0            # HUD medallion
-const ICON_LG := 84.0            # header back/close/settings
-const ICON_TOUCH := 88.0         # minimum hit area (even if visual smaller)
+const ICON_SM := 64.0            # inline (slider, chip)
+const ICON_MD := 76.0            # HUD medallion
+const ICON_LG := 100.0           # header back/close/settings
+const ICON_TOUCH := 104.0        # minimum hit area (even if visual smaller)
 # Spacing scale (8pt grid)
 const SPACE_XS := 6.0
 const SPACE_SM := 10.0
@@ -114,6 +124,55 @@ const ICON_CLOSE := "✕"
 const ICON_CHECK := "✓"
 const ICON_LOCK := "🔒"
 const ICON_HINT := "?"
+
+## Circular player portrait cropped from a full-body character illustration.
+## Used in the gameplay HUD so the explorer is present beyond the main menu.
+static func make_avatar(path: String, s: float = 78.0) -> Control:
+	var holder := Control.new()
+	holder.custom_minimum_size = Vector2(s, s)
+	holder.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	holder.clip_contents = true
+	holder.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var disc := PanelContainer.new()
+	disc.set_anchors_preset(Control.PRESET_FULL_RECT)
+	disc.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var ds := StyleBoxFlat.new()
+	ds.bg_color = Color(0.06, 0.13, 0.20, 1.0)
+	ds.set_corner_radius_all(999)
+	disc.add_theme_stylebox_override("panel", ds)
+	holder.add_child(disc)
+	if ResourceLoader.exists(path):
+		var art := TextureRect.new()
+		art.texture = load(path) as Texture2D
+		art.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		art.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+		art.size = Vector2(s * 2.2, s * 4.1)
+		art.position = Vector2(-s * 0.6, -s * 0.31)
+		art.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		# Circular mask so the square crop never leaks past the gold ring.
+		var mask := Shader.new()
+		mask.code = "shader_type canvas_item;\n" + \
+			"void fragment() {\n" + \
+			"\tvec4 c = texture(TEXTURE, UV);\n" + \
+			"\tfloat d = distance(UV * vec2(2.2, 4.1) + vec2(-0.6, -0.31), vec2(0.5));\n" + \
+			"\tc.a *= 1.0 - smoothstep(0.495, 0.505, d);\n" + \
+			"\tCOLOR = c;\n}"
+		var mat := ShaderMaterial.new()
+		mat.shader = mask
+		art.material = mat
+		holder.add_child(art)
+	var ring := PanelContainer.new()
+	ring.set_anchors_preset(Control.PRESET_FULL_RECT)
+	ring.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var rs := StyleBoxFlat.new()
+	rs.bg_color = Color(0, 0, 0, 0)
+	rs.border_color = GOLD
+	rs.set_border_width_all(3)
+	rs.set_corner_radius_all(999)
+	rs.anti_aliasing = true
+	ring.add_theme_stylebox_override("panel", rs)
+	holder.add_child(ring)
+	return holder
 
 static func apply_settings() -> void:
 	var step := 1
@@ -299,22 +358,22 @@ static func make_checkerboard(parent: Control = null, cell: int = 96) -> Texture
 		parent.move_child(rect, 0)
 	return rect
 
-## Warm cream hero style — the reference panel surface (premium layered depth).
+## Warm parchment hero style — the game's primary panel surface.
 static func style_cream(radius: int = RADIUS_XL) -> StyleBoxFlat:
 	var box := StyleBoxFlat.new()
 	box.bg_color = CREAM
-	box.border_color = Color(0.12, 0.23, 0.37, 0.16)
-	box.set_border_width_all(3)
+	box.border_color = Color(0.79, 0.70, 0.53, 0.85)
+	box.set_border_width_all(2)
 	box.set_corner_radius_all(radius)
 	box.anti_aliasing = true
-	box.content_margin_left = 36
-	box.content_margin_right = 36
-	box.content_margin_top = 28
-	box.content_margin_bottom = 28
+	box.content_margin_left = 40
+	box.content_margin_right = 40
+	box.content_margin_top = 30
+	box.content_margin_bottom = 30
 	# Soft lift under the hard offset (offset card is separate).
-	box.shadow_color = Color(0.12, 0.23, 0.37, 0.18)
-	box.shadow_size = 20
-	box.shadow_offset = Vector2(0, 10)
+	box.shadow_color = Color(0.02, 0.06, 0.10, 0.38)
+	box.shadow_size = 26
+	box.shadow_offset = Vector2(0, 12)
 	return box
 
 ## Cream panel with the reference hard offset shadow (shadow card behind).
@@ -541,45 +600,44 @@ static func make_arch_title(text: String, font_size: int = 84, color: Color = NA
 	return root
 
 ## ------------------------------------------------------------------ surfaces
-## Game card: crisp white, generous radius, navy edge, deep soft elevation.
+## Game card: quiet parchment surface, thin gold edge, deep soft elevation.
 static func style_card(radius: int = RADIUS_LG, accent: Color = Color("transparent"), elevated := true) -> StyleBoxFlat:
 	var box := StyleBoxFlat.new()
 	box.bg_color = SURFACE
 	if accent.a > 0.0:
 		box.border_color = accent
-		box.set_border_width_all(5)
+		box.set_border_width_all(4)
 	else:
-		box.border_color = Color(0.12, 0.23, 0.37, 0.18)
-		box.set_border_width_all(3)
+		box.border_color = Color(0.79, 0.70, 0.53, 0.65)
+		box.set_border_width_all(2)
 	box.set_corner_radius_all(radius + 2)
 	box.anti_aliasing = true
-	box.content_margin_left = 28
-	box.content_margin_right = 28
+	box.content_margin_left = 30
+	box.content_margin_right = 30
 	box.content_margin_top = 24
 	box.content_margin_bottom = 24
 	if elevated:
-		box.shadow_color = Color(0.10, 0.18, 0.32, 0.20)
-		box.shadow_size = 26
-		box.shadow_offset = Vector2(0, 13)
+		box.shadow_color = Color(0.02, 0.06, 0.10, 0.34)
+		box.shadow_size = 22
+		box.shadow_offset = Vector2(0, 11)
 	return box
 
-## Premium HUD glass: deep navy gradient-illusion (solid + bright top rim)
-## + gold under-glow for 3D-HUD legibility. Used over 3D only.
+## Deep navy glass panel for HUD bars and dark surfaces over artwork.
 static func style_glass(radius: int = RADIUS_MD, tint := Color(0.04, 0.10, 0.22), alpha := 0.72) -> StyleBoxFlat:
 	var box := StyleBoxFlat.new()
-	box.bg_color = Color(0.08, 0.15, 0.28, alpha + 0.08)
-	box.border_color = Color(0.10, 0.18, 0.32, 0.55)
-	box.set_border_width_all(3)
-	box.border_width_bottom = 6
+	box.bg_color = Color(0.045, 0.10, 0.15, alpha + 0.16)
+	box.border_color = Color(0.89, 0.73, 0.42, 0.55)
+	box.set_border_width_all(2)
+	box.border_width_bottom = 3
 	box.set_corner_radius_all(radius + 2)
 	box.anti_aliasing = true
-	box.content_margin_left = 22
-	box.content_margin_right = 22
+	box.content_margin_left = 24
+	box.content_margin_right = 24
 	box.content_margin_top = 12
 	box.content_margin_bottom = 12
-	box.shadow_color = Color(0.05, 0.09, 0.20, 0.38)
-	box.shadow_size = 24
-	box.shadow_offset = Vector2(0, 12)
+	box.shadow_color = Color(0.01, 0.04, 0.07, 0.45)
+	box.shadow_size = 22
+	box.shadow_offset = Vector2(0, 10)
 	return box
 
 ## Legacy name: parchment panels are now clean modern cards.
@@ -593,7 +651,7 @@ static func style_wood(radius: int = RADIUS_MD, border_width: int = 2) -> StyleB
 static func style_scroll_panel(radius: int = RADIUS_MD, border_width: int = 2) -> StyleBoxFlat:
 	var box := StyleBoxFlat.new()
 	box.bg_color = SURFACE_ALT
-	box.border_color = Color("#E6EEF9")
+	box.border_color = Color(0.79, 0.70, 0.53, 0.6)
 	box.set_border_width_all(2)
 	box.set_corner_radius_all(radius)
 	box.anti_aliasing = true
@@ -630,6 +688,77 @@ static func make_scrim(alpha: float = 0.42, tint := Color(0.03, 0.06, 0.12)) -> 
 	rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	return rect
 
+## ------------------------------------------------------------------
+## Fantasy adventure environment — the shared illustrated backdrop used by
+## every menu and content screen. Two authored SVG landscapes (menu / page)
+## plus a lighting grade so type always sits on a controlled value range.
+## ------------------------------------------------------------------
+const BG_FANTASY_MENU := "res://assets/art/backgrounds/bg_fantasy_menu.svg"
+const BG_FANTASY_PAGE := "res://assets/art/backgrounds/bg_fantasy_page.svg"
+
+static func make_fantasy_background(page := false, grade_alpha := -1.0, parent: Control = null) -> Control:
+	var root := Control.new()
+	root.name = "FantasyBackdrop"
+	root.set_anchors_preset(Control.PRESET_FULL_RECT)
+	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var art := TextureRect.new()
+	var path := BG_FANTASY_PAGE if page else BG_FANTASY_MENU
+	if ResourceLoader.exists(path):
+		art.texture = load(path)
+	art.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	art.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	art.set_anchors_preset(Control.PRESET_FULL_RECT)
+	art.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	root.add_child(art)
+	var alpha := grade_alpha
+	if alpha < 0.0:
+		alpha = 0.22 if page else 0.10
+	# Cinematic grade: uniform tone + a stronger top scrim for the header.
+	var grade := ColorRect.new()
+	grade.color = Color(0.015, 0.045, 0.075, alpha)
+	grade.set_anchors_preset(Control.PRESET_FULL_RECT)
+	grade.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	root.add_child(grade)
+	var top := TextureRect.new()
+	var g := Gradient.new()
+	g.set_color(0, Color(0.01, 0.035, 0.06, 0.55))
+	g.set_color(1, Color(0.01, 0.035, 0.06, 0.0))
+	var tex := GradientTexture2D.new()
+	tex.gradient = g
+	tex.width = 8
+	tex.height = 128
+	tex.fill_from = Vector2(0, 0)
+	tex.fill_to = Vector2(0, 1)
+	top.texture = tex
+	top.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	top.stretch_mode = TextureRect.STRETCH_SCALE
+	top.set_anchors_preset(Control.PRESET_TOP_WIDE)
+	top.custom_minimum_size = Vector2(0, 150)
+	top.offset_bottom = 150
+	top.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	root.add_child(top)
+	if parent:
+		parent.add_child(root)
+		parent.move_child(root, 0)
+	return root
+
+## Dark translucent menu panel used over the illustrated backdrop.
+static func style_menu_panel(radius: int = RADIUS_XL) -> StyleBoxFlat:
+	var box := StyleBoxFlat.new()
+	box.bg_color = Color(0.035, 0.085, 0.125, 0.90)
+	box.border_color = Color(0.89, 0.73, 0.42, 0.42)
+	box.set_border_width_all(2)
+	box.set_corner_radius_all(radius)
+	box.anti_aliasing = true
+	box.content_margin_left = 44
+	box.content_margin_right = 44
+	box.content_margin_top = 34
+	box.content_margin_bottom = 34
+	box.shadow_color = Color(0.0, 0.02, 0.04, 0.55)
+	box.shadow_size = 34
+	box.shadow_offset = Vector2(0, 14)
+	return box
+
 static func make_scroll_panel() -> PanelContainer:
 	var panel := PanelContainer.new()
 	panel.add_theme_stylebox_override("panel", style_scroll_panel())
@@ -644,7 +773,9 @@ static func apply_font(control: Control, display: bool) -> void:
 static func make_label(text: String, font_size: int = 30, color: Color = INK, align: HorizontalAlignment = HORIZONTAL_ALIGNMENT_CENTER) -> Label:
 	var label := Label.new()
 	label.text = text
-	label.add_theme_font_size_override("font_size", int(round(font_size * font_scale)))
+	# Child-friendly floor: no UI copy below 20 px in the 1920x1080 design space,
+	# with the shared readability lift and the player's font setting applied.
+	label.add_theme_font_size_override("font_size", scaled_font_size(font_size))
 	label.add_theme_color_override("font_color", color)
 	label.horizontal_alignment = align
 	apply_font(label, false)
@@ -670,7 +801,7 @@ static func wrap_label(text: String, font_size: int, color: Color, align: Horizo
 	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	return label
 
-static func make_eyebrow(text: String, color: Color = Color("#8FA3C4")) -> Label:
+static func make_eyebrow(text: String, color: Color = Color("#5A6B7D")) -> Label:
 	var label := make_label(text.to_upper(), 22, color, HORIZONTAL_ALIGNMENT_LEFT)
 	label.add_theme_constant_override("outline_size", 0)
 	apply_font(label, true)
@@ -727,20 +858,22 @@ static func make_chip(text: String, accent: Color = GOLD, font_size: int = 26) -
 static func make_stat_chip(text: String, accent: Color = BLUE, font_size: int = 22) -> PanelContainer:
 	var panel := PanelContainer.new()
 	var box := StyleBoxFlat.new()
-	box.bg_color = Color(accent.r, accent.g, accent.b, 0.14)
-	box.border_color = accent
-	box.set_border_width_all(3)
+	# Opaque parchment face so the chip reads on dark artwork AND on cards.
+	box.bg_color = Color(CREAM_SOFT.r, CREAM_SOFT.g, CREAM_SOFT.b, 0.97)
+	box.border_color = Color(accent.r, accent.g, accent.b, 0.85)
+	box.set_border_width_all(2)
 	box.set_corner_radius_all(999)
 	box.anti_aliasing = true
 	box.content_margin_left = 20
 	box.content_margin_right = 20
 	box.content_margin_top = 7
 	box.content_margin_bottom = 7
-	box.shadow_color = Color(0.12, 0.23, 0.37, 0.14)
-	box.shadow_size = 7
+	box.shadow_color = Color(0.02, 0.06, 0.10, 0.16)
+	box.shadow_size = 6
 	box.shadow_offset = Vector2(0, 3)
 	panel.add_theme_stylebox_override("panel", box)
-	var label := make_label(text, font_size, accent.darkened(0.22))
+	# Always dark ink: a tinted label on a tinted chip loses contrast at 1x.
+	var label := make_label(text, font_size, NAVY)
 	apply_font(label, true)
 	panel.add_child(label)
 	return panel
@@ -749,116 +882,105 @@ static func make_pill(text: String, kind: String = "collected") -> PanelContaine
 	var panel := PanelContainer.new()
 	var box := StyleBoxFlat.new()
 	var accent := JUNGLE
+	var bg := JUNGLE
+	var fg := WHITE
 	match kind:
-		"collected": accent = JUNGLE
-		"next": accent = YELLOW
-		"locked": accent = LOCKED
-		_: accent = SKY
-	box.bg_color = accent.lightened(0.03)
-	box.border_color = NAVY
-	box.set_border_width_all(3)
+		"collected":
+			accent = JUNGLE
+			bg = JUNGLE
+			fg = WHITE
+		"next":
+			accent = Color("#B8913F")
+			bg = Color("#FBF3DD")
+			fg = Color("#6B4E1C")
+		"locked":
+			accent = Color("#B6AE9C")
+			bg = Color("#EAE3D5")
+			fg = Color("#6C6558")
+		_:
+			accent = SKY
+			bg = Color("#EAF1F4")
+			fg = NAVY
+	box.bg_color = bg
+	box.border_color = accent
+	box.set_border_width_all(2)
 	box.set_corner_radius_all(999)
 	box.anti_aliasing = true
 	box.content_margin_left = 18
 	box.content_margin_right = 18
 	box.content_margin_top = 5
 	box.content_margin_bottom = 5
-	box.shadow_color = Color(0.12, 0.23, 0.37, 0.24)
-	box.shadow_size = 8
-	box.shadow_offset = Vector2(0, 4)
 	panel.add_theme_stylebox_override("panel", box)
-	var dark_text := accent.get_luminance() > 0.55
-	var label := make_label(text, 20, INK if dark_text else WHITE)
+	var label := make_label(text, 20, fg)
 	apply_font(label, true)
-	if not dark_text:
-		label.add_theme_color_override("font_outline_color", accent.darkened(0.35))
-		label.add_theme_constant_override("outline_size", 4)
 	panel.add_child(label)
 	return panel
 
 ## ------------------------------------------------------------------ buttons
 static func _accent_for(kind: String) -> Array:
-	# returns [bg, lip, text] — candy family with dark navy outline.
+	# returns [bg, edge, text] — restrained fantasy-adventure families.
 	match kind:
-		"orange": return [YELLOW, Color("#E0A400"), NAVY_DEEP]
-		"gold": return [YELLOW, Color("#E0A400"), NAVY_DEEP]
-		"yellow": return [YELLOW, Color("#E0A400"), NAVY_DEEP]
-		"blue": return [Color("#5AA7E0"), Color("#2F6BFF"), WHITE]
-		"navy": return [NAVY, NAVY_DEEP, WHITE]
+		"orange": return [YELLOW, Color("#8A6420"), NAVY_DEEP]
+		"gold": return [YELLOW, Color("#8A6420"), NAVY_DEEP]
+		"yellow": return [YELLOW, Color("#8A6420"), NAVY_DEEP]
+		"blue": return [BLUE, BLUE_DEEP, WHITE]
+		"navy": return [NAVY, Color("#061320"), WHITE]
 		"green": return [JUNGLE, JUNGLE_DEEP, WHITE]
-		"red": return [RED, Color("#C2273A"), WHITE]
-		"pink": return [PINK, Color("#D93C82"), WHITE]
-		"light": return [WHITE, Color("#D8E3F5"), NAVY]
-		"cream": return [CREAM, CREAM_DEEP.darkened(0.18), NAVY]
-		"wood": return [NAVY, NAVY_DEEP, WHITE]
-		"ghost": return [Color(1, 1, 1, 0.14), Color(1, 1, 1, 0.05), WHITE]
-		_: return [YELLOW, Color("#E0A400"), NAVY_DEEP]
+		"red": return [RED, Color("#8F3430"), WHITE]
+		"pink": return [PINK, Color("#8E4E60"), WHITE]
+		"light": return [CREAM_SOFT, PARCHMENT_EDGE, NAVY]
+		"cream": return [CREAM, CREAM_DEEP, NAVY]
+		"wood": return [NAVY, Color("#061320"), WHITE]
+		"ghost": return [Color(1, 1, 1, 0.10), Color(1, 1, 1, 0.24), WHITE]
+		_: return [YELLOW, Color("#8A6420"), NAVY_DEEP]
 
-static func _button_style(kind: String, pressed := false) -> StyleBoxFlat:
+static func _button_style(kind: String, pressed := false, hovered := false) -> StyleBoxFlat:
 	var pair := _accent_for(kind)
 	var bg: Color = pair[0]
-	var lip: Color = pair[1]
+	var edge: Color = pair[1]
 	if pressed:
-		bg = bg.darkened(0.06)
-	else:
-		# Premium gloss: lift the face so the top reads lighter than the lip.
-		bg = bg.lightened(0.04) if kind != "ghost" else bg
+		bg = bg.darkened(0.10)
+	elif hovered and kind != "ghost":
+		bg = bg.lightened(0.08)
 	var box := StyleBoxFlat.new()
 	box.bg_color = bg
-	# Candy frame: full outline + thick bottom lip for 3D depth (premium 12 px).
-	box.border_color = lip
-	box.border_width_bottom = 12 if kind != "ghost" else 2
-	if pressed:
-		box.border_width_bottom = 5
-	box.border_width_top = 4
-	box.border_width_left = 4
-	box.border_width_right = 4
-	box.set_corner_radius_all(RADIUS_MD + 4)
+	box.border_color = edge
+	# Clean modern frame: thin edge, gentle lower lip, never bulky.
+	box.set_border_width_all(2)
+	box.border_width_bottom = 4 if not pressed else 2
+	box.set_corner_radius_all(RADIUS_MD)
 	box.anti_aliasing = true
-	box.content_margin_left = 34
-	box.content_margin_right = 34
-	box.content_margin_top = 14 if not pressed else 18
-	box.content_margin_bottom = 22 if not pressed else 14
+	box.content_margin_left = 32
+	box.content_margin_right = 32
+	box.content_margin_top = 16 if not pressed else 20
+	box.content_margin_bottom = 20 if not pressed else 16
 	if kind != "ghost":
-		box.shadow_color = Color(0.12, 0.23, 0.37, 0.28 if not pressed else 0.12)
-		box.shadow_size = 16 if not pressed else 5
-		box.shadow_offset = Vector2(0, 8 if not pressed else 2)
+		box.shadow_color = Color(0.01, 0.04, 0.08, 0.40 if not pressed else 0.16)
+		box.shadow_size = 18 if not pressed else 4
+		box.shadow_offset = Vector2(0, 9 if not pressed else 2)
 	return box
 
 static func style_primary(kind: String = "orange") -> StyleBoxFlat:
 	return _button_style(kind)
 
-## Outline shade for sticker-cutout button labels.
-static func _outline_for(kind: String, bg: Color) -> Color:
-	match kind:
-		"orange", "gold", "yellow":
-			return Color("#B07E00")
-		"light", "cream":
-			return Color("#C9D4E4")
-		_:
-			return bg.darkened(0.28)
-
 static func make_button(text: String, kind: String = "orange", font_size: int = 34) -> Button:
 	var button := Button.new()
 	button.text = text
 	var pair := _accent_for(kind)
-	var normal := _button_style(kind)
-	button.add_theme_stylebox_override("normal", normal)
-	button.add_theme_stylebox_override("hover", _button_style(kind))
-	button.add_theme_stylebox_override("focus", _button_style(kind))
+	button.add_theme_stylebox_override("normal", _button_style(kind))
+	button.add_theme_stylebox_override("hover", _button_style(kind, false, true))
+	button.add_theme_stylebox_override("focus", _button_style(kind, false, true))
 	button.add_theme_stylebox_override("pressed", _button_style(kind, true))
 
 	var disabled_box := StyleBoxFlat.new()
-	disabled_box.bg_color = Color("#DCE4F0")
-	disabled_box.border_color = Color("#9AA7BD")
-	disabled_box.border_width_bottom = 4
-	disabled_box.border_width_top = 3
-	disabled_box.border_width_left = 3
-	disabled_box.border_width_right = 3
-	disabled_box.set_corner_radius_all(RADIUS_MD + 4)
-	disabled_box.content_margin_left = 34
-	disabled_box.content_margin_right = 34
-	disabled_box.content_margin_top = 14
+	disabled_box.bg_color = Color("#DDD5C4")
+	disabled_box.border_color = Color("#B4A88F")
+	disabled_box.set_border_width_all(2)
+	disabled_box.border_width_bottom = 3
+	disabled_box.set_corner_radius_all(RADIUS_MD)
+	disabled_box.content_margin_left = 32
+	disabled_box.content_margin_right = 32
+	disabled_box.content_margin_top = 18
 	disabled_box.content_margin_bottom = 18
 	button.add_theme_stylebox_override("disabled", disabled_box)
 
@@ -867,15 +989,11 @@ static func make_button(text: String, kind: String = "orange", font_size: int = 
 	button.add_theme_color_override("font_hover_color", text_color)
 	button.add_theme_color_override("font_pressed_color", text_color)
 	button.add_theme_color_override("font_focus_color", text_color)
-	button.add_theme_color_override("font_disabled_color", Color("#8B99AD"))
-	# Sticker-cutout label: darker outline + soft shadow.
-	if kind != "ghost":
-		button.add_theme_color_override("font_outline_color", _outline_for(kind, pair[0]))
-		button.add_theme_constant_override("outline_size", maxi(4, font_size / 8))
-		button.add_theme_color_override("font_shadow_color", Color(0.12, 0.23, 0.37, 0.22))
-		button.add_theme_constant_override("shadow_offset_x", 2)
-		button.add_theme_constant_override("shadow_offset_y", 3)
-	button.add_theme_font_size_override("font_size", font_size)
+	button.add_theme_color_override("font_disabled_color", Color("#7C7361"))
+	# Crisp label: no heavy sticker outline, just a hairline for lighter faces.
+	button.add_theme_color_override("font_outline_color", Color(1, 1, 1, 0.35) if kind in ["light", "cream"] else Color(0.02, 0.06, 0.10, 0.42))
+	button.add_theme_constant_override("outline_size", 0 if kind in ["light", "cream"] else 2)
+	button.add_theme_font_size_override("font_size", scaled_font_size(font_size))
 	apply_font(button, true)
 	button.custom_minimum_size.y = maxf(button.custom_minimum_size.y, TOUCH_MIN)
 	button.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
@@ -920,38 +1038,38 @@ static func add_pulse(btn: Control) -> void:
 ## Circular icon button used in HUD bars (back, settings, close).
 ## Premium candy: ivory face, navy 5 px rim, hard offset + soft lift, bold glyph.
 static func make_medallion(glyph: String, accent: Color = BLUE, size: float = 108.0) -> Button:
+	var visual_size := maxf(size, TOUCH_MIN)
 	var button := Button.new()
 	button.text = glyph
 	var normal := StyleBoxFlat.new()
-	normal.bg_color = CREAM_SOFT
-	normal.border_color = NAVY
-	normal.set_border_width_all(5)
+	normal.bg_color = Color(0.045, 0.10, 0.15, 0.92)
+	normal.border_color = Color(0.89, 0.73, 0.42, 0.65)
+	normal.set_border_width_all(2)
 	normal.set_corner_radius_all(999)
 	normal.anti_aliasing = true
-	normal.shadow_color = Color(0.12, 0.23, 0.37, 0.30)
-	normal.shadow_size = 0
-	normal.shadow_offset = Vector2(4, 6)
+	normal.shadow_color = Color(0.0, 0.02, 0.04, 0.48)
+	normal.shadow_size = 14
+	normal.shadow_offset = Vector2(0, 6)
 	button.add_theme_stylebox_override("normal", normal)
 	var hover := normal.duplicate() as StyleBoxFlat
-	hover.bg_color = WHITE
+	hover.bg_color = Color(0.08, 0.16, 0.21, 0.98)
 	hover.border_color = accent
-	hover.shadow_offset = Vector2(2, 4)
+	hover.shadow_offset = Vector2(0, 4)
 	button.add_theme_stylebox_override("hover", hover)
 	button.add_theme_stylebox_override("focus", hover)
 	var pressed := normal.duplicate() as StyleBoxFlat
-	pressed.bg_color = CREAM_DEEP
-	pressed.shadow_offset = Vector2(1, 2)
+	pressed.bg_color = Color(0.02, 0.06, 0.09, 0.98)
+	pressed.shadow_offset = Vector2(0, 2)
 	button.add_theme_stylebox_override("pressed", pressed)
-	# Guard: a near-white accent would produce an invisible glyph on the cream face.
-	var glyph_color := accent.darkened(0.12) if accent.get_luminance() < 0.82 else NAVY
+	var glyph_color := Color("#F2E4C4")
 	button.add_theme_color_override("font_color", glyph_color)
-	button.add_theme_color_override("font_hover_color", glyph_color.darkened(0.10))
-	button.add_theme_color_override("font_pressed_color", glyph_color.darkened(0.25))
-	button.add_theme_color_override("font_outline_color", Color(1, 1, 1, 0.0))
-	button.add_theme_constant_override("outline_size", 0)
-	button.add_theme_font_size_override("font_size", int(size * 0.42))
+	button.add_theme_color_override("font_hover_color", Color("#FFF6DF"))
+	button.add_theme_color_override("font_pressed_color", Color("#E2B96B"))
+	button.add_theme_color_override("font_outline_color", Color(0, 0.02, 0.04, 0.55))
+	button.add_theme_constant_override("outline_size", 2)
+	button.add_theme_font_size_override("font_size", int(visual_size * 0.42))
 	apply_font(button, true)
-	button.custom_minimum_size = Vector2(size, size)
+	button.custom_minimum_size = Vector2(visual_size, visual_size)
 	button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	add_press_animation(button)
 	add_hover_lift(button)
@@ -994,7 +1112,7 @@ static func make_plank_button(text: String, icon_text: String = "", font_size: i
 	button.add_theme_color_override("font_disabled_color", LOCKED)
 	button.add_theme_color_override("font_outline_color", Color(1, 1, 1, 0.0))
 	button.add_theme_constant_override("outline_size", 0)
-	button.add_theme_font_size_override("font_size", font_size)
+	button.add_theme_font_size_override("font_size", scaled_font_size(font_size))
 	apply_font(button, true)
 	button.custom_minimum_size.y = TOUCH_MIN
 	button.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -1199,7 +1317,7 @@ static func make_item_card(title: String, description: String, glyph: String, ac
 static func make_input(placeholder: String = "", font_size: int = 30) -> LineEdit:
 	var edit := LineEdit.new()
 	edit.placeholder_text = placeholder
-	edit.add_theme_font_size_override("font_size", font_size)
+	edit.add_theme_font_size_override("font_size", scaled_font_size(font_size))
 	edit.add_theme_color_override("font_color", INK)
 	edit.add_theme_color_override("font_placeholder_color", Color("#9AA7BD"))
 	edit.add_theme_color_override("caret_color", BLUE)
@@ -1253,8 +1371,8 @@ static func apply_slider_theme(s: HSlider, accent: Color = BLUE) -> void:
 	fill.content_margin_bottom = 8
 	s.add_theme_stylebox_override("grabber_area", fill)
 	s.add_theme_stylebox_override("grabber_area_highlight", fill)
-	s.add_theme_icon_override("grabber", _knob_icon(accent, 38))
-	s.add_theme_icon_override("grabber_highlight", _knob_icon(accent, 42))
+	s.add_theme_icon_override("grabber", _knob_icon(accent, 46))
+	s.add_theme_icon_override("grabber_highlight", _knob_icon(accent, 50))
 
 static func _knob_icon(color: Color, size: int) -> ImageTexture:
 	var img := Image.create(size, size, false, Image.FORMAT_RGBA8)
@@ -1376,9 +1494,9 @@ static func make_toggle(on: bool, accent: Color = BLUE) -> Button:
 	var b := Button.new()
 	b.text = "ON" if on else "OFF"
 	b.toggle_mode = false
-	b.custom_minimum_size = Vector2(160, 72)
+	b.custom_minimum_size = Vector2(176, 88)
 	b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-	b.add_theme_font_size_override("font_size", 22)
+	b.add_theme_font_size_override("font_size", scaled_font_size(26))
 	apply_font(b, true)
 	set_toggle_visual(b, on, accent)
 	b.set_meta("toggle_accent", accent)
@@ -1465,8 +1583,8 @@ static func make_settings_row(icon_glyph: String, accent: Color, title: String, 
 	box.alignment = BoxContainer.ALIGNMENT_CENTER
 	box.add_theme_constant_override("separation", 2)
 	row.add_child(box)
-	box.add_child(make_display(title, 26, NAVY, HORIZONTAL_ALIGNMENT_LEFT))
-	box.add_child(wrap_label(caption, 18, MUTED, HORIZONTAL_ALIGNMENT_LEFT))
+	box.add_child(make_display(title, 28, NAVY, HORIZONTAL_ALIGNMENT_LEFT))
+	box.add_child(wrap_label(caption, 20, MUTED, HORIZONTAL_ALIGNMENT_LEFT))
 	control.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	row.add_child(control)
 	return card
@@ -1474,7 +1592,7 @@ static func make_settings_row(icon_glyph: String, accent: Color, title: String, 
 ## Slider: compact, thumb-friendly (min height 56), with accent fill.
 static func make_game_slider(accent: Color = BLUE) -> HSlider:
 	var s := HSlider.new()
-	s.custom_minimum_size = Vector2(340, 56)
+	s.custom_minimum_size = Vector2(340, 96)
 	s.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	s.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	apply_slider_theme(s, accent)
@@ -1668,7 +1786,7 @@ static func _apply_portrait_canvas(root: Window = null) -> void:
 static func make_nav_chip(icon_path: String, text: String, min_width: float = 210.0) -> Button:
 	var b := Button.new()
 	b.text = ""
-	b.custom_minimum_size = Vector2(min_width, 72)
+	b.custom_minimum_size = Vector2(min_width, 96)
 	b.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	var normal := StyleBoxFlat.new()
 	normal.bg_color = Color("#FFFDF5")
@@ -1827,7 +1945,7 @@ static func make_brand_lockup(horizontal: bool = true, size: float = 96.0, tagli
 	var col := VBoxContainer.new()
 	col.name = "BrandWords"
 	col.alignment = BoxContainer.ALIGNMENT_CENTER
-	col.add_theme_constant_override("separation", 2)
+	col.add_theme_constant_override("separation", 10 if not horizontal else 2)
 	col.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	col.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	brand.add_child(col)
@@ -1841,8 +1959,6 @@ static func make_brand_lockup(horizontal: bool = true, size: float = 96.0, tagli
 	word.add_theme_constant_override("shadow_offset_y", 5)
 	col.add_child(word)
 
-	if not horizontal:
-		col.add_child(make_gold_rule(140, 6))
 	var tag := make_outlined("THE GREAT LANGUAGE ADVENTURE", tagline_size, Color("#EAF9FF"), Color("#0B2B4A"), HORIZONTAL_ALIGNMENT_LEFT if horizontal else HORIZONTAL_ALIGNMENT_CENTER, false)
 	tag.name = "TaglineLabel"
 	tag.add_theme_constant_override("outline_size", 4)

@@ -33,6 +33,8 @@ const OUT_PHASE3 := "res://FIGULEXORA_PLANNING/VISUAL_UPGRADE/PHASE_3_ANIMATION_
 const OUT_PHASE4 := "res://FIGULEXORA_PLANNING/VISUAL_UPGRADE/PHASE_4_VISUAL_ACCEPTANCE/screenshots"
 const OUT_INTRO := "res://FIGULEXORA_PLANNING/VISUAL_UPGRADE/MOBILE_INTRO_REDESIGN/screenshots"
 const OUT_PHASE6 := "res://FIGULEXORA_PLANNING/VISUAL_UPGRADE/PHASE_6_GLOBAL_POLISH/screenshots"
+const OUT_UX_BEFORE := "res://FIGULEXORA_PLANNING/VISUAL_UPGRADE/UI_UX_TRANSFORMATION/before"
+const OUT_UX_AFTER := "res://FIGULEXORA_PLANNING/VISUAL_UPGRADE/UI_UX_TRANSFORMATION/after"
 
 var _modal_seq := false
 var _adventure_seq := false
@@ -45,7 +47,13 @@ var _intro_seq := false
 
 func _ready() -> void:
 	var args := OS.get_cmdline_user_args()
-	if args.find("--capture-phase6-home") != -1:
+	if args.find("--capture-uxtransform-after") != -1:
+		_mode = "uxtransafter"
+		_out = OUT_UX_AFTER
+	elif args.find("--capture-uxaudit-before") != -1:
+		_mode = "uxauditbefore"
+		_out = OUT_UX_BEFORE
+	elif args.find("--capture-phase6-home") != -1:
 		_mode = "phase6home"
 		_out = OUT_PHASE6
 	elif args.find("--capture-phase6") != -1:
@@ -164,6 +172,10 @@ func _bootstrap() -> void:
 		]
 	elif _mode == "phase6":
 		_queue = _current_app_targets()
+	elif _mode == "uxtransafter":
+		_queue = _uxtransform_after_targets()
+	elif _mode == "uxauditbefore":
+		_queue = _current_app_targets()
 	elif _mode == "currentapp":
 		_queue = _current_app_targets()
 	elif _mode == "clientvisual":
@@ -186,6 +198,34 @@ func _bootstrap() -> void:
 		_queue = _m2_targets()
 	_start_next()
 
+func _uxtransform_after_targets() -> Array:
+	return [
+		{"scene": "res://scenes/splash/splash.tscn", "out": "01_splash_after", "frames": 70},
+		{"scene": "res://scenes/welcome/welcome.tscn", "out": "02_welcome_after_new", "frames": 75, "setup": "new_home"},
+		{"scene": "res://scenes/welcome/welcome.tscn", "out": "03_welcome_after_returning", "frames": 75, "setup": "mid"},
+		{"scene": "res://scenes/home/home.tscn", "out": "04_home_after_new", "frames": 75, "setup": "new_home"},
+		{"scene": "res://scenes/home/home.tscn", "out": "05_home_after_mid", "frames": 75, "setup": "mid"},
+		{"scene": "res://scenes/world_map/world_map.tscn", "out": "06_world_map_after", "frames": 95, "setup": "mid"},
+		{"scene": "res://scenes/world_map/world_map.tscn", "out": "06b_world_map_crash_locked_after", "frames": 95, "setup": "nav_map_fresh_crash"},
+		{"scene": "res://scenes/survivor/survivor.tscn", "out": "07a_survivor_solo_after", "frames": 80, "setup": "solo_select"},
+		{"scene": "res://scenes/survivor/survivor.tscn", "out": "07b_survivor_group_after", "frames": 80, "setup": "group_select"},
+		{"scene": "res://scenes/name/name.tscn", "out": "08_name_after", "frames": 70, "setup": "new_identity"},
+		{"scene": "res://scenes/mastery/mastery.tscn", "out": "11_mastery_after", "frames": 75, "setup": "mastery_ready"},
+		{"scene": "res://scenes/finale/finale.tscn", "out": "12_finale_after", "frames": 75, "setup": "finale_ready"},
+		{"scene": "res://scenes/story/story_intro.tscn", "out": "13_crash_story_after", "frames": 75, "setup": "nav_crash_story"},
+		{"scene": "res://scenes/lessons/lessons.tscn", "out": "09_lessons_after", "frames": 75, "setup": "nav_crash_lessons", "lesson_page": 2},
+		{"scene": "res://scenes/story/story_intro.tscn", "out": "10_story_intro_after", "frames": 70, "setup": "nav_crash_story"},
+		{"scene": "res://scenes/story/story_intro.tscn", "out": "13a_crash_fix_story_after", "frames": 72, "setup": "nav_crash_story"},
+		{"scene": "res://scenes/story/story_intro.tscn", "out": "13b_crash_fix_lesson_examples_after", "frames": 72, "setup": "nav_crash_story", "crash_step": 13},
+		{"scene": "res://scenes/story/story_intro.tscn", "out": "13c_crash_fix_ending_after", "frames": 72, "setup": "nav_crash_story", "crash_step": 15},
+		{"scene": "res://scenes/mission_map/mission_map.tscn", "out": "13d_crash_fix_jungle_mission_after", "frames": 75, "setup": "nav_simile_map"},
+		{"scene": "res://scenes/story/story_intro.tscn", "out": "10b_crash_site_examples_after", "frames": 70, "setup": "nav_crash_story", "crash_step": 13},
+		{"scene": "res://scenes/story/story_intro.tscn", "out": "10c_crash_site_ending_after", "frames": 70, "setup": "nav_crash_story", "crash_step": 15},
+		{"scene": "res://scenes/story/story_intro.tscn", "out": "15a_crash_chapter_cover_after", "frames": 75, "setup": "nav_crash_story"},
+		{"scene": "res://scenes/story/story_intro.tscn", "out": "15b_crash_chapter_storm_after", "frames": 70, "setup": "nav_crash_story", "crash_step": 2},
+		{"scene": "res://scenes/story/story_intro.tscn", "out": "15c_crash_chapter_guide_after", "frames": 70, "setup": "nav_crash_story", "crash_step": 7},
+	]
+
 func _m2_targets() -> Array:
 	return [
 		{"scene": "res://scenes/splash/splash.tscn", "out": "01_splash", "frames": 60},
@@ -193,7 +233,7 @@ func _m2_targets() -> Array:
 		{"scene": "res://scenes/settings/settings.tscn", "out": "03_settings", "frames": 60},
 		{"scene": "res://scenes/survivor/survivor.tscn", "out": "04_survivor", "frames": 75},
 		{"scene": "res://scenes/name/name.tscn", "out": "05_name", "frames": 60},
-		{"scene": "res://scenes/story/story.tscn", "out": "06_story", "frames": 60},
+		{"scene": "res://scenes/story/story_intro.tscn", "out": "06_story", "frames": 60},
 		{"scene": "res://scenes/lessons/lessons.tscn", "out": "07_lessons", "frames": 60},
 		{"scene": "res://scenes/world/world.tscn", "out": "08_world", "frames": 120},
 		{"scene": "res://scenes/play/play.tscn", "out": "09_play", "frames": 60},
@@ -247,7 +287,7 @@ func _m5_targets() -> Array:
 func _pass2_targets() -> Array:
 	return [
 		{"scene": "res://scenes/splash/splash.tscn", "out": "01_splash", "frames": 55},
-		{"scene": "res://scenes/story/story.tscn", "out": "02_introduction", "frames": 60, "setup": "early"},
+		{"scene": "res://scenes/story/story_intro.tscn", "out": "02_introduction", "frames": 60, "setup": "early"},
 		{"scene": "res://scenes/home/home.tscn", "out": "03_home", "frames": 60, "setup": "mid"},
 		{"scene": "res://scenes/survivor/survivor.tscn", "out": "04_character_selection", "frames": 70, "setup": "early"},
 		{"scene": "res://scenes/world_map/world_map.tscn", "out": "05_world_map", "frames": 70, "setup": "mid"},
@@ -294,6 +334,13 @@ func _process(_delta: float) -> void:
 		var cs := get_tree().current_scene
 		if cs and cs.has_method("_show_page"):
 			cs.call("_show_page", int(_current["lesson_page"]))
+	if _frames == 8 and _current.has("crash_step"):
+		var cs2 := get_tree().current_scene
+		for i in range(int(_current["crash_step"])):
+			var nxt := cs2.find_child("NextButton", true, false) if cs2 else null
+			if nxt == null:
+				break
+			(nxt as Button).emit_signal("pressed")
 	if _frames >= int(_current.get("frames", 60)):
 		_capture()
 		_start_next()
@@ -335,7 +382,7 @@ func _current_app_targets() -> Array:
 		{"scene": "res://scenes/lessons/lessons.tscn", "out": "11d_intro_story_lesson_metaphor", "frames": 55, "setup": "new_lessons", "lesson_page": 3},
 		{"scene": "res://scenes/lessons/lessons.tscn", "out": "11e_intro_story_lesson_personification", "frames": 55, "setup": "new_lessons", "lesson_page": 4},
 		{"scene": "res://scenes/lessons/lessons.tscn", "out": "11f_intro_story_lesson_final", "frames": 55, "setup": "new_lessons", "lesson_page": 5},
-		{"scene": "res://scenes/story/story.tscn", "out": "12_crash_story", "frames": 75, "setup": "nav_crash_story"},
+		{"scene": "res://scenes/story/story_intro.tscn", "out": "12_crash_story", "frames": 75, "setup": "nav_crash_story"},
 		{"scene": "res://scenes/world_map/world_map.tscn", "out": "13_world_map", "frames": 100, "setup": "nav_map"},
 		{"scene": "res://scenes/mission_map/mission_map.tscn", "out": "14_simile_adventure_map", "frames": 85, "setup": "nav_simile_map"},
 		{"scene": "res://scenes/mission_map/mission_map.tscn", "out": "15_metaphor_adventure_map", "frames": 85, "setup": "nav_metaphor_map"},
@@ -366,7 +413,7 @@ func _client_visual_targets() -> Array:
 		{"scene": "res://scenes/lessons/lessons.tscn", "out": "11_personification_lesson", "frames": 55, "setup": "new_lessons", "lesson_page": 4},
 		{"scene": "res://scenes/lessons/lessons.tscn", "out": "12_final_mini_lesson", "frames": 55, "setup": "new_lessons", "lesson_page": 5},
 		{"scene": "res://scenes/world_map/world_map.tscn", "out": "13_main_adventure_map", "frames": 95, "setup": "nav_map"},
-		{"scene": "res://scenes/story/story.tscn", "out": "14_crash_site_story", "frames": 70, "setup": "nav_crash_story"},
+		{"scene": "res://scenes/story/story_intro.tscn", "out": "14_crash_site_story", "frames": 70, "setup": "nav_crash_story"},
 		{"scene": "res://scenes/mission_map/mission_map.tscn", "out": "15_simile_mission_map", "frames": 80, "setup": "nav_simile_map"},
 		{"scene": "res://scenes/session_end/session_end.tscn", "out": "16_simile_completion", "frames": 75, "setup": "nav_simile_complete"},
 		{"scene": "res://scenes/mission_map/mission_map.tscn", "out": "17_metaphor_mission_map", "frames": 80, "setup": "nav_metaphor_map"},
@@ -390,7 +437,7 @@ func _intro_crash_targets() -> Array:
 		{"scene": "res://scenes/lessons/lessons.tscn", "out": "07_mini_lesson_final_start_skip", "frames": 55, "setup": "new_lessons", "lesson_page": 5},
 		{"scene": "res://scenes/world_map/world_map.tscn", "out": "08_main_map_after_completing_intro", "frames": 90, "setup": "nav_map"},
 		{"scene": "res://scenes/world_map/world_map.tscn", "out": "09_main_map_after_skipping_intro", "frames": 90, "setup": "nav_map"},
-		{"scene": "res://scenes/story/story.tscn", "out": "10_crash_site_story_before_yes", "frames": 70, "setup": "nav_crash_story"},
+		{"scene": "res://scenes/story/story_intro.tscn", "out": "10_crash_site_story_before_yes", "frames": 70, "setup": "nav_crash_story"},
 		{"scene": "res://scenes/mission_map/mission_map.tscn", "out": "11_simile_mission_map_after_yes", "frames": 80, "setup": "nav_simile_map"},
 		{"scene": "res://scenes/world_map/world_map.tscn", "out": "12_returning_player_map_direct", "frames": 90, "setup": "returning_map"},
 	]
@@ -414,7 +461,7 @@ func _initial_flow_targets() -> Array:
 func _crash_fix_targets() -> Array:
 	return [
 		{"scene": "res://scenes/world_map/world_map.tscn", "out": "01_world_map_crash_story_required", "frames": 90, "setup": "nav_map_crash_pending"},
-		{"scene": "res://scenes/story/story.tscn", "out": "02_plane_crash_story", "frames": 75, "setup": "nav_crash_story"},
+		{"scene": "res://scenes/story/story_intro.tscn", "out": "02_plane_crash_story", "frames": 75, "setup": "nav_crash_story"},
 		{"scene": "res://scenes/mission_map/mission_map.tscn", "out": "03_jungle_mission_simile_after_confirm", "frames": 85, "setup": "nav_simile_map"},
 		{"scene": "res://scenes/world_map/world_map.tscn", "out": "04_world_map_after_crash_story_seen", "frames": 90, "setup": "nav_map"},
 	]
@@ -422,7 +469,7 @@ func _crash_fix_targets() -> Array:
 func _nav_stabilization_targets() -> Array:
 	return [
 		{"scene": "res://scenes/world_map/world_map.tscn", "out": "01_main_adventure_map", "frames": 80, "setup": "nav_map_fresh"},
-		{"scene": "res://scenes/story/story.tscn", "out": "02_crash_site_opening_story", "frames": 65, "setup": "nav_crash_story"},
+		{"scene": "res://scenes/story/story_intro.tscn", "out": "02_crash_site_opening_story", "frames": 65, "setup": "nav_crash_story"},
 		{"scene": "res://scenes/lessons/lessons.tscn", "out": "03_introductory_lesson_page_1", "frames": 55, "setup": "nav_crash_lessons", "lesson_page": 0},
 		{"scene": "res://scenes/lessons/lessons.tscn", "out": "04_introductory_lesson_page_2", "frames": 55, "setup": "nav_crash_lessons", "lesson_page": 1},
 		{"scene": "res://scenes/lessons/lessons.tscn", "out": "05_introductory_lesson_page_3", "frames": 55, "setup": "nav_crash_lessons", "lesson_page": 2},
@@ -438,7 +485,7 @@ func _nav_stabilization_targets() -> Array:
 func _navflow_targets() -> Array:
 	return [
 		{"scene": "res://scenes/world_map/world_map.tscn", "out": "01_main_adventure_map_first_time", "frames": 80, "setup": "nav_map_fresh"},
-		{"scene": "res://scenes/story/story.tscn", "out": "02_crash_site_opening_story", "frames": 65, "setup": "nav_crash_story"},
+		{"scene": "res://scenes/story/story_intro.tscn", "out": "02_crash_site_opening_story", "frames": 65, "setup": "nav_crash_story"},
 		{"scene": "res://scenes/lessons/lessons.tscn", "out": "03_introductory_lesson_page1", "frames": 55, "setup": "nav_crash_lessons"},
 		{"scene": "res://scenes/mission_map/mission_map.tscn", "out": "04_simile_mission_map_after_intro", "frames": 70, "setup": "nav_simile_map"},
 		{"scene": "res://scenes/world_map/world_map.tscn", "out": "05_main_adventure_map_returning", "frames": 70, "setup": "nav_map"},
@@ -465,6 +512,7 @@ func _apply_setup(name: String) -> void:
 		SaveService.reset_for_testing()
 		SaveService._cfg.set_value(SaveService.PROFILE, "intro_seen", false)
 		SaveService._cfg.set_value(SaveService.PROFILE, "crash_story_seen", false)
+		SaveService._cfg.set_value(SaveService.PROFILE, "crash_site_seen", false)
 		SaveService._cfg.set_value(SaveService.PROFILE, "intro_lesson_page", 0)
 		SaveService.set_identity(SaveService.player_name(), SaveService.survivor(), "solo")
 		SaveService.clear_group()
@@ -475,7 +523,7 @@ func _apply_setup(name: String) -> void:
 		SaveService.reset_for_testing()
 		SaveService.set_identity("Explorer", "aivan", "solo")
 		SaveService.set_intro_seen(true)
-		SaveService.set_crash_story_seen(true)
+		SaveService.set_crash_story_seen(true); SaveService.set_crash_site_seen(true)
 		SaveService.set_intro_lesson_page(0)
 		Flow.clear_crash_intro(); Flow.figure = "simile"; Flow.set_session(1)
 		return
@@ -485,6 +533,7 @@ func _apply_setup(name: String) -> void:
 		SaveService.set_identity("Explorer", "aivan", "solo")
 		SaveService._cfg.set_value(SaveService.PROFILE, "intro_seen", false)
 		SaveService._cfg.set_value(SaveService.PROFILE, "crash_story_seen", false)
+		SaveService._cfg.set_value(SaveService.PROFILE, "crash_site_seen", false)
 		SaveService._cfg.set_value(SaveService.PROFILE, "intro_lesson_page", 0)
 		SaveService._flush()
 		Flow.clear_crash_intro(); Flow.figure = "simile"; Flow.set_session(1)
@@ -494,6 +543,7 @@ func _apply_setup(name: String) -> void:
 		SaveService.set_identity("Explorer", "aivan", "solo")
 		SaveService._cfg.set_value(SaveService.PROFILE, "intro_seen", false)
 		SaveService._cfg.set_value(SaveService.PROFILE, "crash_story_seen", false)
+		SaveService._cfg.set_value(SaveService.PROFILE, "crash_site_seen", false)
 		SaveService._cfg.set_value(SaveService.PROFILE, "intro_lesson_page", 0)
 		SaveService._flush()
 		Flow.clear_crash_intro(); Flow.figure = "simile"; Flow.set_session(1)
@@ -504,12 +554,13 @@ func _apply_setup(name: String) -> void:
 		SaveService.set_identity("Explorer", "aivan", "solo")
 		SaveService._cfg.set_value(SaveService.PROFILE, "intro_seen", false)
 		SaveService._cfg.set_value(SaveService.PROFILE, "crash_story_seen", false)
+		SaveService._cfg.set_value(SaveService.PROFILE, "crash_site_seen", false)
 		SaveService._flush()
 		Flow.clear_crash_intro(); Flow.figure = "simile"; Flow.set_session(1)
 		return
 	if name == "nav_map":
 		SaveService.reset_for_testing()
-		SaveService.set_intro_seen(true); SaveService.set_crash_story_seen(true)
+		SaveService.set_intro_seen(true); SaveService.set_crash_story_seen(true); SaveService.set_crash_site_seen(true)
 		SaveService.set_intro_lesson_page(0)
 		Flow.clear_crash_intro(); Flow.figure = "simile"; Flow.set_session(1)
 		return
@@ -517,7 +568,7 @@ func _apply_setup(name: String) -> void:
 		SaveService.reset_for_testing()
 		SaveService.set_identity("Explorer", "aivan", "solo")
 		SaveService.set_intro_seen(true)
-		SaveService.set_crash_story_seen(false)
+		SaveService.set_crash_story_seen(false); SaveService.set_crash_site_seen(false)
 		SaveService.set_intro_lesson_page(0)
 		Flow.clear_crash_intro(); Flow.figure = "simile"; Flow.set_session(1)
 		return
@@ -526,13 +577,25 @@ func _apply_setup(name: String) -> void:
 		SaveService.set_identity("Explorer", "aivan", "solo")
 		SaveService._cfg.set_value(SaveService.PROFILE, "intro_seen", false)
 		SaveService._cfg.set_value(SaveService.PROFILE, "crash_story_seen", false)
+		SaveService._cfg.set_value(SaveService.PROFILE, "crash_site_seen", false)
 		SaveService._flush()
 		Flow.begin_crash_intro()
+		return
+	if name == "nav_map_fresh_crash":
+		SaveService.reset_for_testing()
+		SaveService.set_identity("Explorer", "aivan", "solo")
+		SaveService.set_intro_seen(true)
+		SaveService._cfg.set_value(SaveService.PROFILE, "crash_story_seen", false)
+		SaveService._cfg.set_value(SaveService.PROFILE, "crash_site_seen", false)
+		SaveService.set_intro_lesson_page(0)
+		SaveService._flush()
+		Flow.clear_crash_intro()
+		Flow.figure = "simile"; Flow.set_session(1)
 		return
 	if name == "nav_crash_lessons":
 		SaveService.reset_for_testing()
 		SaveService.set_identity("Explorer", "aivan", "solo")
-		SaveService.set_crash_story_seen(true)
+		SaveService.set_crash_story_seen(true); SaveService.set_crash_site_seen(true)
 		SaveService._cfg.set_value(SaveService.PROFILE, "intro_seen", false)
 		SaveService._flush()
 		Flow.clear_crash_intro(); Flow.crash_intro_pending = true
@@ -540,25 +603,25 @@ func _apply_setup(name: String) -> void:
 		return
 	if name == "nav_simile_map":
 		SaveService.reset_for_testing()
-		SaveService.set_intro_seen(true); SaveService.set_crash_story_seen(true)
+		SaveService.set_intro_seen(true); SaveService.set_crash_story_seen(true); SaveService.set_crash_site_seen(true)
 		Flow.clear_crash_intro(); Flow.figure = "simile"; Flow.set_session(1); Flow.entry_level = 0
 		return
 	if name == "nav_simile_complete":
-		SaveService.reset_for_testing(); SaveService.set_intro_seen(true); SaveService.set_crash_story_seen(true)
+		SaveService.reset_for_testing(); SaveService.set_intro_seen(true); SaveService.set_crash_story_seen(true); SaveService.set_crash_site_seen(true)
 		Flow.clear_crash_intro(); Flow.figure = "simile"; Flow.set_session(3)
 		for q in Content.session_questions(Content.session(3)):
 			SaveService._cfg.set_value(SaveService.LEVELS, String(q.get("question_id","")), {"cleared":true,"attempts":1,"stars":5,"first_try":true})
 		SaveService._flush()
 		return
 	if name == "nav_metaphor_map":
-		SaveService.reset_for_testing(); SaveService.set_intro_seen(true); SaveService.set_crash_story_seen(true)
+		SaveService.reset_for_testing(); SaveService.set_intro_seen(true); SaveService.set_crash_story_seen(true); SaveService.set_crash_site_seen(true)
 		for q in Content.questions("simile"):
 			SaveService._cfg.set_value(SaveService.LEVELS, String(q.get("question_id","")), {"cleared":true,"attempts":1,"stars":5,"first_try":true})
 		SaveService._flush()
 		Flow.clear_crash_intro(); Flow.figure = "metaphor"; Flow.set_session(4); Flow.entry_level = 0
 		return
 	if name == "nav_metaphor_complete":
-		SaveService.reset_for_testing(); SaveService.set_intro_seen(true); SaveService.set_crash_story_seen(true)
+		SaveService.reset_for_testing(); SaveService.set_intro_seen(true); SaveService.set_crash_story_seen(true); SaveService.set_crash_site_seen(true)
 		for q in Content.questions("simile"):
 			SaveService._cfg.set_value(SaveService.LEVELS, String(q.get("question_id","")), {"cleared":true,"attempts":1,"stars":5,"first_try":true})
 		for q in Content.session_questions(Content.session(6)):
@@ -567,7 +630,7 @@ func _apply_setup(name: String) -> void:
 		Flow.clear_crash_intro(); Flow.figure = "metaphor"; Flow.set_session(6)
 		return
 	if name == "nav_personification_map":
-		SaveService.reset_for_testing(); SaveService.set_intro_seen(true); SaveService.set_crash_story_seen(true)
+		SaveService.reset_for_testing(); SaveService.set_intro_seen(true); SaveService.set_crash_story_seen(true); SaveService.set_crash_site_seen(true)
 		for fig in ["simile", "metaphor"]:
 			for q in Content.questions(fig):
 				SaveService._cfg.set_value(SaveService.LEVELS, String(q.get("question_id","")), {"cleared":true,"attempts":1,"stars":5,"first_try":true})
@@ -662,49 +725,58 @@ func _press_text(root: Node, text: String) -> bool:
 	return false
 
 func _run_crash_modal_sequence() -> void:
-	# 1. World Map before tapping CRASH SITE (first-time/post-lessons, crash story required)
+	# 1. World Map before tapping CRASH SITE (first-time/post-lessons, crash site required)
 	SaveService.reset_for_testing()
 	SaveService.set_identity("Explorer", "aivan", "solo")
 	SaveService.set_intro_seen(true)
 	SaveService._cfg.set_value(SaveService.PROFILE, "crash_story_seen", false)
+	SaveService._cfg.set_value(SaveService.PROFILE, "crash_site_seen", false)
 	SaveService._cfg.set_value(SaveService.PROFILE, "intro_lesson_page", 0)
 	SaveService._flush()
 	Flow.clear_crash_intro(); Flow.figure = "simile"; Flow.set_session(1)
 	await _goto_wait("res://scenes/world_map/world_map.tscn", 100)
 	_cap("01_world_map_before_crash_site")
 
-	# 2. World Map with Plane Crash modal open (tap CRASH SITE)
+	# 2. Crash Site opens (cinematic story introduction, selected adventurer shown)
 	var crash := _find_crash_marker(get_tree().current_scene)
 	if crash:
 		crash.emit_signal("pressed")
-	await _wait_frames(45)
+	await _wait_frames(50)
 	_cap("02_world_map_plane_crash_modal_open")
 
-	# 3. Modal after scrolling (if applicable) - scroll to bottom of story
-	var modal := get_tree().current_scene.find_child("CrashStoryModal", true, false) if get_tree().current_scene else null
-	if modal:
-		var scroll := modal.find_child("StoryScroll", true, false) as ScrollContainer
-		if scroll:
-			await _wait_frames(5)
-			scroll.scroll_vertical = scroll.get_v_scroll_bar().max_value as int
-	await _wait_frames(20)
+	# 3. Story progresses — capture a later story page (page 3 of 10)
+	for i in range(2):
+		var nxt := get_tree().current_scene.find_child("NextButton", true, false) if get_tree().current_scene else null
+		if nxt:
+			(nxt as Button).emit_signal("pressed")
+			await _wait_frames(45)
 	_cap("03_modal_scrolled_bottom")
 
-	# 4. World Map after closing without confirmation
-	_press_text(get_tree().current_scene, "BACK")
+	# 4. Leave the Crash Site without completing (BACK TO MAP)
+	_press_text(get_tree().current_scene, "BACK TO MAP")
 	await _wait_frames(40)
 	_cap("04_world_map_after_close_no_confirm")
 
-	# 5. Jungle Mission after YES confirmation (reopen modal, confirm)
+	# 5. Crash Site completion -> Jungle Mission
 	crash = _find_crash_marker(get_tree().current_scene)
 	if crash:
 		crash.emit_signal("pressed")
-	await _wait_frames(40)
-	_press_text(get_tree().current_scene, "YES!")
+	await _wait_frames(45)
+	for i in range(30):
+		var found := get_tree().current_scene.find_child("ContinueAdventureButton", true, false) if get_tree().current_scene else null
+		if found != null:
+			break
+		var nxt := get_tree().current_scene.find_child("NextButton", true, false) if get_tree().current_scene else null
+		if nxt == null:
+			break
+		(nxt as Button).emit_signal("pressed")
+		await _wait_frames(12)
+	await _wait_frames(20)
+	_press_text(get_tree().current_scene, "CONTINUE ADVENTURE")
 	await _wait_frames(70)
 	_cap("05_jungle_mission_after_yes")
 
-	print("SHOT RUNNER: crash modal sequence done")
+	print("SHOT RUNNER: crash site sequence done")
 	get_tree().quit(0)
 
 ## ---------------------------------------------------------------- adventure transition modals capture (GUI)
@@ -727,7 +799,7 @@ func _shot_press_next(root: Node) -> bool:
 func _capture_transition(prefix: String, session_num: int, clear_figures: Array) -> void:
 	SaveService.reset_for_testing()
 	SaveService.set_identity("Explorer", "aivan", "solo")
-	SaveService.set_intro_seen(true); SaveService.set_crash_story_seen(true)
+	SaveService.set_intro_seen(true); SaveService.set_crash_story_seen(true); SaveService.set_crash_site_seen(true)
 	for f in clear_figures:
 		_shot_clear_figure(String(f))
 	var sess := Content.session(session_num)
@@ -747,19 +819,32 @@ func _capture_transition(prefix: String, session_num: int, clear_figures: Array)
 	_cap("%s_after_primary" % prefix)
 
 func _run_adventure_modal_sequence() -> void:
-	# CRASH SITE story modal (regression/preserved)
+	# CRASH SITE sequence (regression/preserved)
 	SaveService.reset_for_testing()
 	SaveService.set_identity("Explorer", "aivan", "solo")
 	SaveService.set_intro_seen(true)
 	SaveService._cfg.set_value(SaveService.PROFILE, "crash_story_seen", false)
+	SaveService._cfg.set_value(SaveService.PROFILE, "crash_site_seen", false)
 	SaveService._flush()
-	Flow.clear_crash_intro(); Flow.figure = "simile"; Flow.set_session(1)
+	Flow.clear_crash_intro(); Flow.figure = "simile"; Flow.set_session(1); Flow.entry_level = 0
+	Flow.story_intro_id = "plane_crash"; Flow.story_next_scene = "res://scenes/mission_map/mission_map.tscn"
+	Flow.from_crash_site = true
 	await _goto_wait("res://scenes/world_map/world_map.tscn", 100)
 	var crash := _find_crash_marker(get_tree().current_scene)
 	if crash: crash.emit_signal("pressed")
 	await _wait_frames(45)
 	_cap("01_crash_site_story_modal")
-	_press_text(get_tree().current_scene, "YES!")
+	for i in range(30):
+		var found := get_tree().current_scene.find_child("ContinueAdventureButton", true, false) if get_tree().current_scene else null
+		if found != null:
+			break
+		var nxt := get_tree().current_scene.find_child("NextButton", true, false) if get_tree().current_scene else null
+		if nxt == null:
+			break
+		(nxt as Button).emit_signal("pressed")
+		await _wait_frames(12)
+	await _wait_frames(10)
+	_press_text(get_tree().current_scene, "CONTINUE ADVENTURE")
 	await _wait_frames(70)
 	_cap("01b_crash_site_after_yes")
 
@@ -779,7 +864,7 @@ func _run_adventure_modal_sequence() -> void:
 	# Captured as the final completion experience per app implementation; mastery modal is captured above.
 	SaveService.reset_for_testing()
 	SaveService.set_identity("Explorer", "aivan", "solo")
-	SaveService.set_intro_seen(true); SaveService.set_crash_story_seen(true)
+	SaveService.set_intro_seen(true); SaveService.set_crash_story_seen(true); SaveService.set_crash_site_seen(true)
 	for f in ["simile","metaphor","personification","mastery"]:
 		_shot_clear_figure(f)
 	SaveService._flush()
@@ -809,7 +894,7 @@ func _run_ui_modernization_sequence() -> void:
 	# Welcome - returning player
 	SaveService.reset_for_testing()
 	SaveService.set_identity("Explorer","aivan","solo")
-	SaveService.set_intro_seen(true); SaveService.set_crash_story_seen(true)
+	SaveService.set_intro_seen(true); SaveService.set_crash_story_seen(true); SaveService.set_crash_site_seen(true)
 	SaveService._flush()
 	await _goto_wait("res://scenes/welcome/welcome.tscn", 70)
 	_cap("03_welcome_returning")
@@ -817,7 +902,7 @@ func _run_ui_modernization_sequence() -> void:
 	# Home
 	SaveService.reset_for_testing()
 	SaveService.set_identity("Explorer","aivan","solo")
-	SaveService.set_intro_seen(true); SaveService.set_crash_story_seen(true)
+	SaveService.set_intro_seen(true); SaveService.set_crash_story_seen(true); SaveService.set_crash_site_seen(true)
 	SaveService._flush()
 	await _goto_wait("res://scenes/home/home.tscn", 80)
 	_cap("04_home")
@@ -839,7 +924,7 @@ func _run_ui_modernization_sequence() -> void:
 	for spec in [["07_how_to_play","res://scenes/how_to/how_to.tscn"],["08_settings","res://scenes/settings/settings.tscn"],["09_my_badges","res://scenes/badges/badges.tscn"],["10_my_progress","res://scenes/progress/progress.tscn"],["11_explorer_bag","res://scenes/bag/bag.tscn"]]:
 		SaveService.reset_for_testing()
 		SaveService.set_identity("Explorer","aivan","solo")
-		SaveService.set_intro_seen(true); SaveService.set_crash_story_seen(true)
+		SaveService.set_intro_seen(true); SaveService.set_crash_story_seen(true); SaveService.set_crash_site_seen(true)
 		_shot_clear_figure("simile") # some progress for visual richness
 		SaveService._flush()
 		await _goto_wait(spec[1], 75)
@@ -848,7 +933,7 @@ func _run_ui_modernization_sequence() -> void:
 	# World map
 	SaveService.reset_for_testing()
 	SaveService.set_identity("Explorer","aivan","solo")
-	SaveService.set_intro_seen(true); SaveService.set_crash_story_seen(true)
+	SaveService.set_intro_seen(true); SaveService.set_crash_story_seen(true); SaveService.set_crash_site_seen(true)
 	_shot_clear_figure("simile")
 	SaveService._flush()
 	Flow.clear_crash_intro(); Flow.figure = "metaphor"; Flow.set_session(4)
@@ -859,7 +944,7 @@ func _run_ui_modernization_sequence() -> void:
 	for spec in [["13_mission_map_simile","simile",1,[]],["14_mission_map_metaphor","metaphor",4,["simile"]]]:
 		SaveService.reset_for_testing()
 		SaveService.set_identity("Explorer","aivan","solo")
-		SaveService.set_intro_seen(true); SaveService.set_crash_story_seen(true)
+		SaveService.set_intro_seen(true); SaveService.set_crash_story_seen(true); SaveService.set_crash_site_seen(true)
 		for f in spec[3]: _shot_clear_figure(f)
 		SaveService._flush()
 		Flow.clear_crash_intro(); Flow.figure = spec[1]; Flow.set_session(spec[2]); Flow.entry_level = 0
@@ -869,7 +954,7 @@ func _run_ui_modernization_sequence() -> void:
 	# Session hub, learn, simulate, play
 	SaveService.reset_for_testing()
 	SaveService.set_identity("Explorer","aivan","solo")
-	SaveService.set_intro_seen(true); SaveService.set_crash_story_seen(true)
+	SaveService.set_intro_seen(true); SaveService.set_crash_story_seen(true); SaveService.set_crash_site_seen(true)
 	SaveService._flush()
 	Flow.clear_crash_intro(); Flow.figure = "simile"; Flow.set_session(1)
 	await _goto_wait("res://scenes/session_hub/session_hub.tscn", 75)
@@ -896,7 +981,7 @@ func _run_ui_modernization_sequence() -> void:
 	# Transition modal sample
 	SaveService.reset_for_testing()
 	SaveService.set_identity("Explorer","aivan","solo")
-	SaveService.set_intro_seen(true); SaveService.set_crash_story_seen(true)
+	SaveService.set_intro_seen(true); SaveService.set_crash_story_seen(true); SaveService.set_crash_site_seen(true)
 	_shot_clear_figure("simile")
 	var s3 := Content.session(3); _shot_clear_session(s3)
 	Flow.set_session(3); Flow.entry_level = 0
@@ -909,7 +994,7 @@ func _run_ui_modernization_sequence() -> void:
 	# Mastery and finale
 	SaveService.reset_for_testing()
 	SaveService.set_identity("Explorer","aivan","solo")
-	SaveService.set_intro_seen(true); SaveService.set_crash_story_seen(true)
+	SaveService.set_intro_seen(true); SaveService.set_crash_story_seen(true); SaveService.set_crash_site_seen(true)
 	for f in ["simile","metaphor","personification"]: _shot_clear_figure(f)
 	SaveService._flush()
 	Flow.figure = "mastery"; Flow.set_session(10)
@@ -962,6 +1047,7 @@ func _intro_setup_fresh() -> void:
 	SaveService.set_identity("Explorer", "aivan", "solo")
 	SaveService._cfg.set_value(SaveService.PROFILE, "intro_seen", false)
 	SaveService._cfg.set_value(SaveService.PROFILE, "crash_story_seen", false)
+	SaveService._cfg.set_value(SaveService.PROFILE, "crash_site_seen", false)
 	SaveService._cfg.set_value(SaveService.PROFILE, "intro_lesson_page", 0)
 	SaveService._cfg.set_value(SaveService.PROFILE, "points", 0)
 	SaveService._flush()
@@ -972,6 +1058,7 @@ func _intro_setup_returning() -> void:
 	SaveService.set_identity("Explorer", "aivan", "solo")
 	SaveService._cfg.set_value(SaveService.PROFILE, "intro_seen", true)
 	SaveService._cfg.set_value(SaveService.PROFILE, "crash_story_seen", true)
+	SaveService._cfg.set_value(SaveService.PROFILE, "crash_site_seen", true)
 	SaveService._cfg.set_value(SaveService.PROFILE, "intro_lesson_page", 0)
 	SaveService._flush()
 	_clear("simile", 30)
@@ -1041,13 +1128,13 @@ func _run_reference_sequence() -> void:
 	_cap("02_welcome_new")
 	SaveService.reset_for_testing()
 	SaveService.set_identity("Explorer","aivan","solo")
-	SaveService.set_intro_seen(true); SaveService.set_crash_story_seen(true)
+	SaveService.set_intro_seen(true); SaveService.set_crash_story_seen(true); SaveService.set_crash_site_seen(true)
 	SaveService._flush()
 	await _goto_wait("res://scenes/welcome/welcome.tscn", 70)
 	_cap("03_welcome_returning")
 	SaveService.reset_for_testing()
 	SaveService.set_identity("Explorer","aivan","solo")
-	SaveService.set_intro_seen(true); SaveService.set_crash_story_seen(true)
+	SaveService.set_intro_seen(true); SaveService.set_crash_story_seen(true); SaveService.set_crash_site_seen(true)
 	SaveService._flush()
 	await _goto_wait("res://scenes/home/home.tscn", 80)
 	_cap("04_home")
@@ -1066,7 +1153,7 @@ func _run_reference_sequence() -> void:
 	_cap("07_name")
 	SaveService.reset_for_testing()
 	SaveService.set_identity("Explorer","aivan","solo")
-	SaveService.set_intro_seen(true); SaveService.set_crash_story_seen(true)
+	SaveService.set_intro_seen(true); SaveService.set_crash_story_seen(true); SaveService.set_crash_site_seen(true)
 	_shot_clear_figure("simile")
 	SaveService._flush()
 	for spec in [["08_how_to","res://scenes/how_to/how_to.tscn"],["09_settings","res://scenes/settings/settings.tscn"],["10_badges","res://scenes/badges/badges.tscn"],["11_progress","res://scenes/progress/progress.tscn"],["12_bag","res://scenes/bag/bag.tscn"]]:
@@ -1097,14 +1184,27 @@ func _run_reference_sequence() -> void:
 	SaveService.set_identity("Explorer","aivan","solo")
 	SaveService.set_intro_seen(true)
 	SaveService._cfg.set_value(SaveService.PROFILE, "crash_story_seen", false)
+	SaveService._cfg.set_value(SaveService.PROFILE, "crash_site_seen", false)
 	SaveService._flush()
 	Flow.clear_crash_intro(); Flow.figure = "simile"; Flow.set_session(1)
+	Flow.story_intro_id = "plane_crash"; Flow.story_next_scene = "res://scenes/mission_map/mission_map.tscn"
+	Flow.from_crash_site = true
 	await _goto_wait("res://scenes/world_map/world_map.tscn", 90)
 	var crash := _find_crash_marker(get_tree().current_scene)
 	if crash: crash.emit_signal("pressed")
 	await _wait_frames(45)
 	_cap("21_crash_modal")
-	_press_text(get_tree().current_scene, "YES!")
+	for i in range(30):
+		var found := get_tree().current_scene.find_child("ContinueAdventureButton", true, false) if get_tree().current_scene else null
+		if found != null:
+			break
+		var nxt := get_tree().current_scene.find_child("NextButton", true, false) if get_tree().current_scene else null
+		if nxt == null:
+			break
+		(nxt as Button).emit_signal("pressed")
+		await _wait_frames(12)
+	await _wait_frames(10)
+	_press_text(get_tree().current_scene, "CONTINUE ADVENTURE")
 	await _wait_frames(70)
 	_cap("22_after_yes")
 	# Session end + transition
@@ -1119,7 +1219,7 @@ func _run_reference_sequence() -> void:
 	# Mastery + finale
 	SaveService.reset_for_testing()
 	SaveService.set_identity("Explorer","aivan","solo")
-	SaveService.set_intro_seen(true); SaveService.set_crash_story_seen(true)
+	SaveService.set_intro_seen(true); SaveService.set_crash_story_seen(true); SaveService.set_crash_site_seen(true)
 	for f in ["simile","metaphor","personification"]: _shot_clear_figure(f)
 	SaveService._flush()
 	Flow.figure = "mastery"; Flow.set_session(10)

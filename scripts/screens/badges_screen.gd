@@ -4,7 +4,7 @@ extends FigulexoraScreen
 
 func _ready() -> void:
 	super()
-	add_backdrop("res://assets/art/backgrounds/bg_home.svg")
+	add_backdrop("res://assets/art/backgrounds/bg_fantasy_page.svg")
 	add_scrim(0.40)
 	AudioManager.play_open()
 	AudioManager.play_context("menu")
@@ -39,11 +39,14 @@ func _ready() -> void:
 func _badge_card(badge: Dictionary) -> PanelContainer:
 	var bid := String(badge.get("id", ""))
 	var earned := SaveService.badge_earned(bid)
-	var accent := Color(String(badge.get("color", "#8E8E8E"))) if earned else Color("#B9C4D4")
+	var accent := Color(String(badge.get("color", "#8E8E8E"))) if earned else Color("#B9AE97")
 	var panel := UIKit.make_game_card(accent if earned else Color("transparent"), UIKit.RADIUS_LG)
 	panel.custom_minimum_size = Vector2(430, 250)
+	# Locked cards keep full text contrast; only the medal + pill read as locked.
 	if not earned:
-		panel.modulate = Color(1, 1, 1, 0.52)
+		var locked_style := panel.get_theme_stylebox("panel") as StyleBoxFlat
+		locked_style.bg_color = Color("#F1E9D8")
+		locked_style.border_color = Color(0.79, 0.70, 0.53, 0.55)
 	var box := VBoxContainer.new()
 	box.alignment = BoxContainer.ALIGNMENT_CENTER
 	box.add_theme_constant_override("separation", 8)
@@ -64,8 +67,8 @@ func _badge_card(badge: Dictionary) -> PanelContainer:
 	mrow.add_child(medal)
 	box.add_child(mrow)
 
-	box.add_child(UIKit.make_display(String(badge.get("name", "")), 26, UIKit.NAVY if earned else UIKit.MUTED))
-	box.add_child(UIKit.wrap_label(String(badge.get("condition", "")), 18, UIKit.INK if earned else UIKit.MUTED, HORIZONTAL_ALIGNMENT_CENTER))
+	box.add_child(UIKit.make_display(String(badge.get("name", "")), 26, UIKit.NAVY if earned else Color("#4F5560")))
+	box.add_child(UIKit.wrap_label(String(badge.get("condition", "")), 18, UIKit.INK if earned else Color("#5D5A52"), HORIZONTAL_ALIGNMENT_CENTER))
 	var status := UIKit.make_pill("EARNED" if earned else "LOCKED", "collected" if earned else "locked")
 	var srow := CenterContainer.new()
 	srow.add_child(status)

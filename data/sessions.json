@@ -277,7 +277,7 @@
       "id": "personification_3", "number": 9, "figure": "personification", "figure_title": "PERSONIFICATION", "title": "Analyze and Construct",
       "competency": "Analyzing personification in context to clarify meaning and constructing personification sentences.",
       "environment": "repair", "background": "res://assets/backgrounds/repair_mission.svg", "accent": "#f28c28",
-      "level_start": 21, "level_end": 30, "play_levels": 10, "badge": "badge_repair",
+      "level_start": 21, "level_end": 30, "play_levels": 10, "badge": "badge_mapmaster",
       "learn": {
         "title": "Almost Done! Fix Parts 21–30",
         "intro": [
@@ -318,7 +318,7 @@
       "id": "mastery_1", "number": 10, "figure": "mastery", "figure_title": "MASTERY", "title": "The Torn Map",
       "competency": "Distinguishing and constructing similes, metaphors, and personification to get and clarify meaning.",
       "environment": "summit", "background": "res://assets/backgrounds/mastery_mission.svg", "accent": "#ffc93c",
-      "level_start": 1, "level_end": 5, "play_levels": 5, "badge": "badge_tagora",
+      "level_start": 1, "level_end": 5, "play_levels": 5, "badge": "badge_homehero",
       "learn": {
         "title": "Let's Fix the Map!",
         "intro": [

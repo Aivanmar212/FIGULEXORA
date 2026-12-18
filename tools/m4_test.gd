@@ -329,8 +329,8 @@ func _save_integrity() -> void:
 	_check(SaveService.is_cleared(String(q.get("question_id", ""))), "save persists cleared level")
 	_check(SaveService.session_learned("metaphor_1") and SaveService.session_explored("metaphor_1"), "save persists session flags")
 	_check(SaveService.ending_seen("metaphor_1"), "save persists ending_seen")
-	# schema present (v3: controlled crash-story legacy migration marker)
-	_check(SaveService._cfg.get_value("meta", "schema", 0) == 3, "save schema is v3")
+	# schema present (current SaveService schema; migrations are covered in m3)
+	_check(SaveService._cfg.get_value("meta", "schema", 0) == SaveService.SCHEMA_VERSION, "save schema is v%d" % SaveService.SCHEMA_VERSION)
 	# progress reset keeps identity
 	SaveService.set_identity("Ruby", "ruby", "solo")
 	SaveService.reset_progress_keep_identity()

@@ -81,23 +81,39 @@ func _run() -> void:
 	_check(SaveService.intro_seen(), "completing mini lessons sets intro_seen")
 	_check(not SaveService.crash_story_seen(), "completing mini lessons does not set crash_story_seen")
 
-	# --- 2. Crash Site Story is separate: YES opens SIMILE mission map ---
+	# --- 2. Crash Site: cinematic story + first mini-lesson (SIMILE), no quiz ---
 	SaveService.reset_for_testing()
 	SaveService.set_identity("Tester", "aivan", "solo")
 	SaveService.set_intro_seen(true)
-	Flow.begin_crash_intro()
-	await _goto("res://scenes/story/story.tscn")
+	SaveService.set_crash_story_seen(false); SaveService.set_crash_site_seen(false)
+	Flow.story_intro_id = "plane_crash"
+	Flow.story_next_scene = "res://scenes/mission_map/mission_map.tscn"
+	Flow.from_crash_site = true
+	Flow.figure = "simile"; Flow.set_session(1); Flow.entry_level = 0
+	await _goto("res://scenes/story/story_intro.tscn")
 	var story := get_tree().current_scene
-	_check(story != null and story.name == "StoryScreen", "crash site story scene loads")
-	var yes_btn := _find_button_with_text(story, "YES!")
-	_check(yes_btn != null, "crash site story has YES! button")
-	if yes_btn: yes_btn.emit_signal("pressed")
+	_check(story != null and story.name == "StoryIntroScreen", "crash site scene loads (got %s)" % (story.name if story else "none"))
+	_check(not SaveService.crash_story_seen(), "crash site starts unseen")
+	var adventure: Button = null
+	for i in range(40):
+		story = get_tree().current_scene
+		var found := story.find_child("ContinueAdventureButton", true, false) if story else null
+		if found != null:
+			adventure = found as Button
+			break
+		var nxt := story.find_child("NextButton", true, false) if story else null
+		if nxt == null:
+			break
+		(nxt as Button).emit_signal("pressed")
+		await get_tree().create_timer(0.15).timeout
+	_check(adventure != null, "crash site reaches its Continue Adventure ending")
+	if adventure: adventure.emit_signal("pressed")
 	await get_tree().create_timer(0.5).timeout
 	current = get_tree().current_scene
-	_check(current != null and current.name == "MissionMapScreen", "crash story YES! -> SIMILE mission map (got %s)" % (current.name if current else "none"))
-	_check(Flow.figure == "simile", "crash story YES! targets SIMILE")
-	_check(SaveService.crash_story_seen(), "crash story YES! sets crash_story_seen")
-	_check(SaveService.intro_seen(), "crash story YES! preserves intro_seen")
+	_check(current != null and current.name == "MissionMapScreen", "crash site ending -> SIMILE mission map (got %s)" % (current.name if current else "none"))
+	_check(Flow.figure == "simile", "crash site ending targets SIMILE")
+	_check(SaveService.crash_story_seen(), "crash site completion sets crash_story_seen")
+	_check(SaveService.intro_seen(), "crash site completion preserves intro_seen")
 
 	# --- 3. Home plank bar navigation ---
 	SaveService.reset_for_testing()

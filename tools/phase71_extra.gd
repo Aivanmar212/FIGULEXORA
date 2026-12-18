@@ -46,6 +46,7 @@ func _run() -> void:
 		SaveService.set_identity("Explorer", "aivan", "solo")
 		SaveService._cfg.set_value(SaveService.PROFILE, "intro_seen", false)
 		SaveService._cfg.set_value(SaveService.PROFILE, "crash_story_seen", false)
+		SaveService._cfg.set_value(SaveService.PROFILE, "crash_site_seen", false)
 		SaveService._flush()
 		Flow.clear_crash_intro()
 		get_tree().root.content_scale_size = Vector2i(1920, 1080)
@@ -81,7 +82,7 @@ func _run() -> void:
 		SaveService.reset_for_testing()
 		SaveService.set_identity("Explorer", "aivan", "solo")
 		SaveService.set_intro_seen(true)
-		SaveService.set_crash_story_seen(true)
+		SaveService.set_crash_story_seen(true); SaveService.set_crash_site_seen(true)
 		SaveService._flush()
 		Flow.clear_crash_intro()
 		await _goto("res://scenes/home/home.tscn", 100)
@@ -188,15 +189,18 @@ func _run() -> void:
 		get_tree().quit(0)
 		return
 
-	# Standalone crash story (cinematic redesign)
+	# Crash Site experience (story introduction)
 	SaveService.reset_for_testing()
 	SaveService.set_identity("Explorer", "aivan", "solo")
 	SaveService._cfg.set_value(SaveService.PROFILE, "intro_seen", false)
 	SaveService._cfg.set_value(SaveService.PROFILE, "crash_story_seen", false)
+	SaveService._cfg.set_value(SaveService.PROFILE, "crash_site_seen", false)
 	SaveService._flush()
-	Flow.begin_crash_intro()
-	await _goto("res://scenes/story/story.tscn", 95)
-	await _cap("06_story_screen_standalone")
+	Flow.story_intro_id = "plane_crash"
+	Flow.story_next_scene = "res://scenes/world_map/world_map.tscn"
+	Flow.from_crash_site = true
+	await _goto("res://scenes/story/story_intro.tscn", 95)
+	await _cap("06_crash_site_story")
 
 	# Story intro bridge (data-driven)
 	SaveService.reset_for_testing()
@@ -212,7 +216,7 @@ func _run() -> void:
 	SaveService.reset_for_testing()
 	SaveService.set_identity("Explorer", "aivan", "solo")
 	SaveService.set_intro_seen(true)
-	SaveService.set_crash_story_seen(true)
+	SaveService.set_crash_story_seen(true); SaveService.set_crash_site_seen(true)
 	SaveService._flush()
 	Flow.clear_crash_intro()
 	await _goto("res://scenes/home/home.tscn", 100)
@@ -223,6 +227,7 @@ func _run() -> void:
 	SaveService.set_identity("Explorer", "aivan", "solo")
 	SaveService._cfg.set_value(SaveService.PROFILE, "intro_seen", false)
 	SaveService._cfg.set_value(SaveService.PROFILE, "crash_story_seen", false)
+	SaveService._cfg.set_value(SaveService.PROFILE, "crash_site_seen", false)
 	SaveService._cfg.set_value(SaveService.PROFILE, "intro_lesson_page", 0)
 	SaveService._flush()
 	Flow.clear_crash_intro()

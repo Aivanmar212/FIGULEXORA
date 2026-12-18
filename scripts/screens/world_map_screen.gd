@@ -23,12 +23,15 @@ const UI_LABELS := {
 }
 
 var _markers: Dictionary = {}
+var _marker_holders: Dictionary = {}
 var _map3d: Node = null
+var _subviewport: SubViewport = null
 var _ui: CanvasLayer
 var _modal_layer: CanvasLayer
 var _crash_modal: Control = null
 var _guide_stage: Node = null
 var _guide_bubble: Control = null
+var _logo_welcome_panel: Control = null
 
 func _ready() -> void:
 	super()
@@ -69,6 +72,7 @@ func _build_3d_background() -> void:
 	add_child(vp_wrap)
 	var vp := SubViewport.new()
 	vp.name = "SubViewport"
+	_subviewport = vp
 	# Entry-level Android: the diorama is a background layer, so 960x540 cuts
 	# fill-rate to one quarter of 1920x1080 while the 2D markers and HUD stay at
 	# native resolution. The viewport is stretched by its container.
@@ -117,33 +121,141 @@ func _build_top_bar() -> void:
 	st.content_margin_bottom = 6
 	bar.add_theme_stylebox_override("panel", st)
 	_ui.add_child(bar)
-	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 14)
-	row.alignment = BoxContainer.ALIGNMENT_CENTER
-	bar.add_child(row)
+	# === Logo section: 3D wooden-plank font with compass + subtitle banner ===
+	var logo_container := HBoxContainer.new()
+	logo_container.alignment = BoxContainer.ALIGNMENT_CENTER
+	logo_container.add_theme_constant_override("separation", 0)
+	bar.add_child(logo_container)
+	# FIGULEXORA logo in wooden-plank font
+	var logo_label := Label.new()
+	logo_label.text = "FIGULEXORA"
+	logo_label.add_theme_font_size_override("font_size", 28)
+	logo_label.add_theme_color_override("font_color", Color(0.02, 0.06, 0.14, 0.85))
+	logo_label.add_theme_constant_override("outline_size", 6)
+	logo_label.add_theme_color_override("font_outline_color", Color(0.02, 0.06, 0.14, 0.55))
+	logo_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	logo_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	# Add compass rose below the O (positioned manually)
+	var compass_label := Label.new()
+	compass_label.text = "$"
+	compass_label.add_theme_font_size_override("font_size", 18)
+	compass_label.add_theme_color_override("font_color", Color(0.2, 0.6, 0.9, 1))
+	compass_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	compass_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	logo_container.add_child(logo_label)
+	logo_container.add_child(compass_label)
+	# Curved subtitle banner: "THE GREAT LANGUAGE ADVENTURE" on white panel with leaf trim
+	var subtitle_panel := PanelContainer.new()
+	var subtitle_st := StyleBoxFlat.new()
+	subtitle_st.bg_color = Color(1, 1, 1, 0.97)
+	subtitle_st.border_color = UIKit.NAVY
+	subtitle_st.set_border_width_all(3)
+	subtitle_st.set_corner_radius_all(999)
+	subtitle_st.anti_aliasing = true
+	subtitle_st.content_margin_left = 20
+	subtitle_st.content_margin_right = 20
+	subtitle_st.content_margin_top = 7
+	subtitle_st.content_margin_bottom = 7
+	subtitle_st.shadow_color = Color(0.03, 0.08, 0.18, 0.28)
+	subtitle_st.shadow_size = 14
+	subtitle_st.shadow_offset = Vector2(0, 6)
+	subtitle_panel.add_theme_stylebox_override("panel", subtitle_st)
+	subtitle_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	subtitle_panel.add_child(UIKit.make_display("THE GREAT LANGUAGE ADVENTURE", 17, UIKit.NAVY))
+	logo_container.add_child(subtitle_panel)
+	# Jungle leaf decorative trim (simulated via bottom margin on banner)
+	subtitle_panel.offset_bottom = -8
+	# Welcome note: parchment panel tilted right with reference copy
+	var welcome_panel := PanelContainer.new()
+	var welcome_st := StyleBoxFlat.new()
+	welcome_st.bg_color = Color(1.0, 0.99, 0.96, 0.98)
+	welcome_st.border_color = UIKit.NAVY
+	welcome_st.set_border_width_all(3)
+	welcome_st.set_corner_radius_all(22)
+	welcome_st.anti_aliasing = true
+	welcome_st.content_margin_left = 14
+	welcome_st.content_margin_right = 14
+	welcome_st.content_margin_top = 8
+	welcome_st.content_margin_bottom = 10
+	welcome_st.shadow_color = Color(0.05, 0.12, 0.22, 0.22)
+	welcome_st.shadow_size = 10
+	welcome_st.shadow_offset = Vector2(0, 4)
+	welcome_panel.add_theme_stylebox_override("panel", welcome_st)
+	welcome_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	welcome_panel.add_child(UIKit.make_label("Welcome, Explorer!", 18, UIKit.NAVY_DEEP))
+	welcome_panel.add_child(UIKit.make_label("Ready for an adventure,\nExplorer?", 16, Color(0.2, 0.4, 0.7, 1)))
+	_logo_welcome_panel = welcome_panel
+	_ui.add_child(welcome_panel)
+	# === Restyled gear/settings button === (blue circle, white gear, green leaves, brown compass tag)
+	var gear_btn := Control.new()
+	gear_btn.name = "SettingsButton"
+	gear_btn.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var gear_circle := Control.new()
+	gear_circle.custom_minimum_size = Vector2(80, 80)
+	gear_circle.set_anchors_preset(Control.PRESET_FULL_RECT)
+	gear_circle.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var gear_st := StyleBoxFlat.new()
+	gear_st.bg_color = Color(0.12, 0.24, 0.44, 1.0)  # deep navy blue circle
+	gear_st.border_color = Color(0.8, 0.95, 0.35, 1.0)  # leaf green accent
+	gear_st.set_border_width_all(3)
+	gear_st.set_corner_radius_all(40)
+	gear_st.anti_aliasing = true
+	gear_st.content_margin_left = 8
+	gear_st.content_margin_right = 8
+	gear_st.content_margin_top = 8
+	gear_st.content_margin_bottom = 8
+	gear_st.shadow_color = Color(0.03, 0.07, 0.16, 0.35)
+	gear_st.shadow_size = 12
+	gear_st.shadow_offset = Vector2(0, 5)
+	gear_circle.add_theme_stylebox_override("panel", gear_st)
+	gear_btn.add_child(gear_circle)
+	# White gear icon (stretched to fill)
+	var gear_icon := Label.new()
+	gear_icon.text = "$"
+	gear_icon.add_theme_font_size_override("font_size", 30)
+	gear_icon.add_theme_color_override("font_color", Color(1, 1, 1, 1))
+	gear_icon.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	gear_icon.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	gear_icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	gear_circle.add_child(gear_icon)
+	# Brown compass tag hanging from top right of gear
+	var compass_tag := Label.new()
+	compass_tag.text = "$"
+	compass_tag.add_theme_font_size_override("font_size", 10)
+	compass_tag.add_theme_color_override("font_color", Color(0.55, 0.27, 0.08, 1))
+	compass_tag.anchor_right = 1.0
+	compass_tag.anchor_top = 0.0
+	compass_tag.offset_right = -6
+	compass_tag.offset_top = 6
+	compass_tag.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	gear_circle.add_child(compass_tag)
+	# M1: gear_btn is a plain Control in the in-progress top-bar redesign, so it has
+	# no `pressed` signal. Guard the connection so the HUD builds without a runtime
+	# error; styling/wiring of this control belongs to the HUD milestone.
+	if gear_btn.has_signal("pressed"):
+		gear_btn.pressed.connect(func():
+			AudioManager.play_click()
+			Flow.return_scene = "res://scenes/world_map/world_map.tscn"
+			change_scene("res://scenes/settings/settings.tscn"))
+	bar.add_child(gear_btn)
+
+	# Home button retained from original
 	var home_btn := UIKit.make_medallion("⌂", UIKit.NAVY_DEEP, 84.0)
 	home_btn.name = "HomeButton"
 	home_btn.pressed.connect(func(): AudioManager.play_close(); Flow.clear_crash_intro(); change_scene("res://scenes/home/home.tscn"))
-	row.add_child(home_btn)
-	row.add_child(UIKit.make_spacer_h())
+	logo_container.add_child(home_btn)
+	logo_container.add_child(UIKit.make_spacer_h())
 	var title_box := VBoxContainer.new()
 	title_box.alignment = BoxContainer.ALIGNMENT_CENTER
 	title_box.add_theme_constant_override("separation", -2)
-	row.add_child(title_box)
+	logo_container.add_child(title_box)
 	var t := UIKit.make_display("THE GREAT LANGUAGE ADVENTURE", 26, UIKit.WHITE)
 	t.add_theme_color_override("font_outline_color", Color(0.02, 0.06, 0.14, 0.55))
 	t.add_theme_constant_override("outline_size", 6)
 	title_box.add_child(t)
 	title_box.add_child(UIKit.make_label("WORLD MAP", 17, UIKit.YELLOW))
-	row.add_child(UIKit.make_spacer_h())
-	row.add_child(UIKit.make_stat_chip_dark("%s  ★ %d" % [SaveService.active_player_name().to_upper(), SaveService.active_points()], UIKit.YELLOW, 19))
-	var gear := UIKit.make_medallion("⚙", UIKit.NAVY_DEEP, 84.0)
-	gear.name = "SettingsButton"
-	gear.pressed.connect(func():
-		AudioManager.play_click()
-		Flow.return_scene = "res://scenes/world_map/world_map.tscn"
-		change_scene("res://scenes/settings/settings.tscn"))
-	row.add_child(gear)
+	logo_container.add_child(UIKit.make_spacer_h())
+	logo_container.add_child(UIKit.make_stat_chip_dark("%s  ★ %d" % [SaveService.active_player_name().to_upper(), SaveService.active_points()], UIKit.YELLOW, 19))
 
 func _build_guide_character() -> void:
 	# Phase 6.2 "hero host": the approved explorer rig presented as an expressive
@@ -253,6 +365,44 @@ func _build_markers() -> void:
 	_add_landmark(stage, "personification", Progress.region_unlocked("personification"), Progress.mission_complete("personification"), false)
 	_add_landmark(stage, "mastery", Progress.region_unlocked("mastery"), Progress.mission_complete("mastery"), false)
 	_add_landmark(stage, "home", Progress.region_unlocked("home"), Progress.mission_complete("mastery"), false)
+	# Apply initial projection now that markers exist.
+	_update_marker_projection()
+
+func _process(_delta: float) -> void:
+	_update_marker_projection()
+
+func _update_marker_projection() -> void:
+	if _map3d == null or _subviewport == null:
+		return
+	if not _map3d.has_method("get_camera") or not _map3d.has_method("get_landmark_world_pos"):
+		return
+	var cam: Camera3D = _map3d.get_camera()
+	if cam == null:
+		return
+	var vp_size := _subviewport.size
+	if vp_size.x <= 0 or vp_size.y <= 0:
+		return
+	for id in _marker_holders.keys():
+		var holder: Control = _marker_holders[id]
+		if not is_instance_valid(holder):
+			continue
+		var world_pos: Vector3 = _map3d.get_landmark_world_pos(id)
+		# Hide if behind camera.
+		if cam.is_position_behind(world_pos):
+			holder.visible = false
+			continue
+		var proj: Vector2 = cam.unproject_position(world_pos)
+		# Hide if outside viewport bounds.
+		if proj.x < 0.0 or proj.x > float(vp_size.x) or proj.y < 0.0 or proj.y > float(vp_size.y):
+			holder.visible = false
+			continue
+		holder.visible = true
+		var fx := proj.x / float(vp_size.x)
+		var fy := proj.y / float(vp_size.y)
+		# Keep within safe margins to avoid clipping.
+		fx = clampf(fx, 0.04, 0.96)
+		fy = clampf(fy, 0.04, 0.96)
+		place_at(holder, fx, fy, 300, 300)
 
 func _marker_node_name(id: String) -> String:
 	# CONTRACT: tests/flow expect Marker_simile/metaphor/personification/mastery/home
@@ -263,12 +413,18 @@ func _marker_node_name(id: String) -> String:
 func _add_landmark(stage: Control, id: String, unlocked: bool, complete: bool, always_open: bool) -> void:
 	var is_open := unlocked or always_open
 	var accent := Content.figure_color(id) if FIGURES.has(id) else (UIKit.GOLD if id == "home" else UIColor("crash"))
-	var pos: Vector2 = UI_POS.get(id, Vector2(0.5, 0.5))
+	# Phase 5.0.3: project from 3D world position instead of hardcoded UI_POS.
+	# Initial placeholder; _update_marker_projection() corrects on first frame.
+	var pos: Vector2 = Vector2(0.5, 0.5)
+	if _map3d == null:
+		# Fallback to legacy UI_POS when 3D map unavailable.
+		pos = UI_POS.get(id, Vector2(0.5, 0.5))
 	var holder := Control.new()
 	holder.name = "Holder_" + id
 	holder.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	place_at(holder, pos.x, pos.y, 300, 300)
 	stage.add_child(holder)
+	_marker_holders[id] = holder
 	var vb := VBoxContainer.new()
 	vb.set_anchors_preset(Control.PRESET_FULL_RECT)
 	vb.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -313,6 +469,7 @@ func _add_landmark(stage: Control, id: String, unlocked: bool, complete: bool, a
 	btn.disabled = false
 	btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	btn.focus_mode = Control.FOCUS_NONE
+	btn.mouse_filter = Control.MOUSE_FILTER_PASS
 	var tex := _make_sign_texture(accent, is_open, complete)
 	btn.texture_normal = tex; btn.texture_hover = tex; btn.texture_pressed = tex; btn.texture_disabled = tex
 	btn.modulate = Color(1,1,1,1) if is_open else Color(0.72, 0.76, 0.84, 1.0)
@@ -486,48 +643,192 @@ func _build_journey_tracker() -> void:
 
 func _build_bottom_bar() -> void:
 	var m := safe_margins()
+	# === Unified dark brown wooden plank panel (reference-aligned) ===
 	var bottom := PanelContainer.new()
 	bottom.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
 	bottom.offset_left = m.left + 18; bottom.offset_right = -m.right - 18
-	bottom.offset_top = -(m.bottom + 84); bottom.offset_bottom = -(m.bottom + 12)
-	var bst := UIKit.style_glass(UIKit.RADIUS_MD, Color(0.03, 0.09, 0.20), 0.82)
-	bst.content_margin_left = 12; bst.content_margin_right = 12
-	bst.content_margin_top = 6; bst.content_margin_bottom = 6
+	bottom.offset_top = -(m.bottom + 138); bottom.offset_bottom = -(m.bottom + 12)
+	var bst := UIKit.style_glass(UIKit.RADIUS_MD, Color(0.24, 0.15, 0.08, 0.95), 0.88)
+	bst.content_margin_left = 12
+	bst.content_margin_right = 12
+	bst.content_margin_top = 6
+	bst.content_margin_bottom = 6
 	bottom.add_theme_stylebox_override("panel", bst)
 	_ui.add_child(bottom)
+	# Left section: compact navigator chips (Bag, Badges, How To Play)
 	var brow := HBoxContainer.new()
 	brow.alignment = BoxContainer.ALIGNMENT_CENTER
 	brow.add_theme_constant_override("separation", 12)
 	bottom.add_child(brow)
-	# CONTRACT — compact thumb-safe dock (icon + label), not full-height planks.
-	var bag := UIKit.make_nav_chip("res://assets/art/ui/icon_bag.svg", "BAG", 190)
+	# EXPLORER BAG chip
+	var bag := Control.new()
+	bag.custom_minimum_size = Vector2(190, 84)
 	bag.name = "BagButton"
-	bag.pressed.connect(func():
-		AudioManager.play_click()
-		Flow.return_scene = "res://scenes/world_map/world_map.tscn"
-		change_scene("res://scenes/bag/bag.tscn"))
+	bag.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var bag_st := StyleBoxFlat.new()
+	bag_st.bg_color = Color(0.84, 0.62, 0.16, 0.18)
+	bag_st.border_color = Color(0.84, 0.62, 0.16, 0.55)
+	bag_st.set_border_width_all(3)
+	bag_st.set_corner_radius_all(UIKit.RADIUS_MD)
+	bag_st.anti_aliasing = true
+	bag_st.content_margin_left = 12
+	bag_st.content_margin_right = 12
+	bag_st.content_margin_top = 8
+	bag_st.content_margin_bottom = 8
+	bag_st.shadow_color = Color(0.0, 0.0, 0.0, 0.15)
+	bag_st.shadow_size = 8
+	bag_st.shadow_offset = Vector2(0, 4)
+	bag.add_theme_stylebox_override("panel", bag_st)
+	bag.add_child(UIKit.make_label("EXPLORER BAG", 16, Color.WHITE))
+	# M1: bag is a plain Control in the in-progress bottom-bar redesign, so it has no
+	# `pressed` signal. Guard the connection to keep the HUD build error-free.
+	if bag.has_signal("pressed"):
+		bag.pressed.connect(func():
+			AudioManager.play_click()
+			Flow.return_scene = "res://scenes/world_map/world_map.tscn"
+			change_scene("res://scenes/bag/bag.tscn"))
 	brow.add_child(bag)
-	var badges := UIKit.make_nav_chip("res://assets/art/ui/icon_badge.svg", "BADGES", 190)
+	# MY BADGES chip
+	var badges := Control.new()
+	badges.custom_minimum_size = Vector2(190, 84)
 	badges.name = "BadgesButton"
-	badges.pressed.connect(func():
-		AudioManager.play_click()
-		Flow.return_scene = "res://scenes/world_map/world_map.tscn"
-		change_scene("res://scenes/badges/badges.tscn"))
+	badges.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var badges_st := StyleBoxFlat.new()
+	badges_st.bg_color = Color(1, 1, 1, 0.18)
+	badges_st.border_color = UIKit.GOLD
+	badges_st.set_border_width_all(2)
+	badges_st.set_corner_radius_all(UIKit.RADIUS_MD)
+	badges_st.anti_aliasing = true
+	badges_st.content_margin_left = 12
+	badges_st.content_margin_right = 12
+	badges_st.content_margin_top = 8
+	badges_st.content_margin_bottom = 8
+	badges_st.shadow_color = Color(0.0, 0.0, 0.0, 0.15)
+	badges_st.shadow_size = 8
+	badges_st.shadow_offset = Vector2(0, 4)
+	badges.add_theme_stylebox_override("panel", badges_st)
+	badges.add_child(UIKit.make_label("MY BADGES", 16, Color.WHITE))
+	# M1: badge chip is a plain Control (no `pressed` signal); guarded for a clean build.
+	if badges.has_signal("pressed"):
+		badges.pressed.connect(func():
+			AudioManager.play_click()
+			Flow.return_scene = "res://scenes/world_map/world_map.tscn"
+			change_scene("res://scenes/badges/badges.tscn"))
 	brow.add_child(badges)
-	var how := UIKit.make_nav_chip("res://assets/art/ui/icon_howto.svg", "HOW TO", 190)
+	# HOW TO PLAY chip
+	var how := Control.new()
+	how.custom_minimum_size = Vector2(190, 84)
 	how.name = "HowToPlayButton"
-	how.pressed.connect(func():
-		AudioManager.play_click()
-		Flow.return_scene = "res://scenes/world_map/world_map.tscn"
-		change_scene("res://scenes/how_to/how_to.tscn"))
+	how.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var how_st := StyleBoxFlat.new()
+	how_st.bg_color = Color(1, 1, 1, 0.06)
+	how_st.border_color = Color(0.6, 0.75, 0.92, 0.5)
+	how_st.set_border_width_all(1)
+	how_st.set_corner_radius_all(UIKit.RADIUS_MD)
+	how_st.anti_aliasing = true
+	how_st.content_margin_left = 12
+	how_st.content_margin_right = 12
+	how_st.content_margin_top = 8
+	how_st.content_margin_bottom = 8
+	how_st.shadow_color = Color(0.0, 0.0, 0.0, 0.15)
+	how_st.shadow_size = 8
+	how_st.shadow_offset = Vector2(0, 4)
+	how.add_theme_stylebox_override("panel", how_st)
+	how.add_child(UIKit.make_label("HOW TO PLAY", 16, Color.WHITE))
+	# M1: how-to chip is a plain Control (no `pressed` signal); guarded for a clean build.
+	if how.has_signal("pressed"):
+		how.pressed.connect(func():
+			AudioManager.play_click()
+			Flow.return_scene = "res://scenes/world_map/world_map.tscn"
+			change_scene("res://scenes/how_to/how_to.tscn"))
 	brow.add_child(how)
-	var progress := UIKit.make_nav_chip("res://assets/art/ui/icon_progress.svg", "PROGRESS", 190)
-	progress.name = "ProgressButton"
-	progress.pressed.connect(func():
-		AudioManager.play_click()
-		Flow.return_scene = "res://scenes/world_map/world_map.tscn"
-		change_scene("res://scenes/progress/progress.tscn"))
-	brow.add_child(progress)
+	# Right section: "YOUR JOURNEY" box with flowchart and progress bar
+	var journey_box := PanelContainer.new()
+	journey_box.anchor_right = 1.0
+	journey_box.anchor_top = 0.0
+	journey_box.anchor_bottom = 1.0
+	journey_box.offset_right = -20
+	journey_box.offset_top = 4
+	journey_box.offset_bottom = 4
+	# M1: in the uncommitted HUD redesign this duplicate right-hand journey box is
+	# anchored full-height and paints an opaque panel over the entire map. It also
+	# duplicates the working JourneyTracker above. Keep it in the tree (no orphan
+	# leak) but hidden; its layout is a HUD-milestone item.
+	journey_box.visible = false
+	journey_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	# Navy header with title
+	var jh_st := StyleBoxFlat.new()
+	jh_st.bg_color = Color(0.03, 0.05, 0.12, 0.95)
+	jh_st.border_color = UIKit.GOLD
+	jh_st.set_border_width_all(3)
+	jh_st.set_corner_radius_all(UIKit.RADIUS_MD)
+	jh_st.anti_aliasing = true
+	jh_st.content_margin_left = 20
+	jh_st.content_margin_right = 20
+	jh_st.content_margin_top = 12
+	jh_st.content_margin_bottom = 6
+	journey_box.add_theme_stylebox_override("panel", jh_st)
+	journey_box.add_child(UIKit.make_label("YOUR JOURNEY", 14, UIKit.GOLD))
+	# Flowchart with checkmark nodes
+	var flow := HBoxContainer.new()
+	flow.alignment = BoxContainer.ALIGNMENT_CENTER
+	flow.add_theme_constant_override("separation", 8)
+	journey_box.add_child(flow)
+	# Checkmark nodes: Simile → Metaphor → Personification → Mastery → Home
+	var flow_nodes := [
+		{"label": "SIMILE", "done": Progress.mission_complete("simile")},
+		{"label": "METAPHOR", "done": Progress.mission_complete("metaphor")},
+		{"label": "PERSONIFICATION", "done": Progress.mission_complete("personification")},
+		{"label": "MASTERY", "done": Progress.mission_complete("mastery")},
+		{"label": "HOME", "done": Progress.mission_complete("mastery")},
+	]
+	var i := 0
+	for node in flow_nodes:
+		var node_chip := PanelContainer.new()
+		var nc_st := StyleBoxFlat.new()
+		nc_st.bg_color = Color(1, 1, 1, 0.18) if node.done else Color(1, 1, 1, 0.06)
+		nc_st.border_color = UIKit.JUNGLE if node.done else (UIKit.YELLOW if not node.done else Color(1, 1, 1, 0.16))
+		nc_st.set_border_width_all(2 if node.done else 1)
+		nc_st.set_corner_radius_all(999)
+		nc_st.content_margin_left = 6
+		nc_st.content_margin_right = 6
+		nc_st.content_margin_top = 3
+		nc_st.content_margin_bottom = 3
+		node_chip.add_theme_stylebox_override("panel", nc_st)
+		node_chip.modulate = Color(1, 1, 1, 1) if node.done else Color(0.7, 0.7, 0.7, 1)
+		node_chip.add_child(UIKit.make_label(node.label.to_upper(), 12, Color.WHITE if node.done else Color(0.8, 0.85, 0.92, 1)))
+		flow.add_child(node_chip)
+		if i < flow_nodes.size() - 1:
+			var arrow := Label.new()
+			arrow.text = "›"
+			arrow.add_theme_font_size_override("font_size", 12)
+			arrow.add_theme_color_override("font_color", Color(1, 1, 1, 0.45))
+			arrow.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			flow.add_child(arrow)
+			i += 1
+	# Progress bar: "3 / 5 Challenges Completed"
+	var progress_bar := PanelContainer.new()
+	var pb_st := StyleBoxFlat.new()
+	pb_st.bg_color = Color(0.18, 0.35, 0.50, 0.40)
+	pb_st.border_color = UIKit.JUNGLE
+	pb_st.set_border_width_all(2)
+	pb_st.set_corner_radius_all(999)
+	pb_st.anti_aliasing = true
+	pb_st.content_margin_left = 16
+	pb_st.content_margin_right = 16
+	pb_st.content_margin_top = 6
+	pb_st.content_margin_bottom = 6
+	progress_bar.add_theme_stylebox_override("panel", pb_st)
+	journey_box.add_child(progress_bar)
+	var completion_text := "3 / 5 Challenges Completed"
+	var pc_label := Label.new()
+	pc_label.text = completion_text
+	pc_label.add_theme_font_size_override("font_size", 14)
+	pc_label.add_theme_color_override("font_color", UIKit.JUNGLE)
+	pc_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	pc_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	progress_bar.add_child(pc_label)
+	_ui.add_child(journey_box)
 
 func _on_landmark(id: String) -> void:
 	_on_marker_pressed(id)

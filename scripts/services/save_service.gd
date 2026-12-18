@@ -23,25 +23,133 @@ const QA_SAVE_PATH := "user://figulexora_qa_fresh.cfg"
 const QA_BACKUP_PATH := "user://figulexora_qa_fresh.v1.bak.cfg"
 const QA_PROFILE_ARG := "--qa-fresh-profile"
 const QA_RESET_ARG := "--qa-fresh-reset"
+const QA_UNLOCK_ALL_ARG := "--qa-unlock-all"
+const TESTING_UNLOCK_KEY := "testing_unlock_enabled"
 # Compatibility aliases (production paths); active path is dynamic via is_qa_profile().
 const SAVE_PATH := PROD_SAVE_PATH
 const BACKUP_PATH := PROD_BACKUP_PATH
-const SCHEMA_VERSION := 3
+const SCHEMA_VERSION := 5
 const CRASH_MIGRATION_V3_KEY := "crash_story_migrated_v3"
+const CRASH_SITE_MIGRATION_V4_KEY := "crash_site_migrated_v4"
+const CRASH_SITE_MIGRATION_V5_KEY := "crash_site_migrated_v5"
 
 var _qa_profile := false
 var _qa_reset := false
+var _qa_unlock_all := false
 var _save_path := PROD_SAVE_PATH
 var _backup_path := PROD_BACKUP_PATH
 
 func is_qa_profile() -> bool:
 	return _qa_profile
 
+## Full-unlock testing mode: only ever true for the isolated QA profile when
+## launched with --qa-unlock-all. Production progression is never affected.
+func is_qa_unlock_all() -> bool:
+	return _qa_profile and _qa_unlock_all
+
+## Centralized testing-mode check consulted by every level/mission access
+## gate (map landmarks, region/session/node unlocks, hub Play readiness,
+## Play gate). Active when ANY of these hold:
+##  - QA full unlock (CLI --qa-unlock-all / testing_build feature / Settings flag)
+##  - launched by pressing Play in the editor (F5/F6): the editor passes
+##    --remote-debug (separate-window runs) or embeds the game in its own
+##    process (--editor present in cmdline). NOTE: OS.has_feature("editor")
+##    is true for ANY run of the editor binary (incl. CLI test suites), so
+##    it must NOT be used as the discriminator.
+##  - env var FIGULEXORA_TEST_UNLOCK=1 (automated verification)
+## Never true in production exports. Read-only: gates open, but completion
+## state/progress records stay truthful (nothing is seeded by this check).
+func is_testing_unlock_active() -> bool:
+	if is_qa_unlock_all():
+		return true
+	if OS.get_environment("FIGULEXORA_TEST_UNLOCK") == "0":
+		return false
+	var engine_args := OS.get_cmdline_args()
+	if engine_args.has("--remote-debug") or engine_args.has("--editor"):
+		return true
+	# Editor Play (F5 embedded window / F6 current scene): the editor binary
+	# reports the "editor" feature, while CLI test-suite runs pass a
+	# res://tools/*.tscn scene argument. A project-local marker file
+	# (testing_mode.enabled, inert in exports where "editor" is absent)
+	# turns testing unlock on for editor launches of game scenes.
+	if OS.has_feature("editor"):
+		var scene_arg := ""
+		for a in engine_args:
+			if a.ends_with(".tscn"):
+				scene_arg = a
+				break
+		var is_cli_suite := scene_arg.begins_with("res://tools/")
+		if not is_cli_suite:
+			if scene_arg == "":
+				return true
+			if FileAccess.file_exists("res://testing_mode.enabled"):
+				return true
+	return OS.get_environment("FIGULEXORA_TEST_UNLOCK") == "1"
+
 func save_file_path() -> String:
 	return _save_path
 
 func resolved_save_path() -> String:
 	return ProjectSettings.globalize_path(_save_path)
+
+## In-game TESTING MODE switch state: true while the QA full-unlock profile
+## is active (args/feature/flag), or while the persisted Settings toggle is
+## on and waiting for the next launch to take effect.
+func testing_unlock_enabled() -> bool:
+	if is_qa_unlock_all():
+		return true
+	if _qa_profile:
+		return false
+	var peek := ConfigFile.new()
+	if peek.load(PROD_SAVE_PATH) == OK:
+		return bool(peek.get_value(META, TESTING_UNLOCK_KEY, false))
+	return false
+
+## Persists the Settings TESTING MODE toggle into the production profile
+## meta. Takes effect on the NEXT launch (boot peek switches to the QA
+## profile + unlock seed); the active session's profile is not swapped
+## mid-run. Production progress data is otherwise untouched.
+func set_testing_unlock_enabled(on: bool) -> void:
+	if not _qa_profile:
+		_cfg.set_value(META, TESTING_UNLOCK_KEY, on)
+		_flush()
+		return
+	var peek := ConfigFile.new()
+	if peek.load(PROD_SAVE_PATH) != OK:
+		peek = ConfigFile.new()
+		peek.set_value(META, "schema", SCHEMA_VERSION)
+	peek.set_value(META, TESTING_UNLOCK_KEY, on)
+	peek.save(PROD_SAVE_PATH)
+
+
+## Testing-mode full unlock (QA profile only; no-op otherwise). Idempotent:
+## marks intro/Crash Site seen, passes every session LEARN/EXPLORE gate,
+## clears all 95 levels through the real complete_level() (points/badges
+## evaluated by the game), and awards every catalog badge. Called deferred
+## at boot when launched with --qa-fresh-profile --qa-unlock-all, from ANY
+## entry scene (Splash/main scene included), and by the test-mode launcher.
+func seed_qa_unlock_all() -> void:
+	if not _qa_profile:
+		return
+	if not has_profile() or player_name() == "":
+		set_identity("Tester", "aivan", "solo")
+	set_intro_seen(true)
+	set_crash_site_seen(true)
+	set_crash_story_seen(true)
+	set_intro_lesson_page(0)
+	set_story_complete(false)
+	for sess in Content.sessions():
+		var sid := str(sess.get("id", ""))
+		mark_learned(sid)
+		mark_explored(sid)
+	for fig in ["simile", "metaphor", "personification"]:
+		for q in Content.questions(fig):
+			complete_level(q, true, 1.0)
+	for q in Content.mastery_questions():
+		complete_level(q, true, 1.0)
+	for b in GameData.badges():
+		award_badge(str(b.get("id", "")))
+	flush()
 
 const META := "meta"
 const PROGRESS := "progress"
@@ -59,8 +167,9 @@ const DEFAULT_PROGRESS := {
 	"session_hearts": 3,
 }
 const DEFAULT_SETTINGS := {
-	"sfx_on": true, "music_on": true,
-	"sfx_vol": 0.8, "music_vol": 0.55,
+	"sfx_on": true, "music_on": true, "muted": false,
+	"master_vol": 1.0, "sfx_vol": 0.8, "music_vol": 0.55,
+	"fullscreen": false,
 	"font_step": 1,          # 0=small 1=normal 2=large
 	"hot_style": "default",  # default | colored
 	"rank": "Safe",          # cosmetic ONLY — no effect on gameplay
@@ -69,6 +178,11 @@ const DEFAULT_SETTINGS := {
 const DEFAULT_PROFILE := {
 	"name": "Explorer", "survivor": "aivan", "mode": "solo",
 	"story_complete": false, "intro_seen": false, "crash_story_seen": false,
+	# crash_site_seen: the NEW Crash Site experience (CHAPTER 1 — story + SIMILE
+	# lesson + completion) completed by the player. Distinct from crash_story_seen
+	# so legacy saves that saw the old 10-second text panel do NOT bypass the full
+	# Crash Site experience (client spec 2026-11-19).
+	"crash_site_seen": false,
 	"intro_lesson_page": 0, "has_profile": false,
 }
 
@@ -77,12 +191,31 @@ var _cfg := ConfigFile.new()
 func _ready() -> void:
 	_configure_profile()
 	_load()
+	if is_qa_unlock_all():
+		# Deferred so Content (autoload #3) has loaded its questions first.
+		call_deferred("seed_qa_unlock_all")
 
 func _configure_profile() -> void:
 	var args: PackedStringArray = OS.get_cmdline_user_args()
 	var all_args: PackedStringArray = OS.get_cmdline_args()
 	_qa_profile = args.has(QA_PROFILE_ARG) or all_args.has(QA_PROFILE_ARG)
 	_qa_reset = args.has(QA_RESET_ARG) or all_args.has(QA_RESET_ARG)
+	_qa_unlock_all = args.has(QA_UNLOCK_ALL_ARG) or all_args.has(QA_UNLOCK_ALL_ARG)
+	# Dedicated testing/presentation builds (export preset features
+	# "testing_build" / "presentation_build"): boot straight into the
+	# isolated QA profile with full unlock, no CLI args needed. Production
+	# exports never carry these features.
+	if OS.has_feature("testing_build") or OS.has_feature("presentation_build"):
+		_qa_profile = true
+		_qa_unlock_all = true
+	# In-game Settings toggle (persisted in the production profile meta):
+	# works in EVERY build/editor launch with no arguments at all. Peeking
+	# the prod file here decides the active profile before _load().
+	if not _qa_profile:
+		var peek := ConfigFile.new()
+		if peek.load(PROD_SAVE_PATH) == OK and bool(peek.get_value(META, TESTING_UNLOCK_KEY, false)):
+			_qa_profile = true
+			_qa_unlock_all = true
 	if _qa_profile:
 		_save_path = QA_SAVE_PATH
 		_backup_path = QA_BACKUP_PATH
@@ -169,6 +302,30 @@ func _migrate_to_latest(from_schema: int) -> bool:
 			_cfg.set_value(META, CRASH_MIGRATION_V3_KEY, true)
 			_cfg.set_value(META, "crash_story_v3_action", "preserved")
 			changed = true
+	# v4: the Crash Site is now the full CHAPTER 1 experience (cinematic story +
+	# SIMILE lesson + completion). crash_site_seen is its completion flag,
+	# independent of the legacy crash_story_seen (old 10-second text panel),
+	# so an old save flag CANNOT bypass the required first-time experience.
+	# The flag is NEVER granted by migration: Chapter 1 is mandatory for every
+	# player who has not completed it (client spec 2026-11-19).
+	if from_schema < 4 and not bool(_cfg.get_value(META, CRASH_SITE_MIGRATION_V4_KEY, false)):
+		_cfg.set_value(META, CRASH_SITE_MIGRATION_V4_KEY, true)
+		_cfg.set_value(META, "crash_site_v4_action", "crash_site_required")
+		changed = true
+	# v5: revoke the erroneous v4 grandfathering (auto-granted crash_site_seen to
+	# any save with gameplay progress, which let existing players reach Jungle
+	# Mission without ever experiencing Chapter 1 — the client's actual bug).
+	# Only auto-grandfathered saves are reset; saves that legitimately completed
+	# Chapter 1 (never stamped preserved_has_progress) keep crash_site_seen=true.
+	if from_schema < 5 and not bool(_cfg.get_value(META, CRASH_SITE_MIGRATION_V5_KEY, false)):
+		if String(_cfg.get_value(META, "crash_site_v4_action", "")) == "preserved_has_progress":
+			_cfg.set_value(PROFILE, "crash_site_seen", false)
+			_cfg.set_value(META, "crash_site_v5_action", "revoked_grandfathered")
+			changed = true
+		else:
+			_cfg.set_value(META, "crash_site_v5_action", "preserved")
+			changed = true
+		_cfg.set_value(META, CRASH_SITE_MIGRATION_V5_KEY, true)
 	return changed
 
 func _has_any_gameplay_progress() -> bool:
@@ -413,6 +570,8 @@ func figure_total(figure: String) -> int:
 	return Content.mastery_questions().size() if figure == "mastery" else Content.questions(figure).size()
 
 func level_unlocked(figure: String, level: int) -> bool:
+	if is_testing_unlock_active():
+		return true
 	if level <= 1:
 		return true
 	var prev: Dictionary = Content.question(figure, level - 1)
@@ -510,6 +669,11 @@ func player_name() -> String:
 func survivor() -> String:
 	return String(_cfg.get_value(PROFILE, "survivor", "aivan"))
 
+## Persists only the chosen survivor id (leaving name/mode/has_profile alone).
+func set_survivor(id: String) -> void:
+	_cfg.set_value(PROFILE, "survivor", id)
+	_flush()
+
 func story_complete() -> bool:
 	return bool(_cfg.get_value(PROFILE, "story_complete", false))
 
@@ -532,6 +696,13 @@ func crash_story_seen() -> bool:
 
 func set_crash_story_seen(v: bool) -> void:
 	_cfg.set_value(PROFILE, "crash_story_seen", v)
+	_flush()
+
+func crash_site_seen() -> bool:
+	return bool(_cfg.get_value(PROFILE, "crash_site_seen", false))
+
+func set_crash_site_seen(v: bool) -> void:
+	_cfg.set_value(PROFILE, "crash_site_seen", v)
 	_flush()
 
 func has_profile() -> bool:
@@ -648,6 +819,9 @@ func set_setting(key: String, value: Variant) -> void:
 
 func sfx_on() -> bool: return bool(setting("sfx_on"))
 func music_on() -> bool: return bool(setting("music_on"))
+func muted() -> bool: return bool(setting("muted"))
+func fullscreen() -> bool: return bool(setting("fullscreen"))
+func master_volume() -> float: return float(setting("master_vol"))
 func sfx_volume() -> float: return float(setting("sfx_vol"))
 func music_volume() -> float: return float(setting("music_vol"))
 func font_step() -> int: return int(setting("font_step"))
@@ -656,9 +830,13 @@ func rank() -> String: return String(setting("rank"))
 func push_on() -> bool: return bool(setting("push_on"))
 
 func apply_audio_settings() -> void:
+	var master_bus := AudioServer.get_bus_index("Master")
 	var music_bus := AudioServer.get_bus_index("Music")
 	var sfx_bus := AudioServer.get_bus_index("SFX")
 	var ambience_bus := AudioServer.get_bus_index("Ambience")
+	if master_bus >= 0:
+		AudioServer.set_bus_mute(master_bus, muted())
+		AudioServer.set_bus_volume_db(master_bus, linear_to_db(clampf(master_volume(), 0.0, 1.0) + 0.0001))
 	if music_bus >= 0:
 		AudioServer.set_bus_mute(music_bus, not music_on())
 		AudioServer.set_bus_volume_db(music_bus, linear_to_db(clampf(music_volume(), 0.0, 1.0) + 0.0001))
@@ -668,6 +846,22 @@ func apply_audio_settings() -> void:
 	if ambience_bus >= 0:
 		AudioServer.set_bus_mute(ambience_bus, not music_on())
 		AudioServer.set_bus_volume_db(ambience_bus, linear_to_db(clampf(music_volume(), 0.0, 1.0) + 0.0001) - 4.0)
+
+## Applies the persisted display mode. Headless QA runs leave the window alone.
+func apply_window_settings() -> void:
+	if DisplayServer.get_name() == "headless":
+		return
+	var mode := DisplayServer.window_get_mode()
+	var is_full := mode == DisplayServer.WINDOW_MODE_FULLSCREEN or mode == DisplayServer.WINDOW_MODE_EXCLUSIVE_FULLSCREEN
+	if fullscreen() == is_full:
+		return
+	DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN if fullscreen() else DisplayServer.WINDOW_MODE_WINDOWED)
+
+## Restores every preference to its default without touching profile or progress.
+func reset_settings() -> void:
+	for key in DEFAULT_SETTINGS:
+		_cfg.set_value(SETTINGS, key, DEFAULT_SETTINGS[key])
+	_flush()
 
 ## ---------------------------------------------------------------- transitions (explicit, persistent)
 func transition_acknowledged(tid: String) -> bool:
@@ -692,6 +886,38 @@ func reset_for_testing() -> void:
 	_cfg.set_value(GROUP, "players", [])
 	_cfg.set_value(GROUP, "active", 0)
 	_flush()
+
+## Centralized GLOBAL game reset (player-facing). Writes fresh-install
+## defaults to the active save file (profile + progress + levels + sessions
+## + badges + group + transitions) and flushes atomically. Settings are
+## ALSO restored to defaults (including rank), because a fresh install has
+## no prior preferences — this differs from reset_settings(), which keeps
+## progress, and reset_progress_keep_identity(), which keeps identity,
+## group players, transitions and rank. Content/questions/config on disk
+## are never touched; this only rewrites the single player save cfg.
+## Callers must navigate away (see Settings RESET GAME) so no in-memory
+## screen keeps showing stale progress after the wipe.
+func reset_entire_game() -> void:
+	_cfg = ConfigFile.new()
+	_set_defaults()
+	_cfg.set_value(META, "schema", SCHEMA_VERSION)
+	_cfg.set_value(GROUP, "players", [])
+	_cfg.set_value(GROUP, "active", 0)
+	_flush()
+
+## True ONLY when the active save is indistinguishable from a fresh
+## install: default profile (no identity, no story flags), zeroed
+## progress, no levels/sessions/badges/group/transitions records.
+func is_fresh() -> bool:
+	if not _has_any_gameplay_progress():
+		if not bool(_cfg.get_value(PROFILE, "has_profile", false)):
+			if not bool(_cfg.get_value(PROFILE, "intro_seen", false)) \
+				and not bool(_cfg.get_value(PROFILE, "crash_story_seen", false)) \
+				and not bool(_cfg.get_value(PROFILE, "crash_site_seen", false)) \
+				and not bool(_cfg.get_value(PROFILE, "story_complete", false)):
+				if int(_cfg.get_value(PROFILE, "intro_lesson_page", 0)) == 0:
+					return true
+	return false
 
 func reset_progress_keep_identity() -> void:
 	for key in DEFAULT_PROGRESS:

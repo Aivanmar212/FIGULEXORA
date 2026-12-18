@@ -67,7 +67,7 @@ func _build() -> void:
 	body.add_theme_constant_override("separation", 14)
 	column.add_child(body)
 
-	var brief_card := UIKit.make_ribbon_card(UIKit.GOLD, UIKit.RADIUS_LG)
+	var brief_card := UIKit.make_game_card(UIKit.GOLD, UIKit.RADIUS_LG)
 	brief_card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	brief_card.size_flags_stretch_ratio = 1.0
 	body.add_child(brief_card)
@@ -76,12 +76,6 @@ func _build() -> void:
 	var bv_box := VBoxContainer.new()
 	brief_card.add_child(bv_box)
 	bv_box.add_child(bv)
-	# Live 3D explorer — same rig as everywhere else (consistent identity).
-	var explorer := UIKit.make_stage_viewport(SaveService.survivor(), Vector2(190, 210))
-	explorer.custom_minimum_size = Vector2(190, 210)
-	explorer.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	explorer.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	bv.add_child(explorer)
 	var bt := VBoxContainer.new()
 	bt.add_theme_constant_override("separation", 6)
 	bt.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -91,7 +85,7 @@ func _build() -> void:
 	bt.add_child(UIKit.make_display("But the map is torn!", 34, UIKit.NAVY, HORIZONTAL_ALIGNMENT_LEFT))
 	bt.add_child(UIKit.wrap_label("It must be fixed before the survivors can find the way home. Repair all five pieces.", 21, UIKit.INK))
 
-	var mission := UIKit.make_ribbon_card(UIKit.BLUE, UIKit.RADIUS_LG)
+	var mission := UIKit.make_game_card(UIKit.BLUE, UIKit.RADIUS_LG)
 	mission.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	mission.size_flags_stretch_ratio = 1.15
 	body.add_child(mission)
@@ -111,7 +105,7 @@ func _build() -> void:
 	fbox.add_child(brief_row)
 	var brief := UIKit.make_button("BRIEFING", "light", 22)
 	brief.name = "BriefingButton"
-	brief.custom_minimum_size = Vector2(0, 88)
+	brief.custom_minimum_size = Vector2(0, 104)
 	brief.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	brief.pressed.connect(func():
 		AudioManager.play_select()
@@ -121,7 +115,7 @@ func _build() -> void:
 	brief_row.add_child(brief)
 	var sort_btn := UIKit.make_button("SORT THE PIECES", "blue", 22)
 	sort_btn.name = "SortButton"
-	sort_btn.custom_minimum_size = Vector2(0, 88)
+	sort_btn.custom_minimum_size = Vector2(0, 104)
 	sort_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	sort_btn.pressed.connect(func():
 		AudioManager.play_select()
@@ -141,7 +135,7 @@ func _build() -> void:
 	if done >= 5:
 		var next := UIKit.make_button("NEXT  →  FINALE", "orange", 26)
 		next.name = "FinaleButton"
-		next.custom_minimum_size = Vector2(0, 92)
+		next.custom_minimum_size = Vector2(0, 112)
 		next.pressed.connect(func(): AudioManager.play_select(); change_scene("res://scenes/finale/finale.tscn"))
 		column.add_child(next)
 
@@ -153,9 +147,9 @@ func _level_card(index: int, q: Dictionary) -> Control:
 	var state := "cleared" if cleared else ("next" if unlocked else "locked")
 
 	var panel := UIKit.make_game_card(accent if unlocked else Color("#F1F5FB"), UIKit.RADIUS_LG)
-	panel.custom_minimum_size = Vector2(0, 250)
+	panel.custom_minimum_size = Vector2(0, 310)
 	panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	panel.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	panel.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	panel.name = "MasteryCard%d" % (index + 1)
 
 	var box := VBoxContainer.new()
@@ -191,7 +185,7 @@ func _level_card(index: int, q: Dictionary) -> Control:
 		box.add_child(UIKit.make_label("Repair the previous piece first.", 16, UIKit.MUTED))
 	else:
 		var tap := UIKit.make_button("OPEN", "green" if cleared else "orange", 22)
-		tap.custom_minimum_size = Vector2(0, 88)
+		tap.custom_minimum_size = Vector2(0, 104)
 		tap.name = "OpenPiece%d" % (index + 1)
 		tap.pressed.connect(func(): _open_piece(q, unlocked))
 		box.add_child(tap)

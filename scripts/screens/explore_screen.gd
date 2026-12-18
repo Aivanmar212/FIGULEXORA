@@ -134,6 +134,26 @@ func _refresh() -> void:
 		_:
 			_refresh_hotspot(false)
 	_update_progress()
+	_fix_choice_contrast.call_deferred()
+
+## Direct-styled option buttons don't inherit a font colour. Pick ink or cream
+## from the actual face luminance so every choice stays readable in every state.
+func _fix_choice_contrast() -> void:
+	if not is_instance_valid(_content):
+		return
+	for node in _content.find_children("*", "Button", true, false):
+		var b := node as Button
+		if b == null:
+			continue
+		var st := b.get_theme_stylebox("normal") as StyleBoxFlat
+		if st == null or st.bg_color.a < 0.3:
+			continue
+		var col := UIKit.INK if st.bg_color.get_luminance() > 0.55 else UIKit.WHITE
+		b.add_theme_color_override("font_color", col)
+		b.add_theme_color_override("font_hover_color", col)
+		b.add_theme_color_override("font_pressed_color", col)
+		b.add_theme_color_override("font_focus_color", col)
+		b.add_theme_color_override("font_disabled_color", col)
 
 func _update_progress() -> void:
 	var done := _done_count()
@@ -197,7 +217,7 @@ func _maybe_complete() -> void:
 	box.add_child(UIKit.wrap_label("You found every figure of speech in this scene. The survivors are one step closer to home.", 23, UIKit.INK))
 	var finish := UIKit.make_button("BACK TO SESSION HUB", "green", 26)
 	finish.name = "FinishExploreButton"
-	finish.custom_minimum_size = Vector2(400, 92)
+	finish.custom_minimum_size = Vector2(420, 108)
 	finish.pressed.connect(func():
 		AudioManager.play_select()
 		SaveService.mark_explored(String(_sess.get("id", "")))
@@ -225,7 +245,7 @@ func _refresh_hotspot(classify: bool) -> void:
 		var b := Button.new()
 		b.text = ("★ " if done else "• ") + String(item.get("label", id))
 		b.name = "Item_" + id
-		b.custom_minimum_size = Vector2(270, 96)
+		b.custom_minimum_size = Vector2(270, 108)
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		b.add_theme_font_size_override("font_size", 26)
 		UIKit.apply_font(b, true)
@@ -262,7 +282,7 @@ func _refresh_hotspot(classify: bool) -> void:
 		for option in ["simile", "metaphor"]:
 			var tb := Button.new()
 			tb.text = option.to_upper()
-			tb.custom_minimum_size = Vector2(180, 88)
+			tb.custom_minimum_size = Vector2(180, 104)
 			tb.add_theme_font_size_override("font_size", 24)
 			UIKit.apply_font(tb, true)
 			tb.add_theme_stylebox_override("normal", UIKit.style_primary("green" if _picked_type == option else "blue"))
@@ -279,7 +299,7 @@ func _refresh_hotspot(classify: bool) -> void:
 		for option in ["like", "as"]:
 			var sb := Button.new()
 			sb.text = option.to_upper()
-			sb.custom_minimum_size = Vector2(150, 88)
+			sb.custom_minimum_size = Vector2(150, 104)
 			sb.add_theme_font_size_override("font_size", 26)
 			UIKit.apply_font(sb, true)
 			sb.add_theme_stylebox_override("normal", UIKit.style_primary("green" if _picked_signal == option else "blue"))
@@ -296,7 +316,7 @@ func _refresh_hotspot(classify: bool) -> void:
 		var ctext := String(chip_text)
 		var cb := Button.new()
 		cb.text = ctext
-		cb.custom_minimum_size = Vector2(170, 88)
+		cb.custom_minimum_size = Vector2(170, 104)
 		cb.add_theme_font_size_override("font_size", 22)
 		UIKit.apply_font(cb, false)
 		cb.add_theme_stylebox_override("normal", UIKit.style_primary("green" if _picked_things.has(ctext) else "gold"))
@@ -311,7 +331,7 @@ func _refresh_hotspot(classify: bool) -> void:
 	box.add_child(chip_row)
 	var check := UIKit.make_button("CHECK", "orange", 26)
 	check.name = "CheckHotspot"
-	check.custom_minimum_size = Vector2(260, 88)
+	check.custom_minimum_size = Vector2(260, 104)
 	check.pressed.connect(func(): _check_hotspot(classify))
 	box.add_child(check)
 
@@ -367,7 +387,7 @@ func _refresh_personification() -> void:
 		var done := _done.has(id)
 		var b := Button.new()
 		b.text = ("★ " if done else "• ") + String(item.get("label", id))
-		b.custom_minimum_size = Vector2(270, 96)
+		b.custom_minimum_size = Vector2(270, 108)
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		b.add_theme_font_size_override("font_size", 26)
 		UIKit.apply_font(b, true)
@@ -402,7 +422,7 @@ func _refresh_personification() -> void:
 		var otext := String(option)
 		var ob := Button.new()
 		ob.text = otext
-		ob.custom_minimum_size = Vector2(180, 88)
+		ob.custom_minimum_size = Vector2(180, 104)
 		ob.add_theme_font_size_override("font_size", 22)
 		UIKit.apply_font(ob, false)
 		ob.add_theme_stylebox_override("normal", UIKit.style_primary("green" if _picked_action == otext else "blue"))
@@ -419,7 +439,7 @@ func _refresh_personification() -> void:
 		var ctext := String(candidate)
 		var cb := Button.new()
 		cb.text = ctext
-		cb.custom_minimum_size = Vector2(190, 88)
+		cb.custom_minimum_size = Vector2(190, 104)
 		cb.add_theme_font_size_override("font_size", 22)
 		UIKit.apply_font(cb, false)
 		cb.add_theme_stylebox_override("normal", UIKit.style_primary("green" if _picked_thing == ctext else "gold"))
@@ -430,7 +450,7 @@ func _refresh_personification() -> void:
 		things.add_child(cb)
 	box.add_child(things)
 	var check := UIKit.make_button("CHECK", "orange", 26)
-	check.custom_minimum_size = Vector2(260, 88)
+	check.custom_minimum_size = Vector2(260, 104)
 	check.pressed.connect(_check_personification)
 	box.add_child(check)
 
@@ -482,7 +502,7 @@ func _refresh_match() -> void:
 	var right := UIKit.make_game_card(UIKit.YELLOW, UIKit.RADIUS_LG)
 	right.custom_minimum_size = Vector2(320, 0)
 	right.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	var rbox: VBoxContainer = right.get_node("ContentBody")
+	var rbox := VBoxContainer.new(); right.add_child(rbox)
 	rbox.add_theme_constant_override("separation", 8)
 	rbox.add_child(UIKit.make_label("MEANING", 22, UIKit.WOOD_MID))
 	cols.add_child(right)
@@ -495,7 +515,7 @@ func _refresh_match() -> void:
 		var done := _done.has(statement)
 		var sb := Button.new()
 		sb.text = statement
-		sb.custom_minimum_size = Vector2(0, 88)
+		sb.custom_minimum_size = Vector2(0, 104)
 		sb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		sb.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		sb.add_theme_font_size_override("font_size", 23)
@@ -513,7 +533,7 @@ func _refresh_match() -> void:
 		var done := _done.has(owner)
 		var mb := Button.new()
 		mb.text = mtext
-		mb.custom_minimum_size = Vector2(0, 88)
+		mb.custom_minimum_size = Vector2(0, 104)
 		mb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		mb.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		mb.add_theme_font_size_override("font_size", 23)
@@ -580,7 +600,7 @@ func _refresh_passage() -> void:
 		var opened := _opened.has(text)
 		var b := Button.new()
 		b.text = ("✓ " if opened else "") + text
-		b.custom_minimum_size = Vector2(0, 88)
+		b.custom_minimum_size = Vector2(0, 104)
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		b.add_theme_font_size_override("font_size", 22)
 		UIKit.apply_font(b, false)
@@ -611,7 +631,7 @@ func _refresh_passage() -> void:
 				for option in [figure_label, "LITERAL"]:
 					var ob := Button.new()
 					ob.text = option
-					ob.custom_minimum_size = Vector2(180, 88)
+					ob.custom_minimum_size = Vector2(180, 104)
 					ob.add_theme_font_size_override("font_size", 22)
 					UIKit.apply_font(ob, true)
 					ob.add_theme_stylebox_override("normal", UIKit.style_primary("blue"))
@@ -649,7 +669,7 @@ func _open_expression(expr: Dictionary) -> void:
 	box.add_child(UIKit.make_label("WHAT IT MEANS", 19, UIKit.MUTED, HORIZONTAL_ALIGNMENT_LEFT))
 	box.add_child(UIKit.wrap_label(String(expr.get("meaning", "")), 23, UIKit.INK))
 	var close := UIKit.make_button("GOT IT!", "green", 26)
-	close.custom_minimum_size = Vector2(280, 84)
+	close.custom_minimum_size = Vector2(300, 104)
 	close.pressed.connect(func(): AudioManager.play_close(); overlay.queue_free(); _refresh())
 	box.add_child(close)
 	add_child(overlay)
@@ -695,7 +715,7 @@ func _refresh_sort() -> void:
 		for figure in ["simile", "metaphor", "personification"]:
 			var b := Button.new()
 			b.text = Content.figure_title(figure)
-			b.custom_minimum_size = Vector2(280, 88)
+			b.custom_minimum_size = Vector2(280, 104)
 			b.add_theme_font_size_override("font_size", 24)
 			UIKit.apply_font(b, true)
 			var accent := Content.figure_color(figure)
@@ -717,7 +737,7 @@ func _refresh_sort() -> void:
 		for clue in ["like/as", "is", "human action"]:
 			var cb := Button.new()
 			cb.text = clue
-			cb.custom_minimum_size = Vector2(240, 88)
+			cb.custom_minimum_size = Vector2(240, 104)
 			cb.add_theme_font_size_override("font_size", 22)
 			UIKit.apply_font(cb, true)
 			cb.add_theme_stylebox_override("normal", UIKit.style_primary("gold"))

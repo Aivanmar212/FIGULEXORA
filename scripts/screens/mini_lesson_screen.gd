@@ -66,9 +66,21 @@ func _build_ui() -> void:
 	titles.add_child(UIKit.make_label(Content.figure_title(_figure), 18, Color(1, 1, 1, 0.80), HORIZONTAL_ALIGNMENT_LEFT))
 	top.add_child(UIKit.make_stat_chip_dark("★ %d" % SaveService.active_points(), UIKit.YELLOW, 18))
 
+	# Large font setting can make the lesson card taller than the viewport. Only
+	# then does the card area scroll, keeping NEXT pinned below it; the default
+	# composition keeps the card vertically centred.
+	var center_parent: Container = root
+	if UIKit.font_scale > 1.1:
+		var scroll := ScrollContainer.new()
+		scroll.name = "LessonScroll"
+		scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+		scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+		root.add_child(scroll)
+		center_parent = scroll
 	var center := CenterContainer.new()
+	center.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	center.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	root.add_child(center)
+	center_parent.add_child(center)
 	var card := _make_lesson_card(accent)
 	card.custom_minimum_size = Vector2(1280, 0)
 	card.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
@@ -97,7 +109,7 @@ func _build_ui() -> void:
 	root.add_child(actions)
 	var next_btn := UIKit.make_button("NEXT", "orange", 38)
 	next_btn.name = "NextButton"
-	next_btn.custom_minimum_size = Vector2(420, 104)
+	next_btn.custom_minimum_size = Vector2(440, 120)
 	next_btn.pressed.connect(_on_next)
 	actions.add_child(next_btn)
 
@@ -166,8 +178,7 @@ func _build_3d_demo(figure: String) -> Control:
 	var root := Node3D.new()
 	vp.add_child(root)
 	var cam := Camera3D.new()
-	cam.position = Vector3(0, 1.5, 4.0)
-	cam.look_at(Vector3(0, 0.5, 0), Vector3.UP)
+	cam.look_at_from_position(Vector3(0, 1.5, 4.0), Vector3(0, 0.5, 0), Vector3.UP)
 	cam.fov = 45.0
 	vp.add_child(cam)
 	var light := DirectionalLight3D.new()

@@ -114,8 +114,10 @@ func _assert_lesson_page(expect_progress: String, expect_button: String, label: 
 			if l and l.text.find(expect_progress) != -1: prog_ok = true
 	_check(prog_ok, label + ": progress shows %s" % expect_progress)
 	var explorer := _named(get_tree().current_scene, "ExplorerGuide")
-	if explorer == null and get_tree().current_scene and "_explorer" in get_tree().current_scene:
-		explorer = get_tree().current_scene.get("_explorer") as Node
+	var stage_view := _named(get_tree().current_scene, "LessonStageView")
+	if explorer == null:
+		# Current implementation: 3D stage viewport + hidden SVG fallback
+		explorer = stage_view as Node
 	if explorer == null:
 		for c in get_tree().current_scene.find_children("*", "TextureRect", true, false):
 			var tr := c as TextureRect
@@ -125,7 +127,8 @@ func _assert_lesson_page(expect_progress: String, expect_button: String, label: 
 		for c in get_tree().current_scene.find_children("*", "TextureRect", true, false):
 			var tr := c as TextureRect
 			if tr and tr.visible and tr.name.to_lower().find("explor") != -1: explorer = tr; break
-	_check(explorer != null and explorer is CanvasItem and (explorer as CanvasItem).visible, label + ": explorer guide node visible (pixel appearance not inspected)")
+	var explorer_ok := explorer != null and ((explorer is CanvasItem and (explorer as CanvasItem).visible) or explorer.get_class() == "Node3D")
+	_check(explorer_ok, label + ": explorer guide node visible (pixel appearance not inspected)")
 
 func _run() -> void:
 	# Profile safety
@@ -142,7 +145,7 @@ func _run() -> void:
 	_check(SaveService.points() == 0 and SaveService.correct() == 0, "fresh: zero points/progress counters")
 	_check(SaveService.figure_cleared_count("simile") == 0, "fresh: no mission progress")
 
-	# 1. Visible GUI flow: Splash -> Home -> SOLO -> Character/Survivor -> Name -> Start Adventure -> Mini Lessons
+	# 1. Visible GUI flow: Splash -> Welcome -> Home -> SOLO -> Character/Survivor -> Name -> Start Adventure -> Mini Lessons
 	await _goto("res://scenes/splash/splash.tscn", 0.5)
 	_check(_scene() == "SplashScreen", "gui: splash screen loads")
 	await _snap("01_splash", 12)
@@ -150,6 +153,12 @@ func _run() -> void:
 	if tap: tap.emit_signal("pressed")
 	elif get_tree().current_scene.has_method("_go_home"): get_tree().current_scene.call("_go_home")
 	await get_tree().create_timer(0.65).timeout
+	# Splash and Home are separate screens with Welcome between them
+	if _scene() == "WelcomeScreen":
+		var start := _named(get_tree().current_scene, "StartButton") as Button
+		_check(start != null, "gui: Welcome screen shows START button")
+		if start: start.emit_signal("pressed")
+		await get_tree().create_timer(0.65).timeout
 	_check(_scene() == "HomeScreen", "gui: home screen appears")
 	await _snap("02_home", 10)
 
@@ -162,8 +171,21 @@ func _run() -> void:
 	await _pick_survivor()
 	_check(_scene() == "NameScreen", "gui: player name entry appears")
 	await _snap("04_player_name_entry", 10)
-	await _fill_name_and_start("QAPlayer")
-	_check(_scene() == "LessonsScreen", "gui CRITICAL: after Start Adventure -> Mini Lesson Introduction appears immediately (NOT Main Adventure Map)")
+	# Required first-time flow: Name -> Mini Lesson -> world map (which waits for
+	# the player) -> Crash Site on the map opens the story + SIMILE mini-lesson.
+	# Home must NOT appear between character-name confirmation and the Mini Lesson.
+	var le: LineEdit = null
+	for c in get_tree().current_scene.find_children("*", "LineEdit", true, false):
+		le = c; break
+	if le: le.text = "QAPlayer"
+	var ok := _named(get_tree().current_scene, "OkButton") as Button
+	_check(ok != null, "gui: name entry shows LET'S GO")
+	if ok: ok.emit_signal("pressed")
+	await get_tree().create_timer(0.8).timeout
+	_check(_scene() == "LessonsScreen", "gui: name confirmation routes directly to Mini Lesson (not Home)")
+	_check(SaveService.player_name() == "QAPlayer", "gui: entered character name saved before Mini Lesson")
+	await _snap("04b_name_confirm_to_mini_lesson", 12)
+	_check(SaveService.crash_site_seen() == false, "gui: crash site not seen yet (fresh profile)")
 	_assert_lesson_page("1 / 6", "YES", "stage 1")
 	_check(_find_label_contains(get_tree().current_scene, "READY") or _find_label_contains(get_tree().current_scene, "WELCOME") or _find_label_contains(get_tree().current_scene, "survivors"), "stage 1: welcome/explorer text readable")
 	await _snap("05_mini_lesson_1_welcome", 10)
@@ -202,30 +224,83 @@ func _run() -> void:
 	_check(_scene() == "WorldMapScreen", "transition: final START -> Main Adventure Map")
 	_check(SaveService.intro_seen() == true, "transition: intro_seen becomes true")
 	_check(SaveService.intro_lesson_page() == 0, "transition: intro_lesson_page resets to zero")
-	_check(SaveService.crash_story_seen() == false, "transition: crash_story_seen unchanged/false")
+	_check(not SaveService.crash_site_seen(), "transition: crash site NOT seen yet (fresh profile)")
 	await _snap("11_main_adventure_map_after_intro", 14)
-	_check(_scene() == "WorldMapScreen", "transition: map does not auto-open Crash Site Story")
+	_check(_scene() == "WorldMapScreen", "transition: map does not auto-open Crash Site")
 
-	# 5. Manual Crash Site selection -> separate story
-	var crash := _named(get_tree().current_scene, "Marker_crash") as Button
+	# 5. TEST A — fresh player clicks CRASH SITE on the map: the story + lesson must open.
+	var crash: TextureButton = null
+	var holder := _named(get_tree().current_scene, "Holder_crash")
+	if holder:
+		for c in holder.find_children("*", "TextureButton", true, false):
+			crash = c as TextureButton
+			break
+	if crash == null:
+		for c in get_tree().current_scene.find_children("*", "TextureButton", true, false):
+			if String(c.name) == "LandmarkCrash":
+				crash = c as TextureButton
+				break
 	_check(crash != null, "crash: Crash Site selectable on map")
+	# 5a. Jungle Mission (SIMILE) must be locked until the Crash Site completes.
+	var simile_btn: TextureButton = null
+	for c in get_tree().current_scene.find_children("*", "TextureButton", true, false):
+		if String(c.name) == "Marker_simile":
+			simile_btn = c as TextureButton
+			break
+	if simile_btn:
+		simile_btn.emit_signal("pressed")
+		await get_tree().create_timer(0.4).timeout
+		_check(_scene() == "WorldMapScreen", "crash: SIMILE stays locked on the map until the Crash Site completes")
 	if crash: crash.emit_signal("pressed")
 	await get_tree().create_timer(0.6).timeout
-	_check(_scene() == "StoryScreen", "crash: dedicated Crash Site Story appears")
-	await _snap("12_crash_site_story", 10)
-	_press(get_tree().current_scene, "YES!"); await get_tree().create_timer(0.6).timeout
-	_check(_scene() == "MissionMapScreen", "crash: YES! opens SIMILE Mission Map")
+	_check(_scene() == "StoryIntroScreen", "crash: fresh tap opens the Crash Site (story + SIMILE mini-lesson), NOT Jungle Mission")
+	await _snap("12_crash_site_story", 12)
+	# Walk the story, the mini-lesson and the ending, like a player.
+	var continue_btn: Button = null
+	for i in range(40):
+		var found := _named(get_tree().current_scene, "ContinueAdventureButton")
+		if found != null:
+			continue_btn = found as Button
+			break
+		var nxt := _named(get_tree().current_scene, "NextButton") as Button
+		if nxt:
+			nxt.emit_signal("pressed")
+			await get_tree().create_timer(0.22).timeout
+	_check(continue_btn != null, "crash: story + mini-lesson reaches the Continue Adventure ending")
+	await _snap("12b_crash_site_ending", 10)
+	if continue_btn:
+		continue_btn.emit_signal("pressed")
+	await get_tree().create_timer(0.7).timeout
+	_check(_scene() == "MissionMapScreen", "crash: CONTINUE ADVENTURE opens Jungle Mission (SIMILE)")
 	_check(Flow.figure == "simile", "crash: targets SIMILE")
-	_check(SaveService.crash_story_seen() == true, "crash: crash_story_seen set")
+	_check(SaveService.crash_site_seen() == true, "crash: completion marks the Crash Site seen")
+	_check(SaveService.crash_story_seen() == true, "crash: completion keeps crash_story_seen true")
 	await _snap("13_simile_mission_map", 10)
 	# back to map should not reopen mini lessons
 	await _goto("res://scenes/world_map/world_map.tscn", 0.6)
 	_check(_scene() == "WorldMapScreen", "crash: returning to map does not reopen mini lessons")
+	# 5b. Completed Crash Site: the marker now goes straight to Jungle Mission (replay is not in this design).
+	var crash2: TextureButton = null
+	var holder2 := _named(get_tree().current_scene, "Holder_crash")
+	if holder2:
+		for c in holder2.find_children("*", "TextureButton", true, false):
+			crash2 = c as TextureButton
+			break
+	if crash2 == null:
+		for c in get_tree().current_scene.find_children("*", "TextureButton", true, false):
+			if String(c.name) == "LandmarkCrash":
+				crash2 = c as TextureButton
+				break
+	if crash2: crash2.emit_signal("pressed")
+	await get_tree().create_timer(0.5).timeout
+	_check(_scene() == "MissionMapScreen", "crash: completed Crash Site continues to Jungle Mission directly")
+	await _goto("res://scenes/world_map/world_map.tscn", 0.6)
 
 	# 4. SKIP flow (isolated QA state reset to intro-incomplete; still QA profile only)
 	SaveService.reset_for_testing(); SaveService.set_identity("QA","aivan","solo")
 	SaveService._cfg.set_value(SaveService.PROFILE, "intro_seen", false)
 	SaveService._cfg.set_value(SaveService.PROFILE, "crash_story_seen", false)
+	SaveService._cfg.set_value(SaveService.PROFILE, "crash_site_seen", false)
 	SaveService._flush()
 	await _goto("res://scenes/lessons/lessons.tscn", 0.5)
 	_press(get_tree().current_scene, "SKIP"); await get_tree().create_timer(0.25).timeout
@@ -245,6 +320,7 @@ func _run() -> void:
 	SaveService.reset_for_testing(); SaveService.set_identity("QA","aivan","solo")
 	SaveService._cfg.set_value(SaveService.PROFILE, "intro_seen", false)
 	SaveService._cfg.set_value(SaveService.PROFILE, "crash_story_seen", false)
+	SaveService._cfg.set_value(SaveService.PROFILE, "crash_site_seen", false)
 	SaveService._cfg.set_value(SaveService.PROFILE, "intro_lesson_page", 0)
 	SaveService._flush()
 	await _goto("res://scenes/lessons/lessons.tscn", 0.5)

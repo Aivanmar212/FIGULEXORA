@@ -7,8 +7,6 @@ extends FigulexoraScreen
 ## documented gameplay mechanics (no game-over block on retries). Interpretation
 ## documented in POST_AUDIT_IMPLEMENTATION_REPORT.md.
 
-const START_HEARTS := 3
-
 var _sess: Dictionary = {}
 var _questions: Array = []
 var _index := 0
@@ -19,7 +17,6 @@ var _first_try_clean := true
 var _question_attempts := 0
 var _session_was_complete := false
 var _finished := false
-var _hearts := START_HEARTS
 var _session_correct := 0
 var _points_at_start := 0
 
@@ -28,7 +25,6 @@ var _timer: TimerRing
 var _timer_value: Label
 var _level_chip: PanelContainer
 var _points_chip: PanelContainer
-var _hearts_chip: PanelContainer
 var _turn_chip: PanelContainer
 var _type_chip: PanelContainer
 var _progress_bar: ProgressBar
@@ -53,14 +49,11 @@ func _ready() -> void:
 	_questions = Content.session_questions(_sess)
 	_session_was_complete = SaveService.session_complete(_sess)
 	_points_at_start = SaveService.active_points()
-	_hearts = START_HEARTS
-	SaveService.set_session_hearts(_hearts)
-	Flow.session_hearts_left = _hearts
 	Flow.session_correct = 0
 	Flow.session_points_start = _points_at_start
 	# PLAY is gated behind LEARN + EXPLORE for the three figure missions (back-compat).
 	# Mastery is exempt.
-	if String(_sess.get("figure", "")) != "mastery":
+	if String(_sess.get("figure", "")) != "mastery" and not SaveService.is_testing_unlock_active():
 		var sid := String(_sess.get("id", ""))
 		if not (SaveService.session_learned(sid) and SaveService.session_explored(sid)):
 			change_scene("res://scenes/session_hub/session_hub.tscn")
@@ -147,6 +140,9 @@ func _build_ui() -> void:
 	back.add_theme_font_size_override("font_size", 50)
 	back.pressed.connect(_leave)
 	top.add_child(back)
+	var avatar := UIKit.make_avatar(PlayerCharacter.full_body(), 74.0)
+	avatar.name = "PlayerAvatar"
+	top.add_child(avatar)
 
 	var title_box := VBoxContainer.new()
 	title_box.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -163,10 +159,7 @@ func _build_ui() -> void:
 	top.add_child(_type_chip)
 	top.add_child(UIKit.make_spacer_h())
 
-	# Hearts + Points (visibly updating)
-	_hearts_chip = UIKit.make_stat_chip_dark(_hearts_text(), UIKit.RED, 22)
-	_hearts_chip.name = "HeartsChip"
-	top.add_child(_hearts_chip)
+	# Points (visibly updating)
 	_points_chip = UIKit.make_stat_chip_dark("★ %d" % SaveService.active_points(), UIKit.YELLOW, 22)
 	_points_chip.name = "PointsChip"
 	top.add_child(_points_chip)
@@ -203,6 +196,7 @@ func _build_ui() -> void:
 	card_panel.name = "QuestionArea"
 	card_panel.custom_minimum_size = Vector2(1060, 0)
 	card_panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	card_panel.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	var card_style := UIKit.style_card(UIKit.RADIUS_LG, UIKit.GOLD)
 	card_style.content_margin_left = 44
 	card_style.content_margin_right = 44
@@ -216,7 +210,9 @@ func _build_ui() -> void:
 	var card_scroll := ScrollContainer.new()
 	card_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	card_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	card_scroll.custom_minimum_size = Vector2(0, 470)
+	# Let the card take the room it needs: the previous fixed 470 px floor
+	# clipped the third answer option on shorter windows.
+	card_scroll.custom_minimum_size = Vector2(0, 640)
 	card_panel.add_child(card_scroll)
 	_card = QuestionCard.new()
 	_card.name = "QuestionCard"
@@ -300,19 +296,16 @@ func _build_feedback() -> void:
 	frow.add_theme_constant_override("separation", 16)
 	fbox.add_child(frow)
 	_feedback_secondary = UIKit.make_button("LEAVE", "light", 24)
-	_feedback_secondary.custom_minimum_size = Vector2(220, 92)
+	_feedback_secondary.custom_minimum_size = Vector2(240, 108)
 	_feedback_secondary.pressed.connect(_leave)
 	frow.add_child(_feedback_secondary)
 	_feedback_button = UIKit.make_button("TRY AGAIN", "orange", 28)
 	_feedback_button.name = "FeedbackButton"
-	_feedback_button.custom_minimum_size = Vector2(360, 92)
+	_feedback_button.custom_minimum_size = Vector2(380, 108)
 	_feedback_button.pressed.connect(_on_feedback_button)
 	frow.add_child(_feedback_button)
 	add_child(overlay)
 	_feedback_overlay = overlay
-
-func _hearts_text() -> String:
-	return "♥ %d" % maxi(0, _hearts)
 
 func _show_feedback(open: bool) -> void:
 	_feedback.visible = open
@@ -373,8 +366,6 @@ func _on_answered(correct: bool) -> void:
 	else:
 		_question_attempts += 1
 		_first_try_clean = false
-		_hearts = maxi(0, _hearts - 1)
-		SaveService.set_session_hearts(_hearts)
 		SaveService.mark_wrong(String(q.get("question_id", "")))
 		_refresh_hud()
 		_show_wrong(q, "Not quite, Explorer!")
@@ -384,8 +375,6 @@ func _on_time_up() -> void:
 	var q: Dictionary = _questions[_index]
 	_question_attempts += 1
 	_first_try_clean = false
-	_hearts = maxi(0, _hearts - 1)
-	SaveService.set_session_hearts(_hearts)
 	SaveService.mark_timeout(String(q.get("question_id", "")))
 	_refresh_hud()
 	_show_wrong(q, "Time's up!")
@@ -444,12 +433,8 @@ func _on_correct(q: Dictionary) -> void:
 func _on_feedback_button() -> void:
 	AudioManager.play_click()
 	if _pending_retry:
+		_pending_retry = false
 		_show_feedback(false)
-		# Refill heart display for continued attempts (PDF-inspired visual; non-blocking).
-		if _hearts <= 0:
-			_hearts = START_HEARTS
-			SaveService.set_session_hearts(_hearts)
-			_refresh_hud()
 		_time_limit = Content.time_limit(_questions[_index])
 		_time_left = _time_limit
 		_timer_running = true
@@ -457,9 +442,6 @@ func _on_feedback_button() -> void:
 		return
 	_show_feedback(false)
 	_pending_retry = false
-	if _pending_next == -2:
-		_finish_session()
-		return
 	if _pending_end:
 		_finish_session()
 		return
@@ -496,7 +478,7 @@ func _show_pass_overlay(next_index: int) -> void:
 	box.add_child(UIKit.make_display(SaveService.active_player_name().to_upper(), 58, UIKit.NAVY))
 	box.add_child(UIKit.make_label("It's your turn, Explorer!", 24, UIKit.INK))
 	var go := UIKit.make_wooden_button("I'M READY", 30)
-	go.custom_minimum_size = Vector2(320, 88)
+	go.custom_minimum_size = Vector2(340, 104)
 	go.pressed.connect(func():
 		AudioManager.play_select()
 		overlay.queue_free()
@@ -505,31 +487,12 @@ func _show_pass_overlay(next_index: int) -> void:
 	add_child(overlay)
 
 
-func _show_game_over() -> void:
-	if _finished:
-		return
-	_timer_running = false
-	_card.lock()
-	_feedback_title.text = "Game Over"
-	_feedback_title.add_theme_color_override("font_color", UIKit.RED)
-	_feedback_body.text = "You ran out of hearts. Take a breath and try again — your progress is saved!"
-	_feedback_button.text = "CONTINUE"
-	_feedback_secondary.text = "LEAVE"
-	_show_feedback(true)
-	SaveService.set_session_hearts(START_HEARTS)
-	_hearts = START_HEARTS
-	Flow.session_hearts_left = 0
-	_pending_next = -2 # sentinel: game over -> finish session
-	_pending_end = false
-	_pending_retry = false
-
 func _finish_session() -> void:
 	if _finished:
 		return
 	_finished = true
 	_timer_running = false
-	SaveService.set_session_hearts(maxi(0, _hearts))
-	Flow.session_hearts_left = maxi(0, _hearts)
+	Flow.session_hearts_left = 0
 	Flow.session_correct = _session_correct
 	Flow.session_points_start = _points_at_start
 	var sid := String(_sess.get("id", ""))
@@ -545,10 +508,6 @@ func _refresh_hud() -> void:
 		var tw := create_tween()
 		tw.tween_property(_points_chip, "scale", Vector2(1.10, 1.10), 0.10).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 		tw.tween_property(_points_chip, "scale", Vector2.ONE, 0.16)
-	if _hearts_chip and _hearts_chip.get_child_count() > 0:
-		(_hearts_chip.get_child(0) as Label).text = _hearts_text()
-	Flow.session_hearts_left = maxi(0, _hearts)
-
 func _refresh_turn() -> void:
 	if _turn_chip and _turn_chip.get_child_count() > 0:
 		(_turn_chip.get_child(0) as Label).text = "TURN: %s" % SaveService.active_player_name().to_upper()
@@ -589,7 +548,7 @@ func _refresh_progress() -> void:
 func _leave() -> void:
 	AudioManager.play_close()
 	Flow.entry_level = 0
-	Flow.session_hearts_left = maxi(0, _hearts)
+	Flow.session_hearts_left = 0
 	Flow.session_correct = _session_correct
 	var target := Flow.return_scene if Flow.return_scene != "" else "res://scenes/session_hub/session_hub.tscn"
 	Flow.return_scene = ""

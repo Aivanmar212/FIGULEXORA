@@ -62,6 +62,8 @@ var _base_rot: Dictionary = {}
 var _rest: Dictionary = {}
 var _bones: Dictionary = {}
 var _ground: MeshInstance3D
+var _podium: MeshInstance3D
+var _podium_ring: MeshInstance3D
 var _camera: Camera3D
 var _key_light: DirectionalLight3D
 var _fill_light: DirectionalLight3D
@@ -164,6 +166,28 @@ func set_landscape_framing() -> void:
 	_cam_fov = 29.0
 	_cam_target_y = 1.18
 	_apply_camera()
+
+## World-map guide framing: full standing figure (hat to boots) so the same
+## intro/welcome rig can stand on the illustrated map without the selection
+## podium. Camera and visibility only; rig, materials and states untouched.
+func set_map_framing() -> void:
+	set_hero_framing(false)
+	_cam_y = 1.06
+	_cam_z = 3.30
+	_cam_fov = 31.0
+	_cam_target_y = 1.02
+	_apply_camera()
+	if _rim_light != null:
+		_rim_light.light_energy = 0.30
+	set_podium_visible(false)
+
+## The selection/hero podium is presentation, not part of the model. The World
+## Map hides it so the character stands on the island itself.
+func set_podium_visible(visible_now: bool) -> void:
+	if _podium != null:
+		_podium.visible = visible_now
+	if _podium_ring != null:
+		_podium_ring.visible = visible_now
 
 ## Head-only close-up framing for app icon / loading screen identity.
 ## Frames from shoulders to top of hat with comfortable margins.
@@ -568,7 +592,9 @@ func _build_podium_base(entry: Dictionary) -> void:
 	pmi.material_override = pm
 	pmi.position = Vector3(0, 0.05, 0)
 	pmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	pmi.name = "PodiumBase"
 	add_child(pmi)
+	_podium = pmi
 
 	var ring := TorusMesh.new()
 	ring.inner_radius = 0.56
@@ -584,7 +610,9 @@ func _build_podium_base(entry: Dictionary) -> void:
 	rmi.mesh = ring
 	rmi.material_override = rm
 	rmi.position = Vector3(0, 0.105, 0)
+	rmi.name = "PodiumRing"
 	add_child(rmi)
+	_podium_ring = rmi
 
 # ------------------------------------------------------------------ fallback
 

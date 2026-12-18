@@ -109,9 +109,14 @@ func _build_ui() -> void:
 		crow.add_child(comp)
 
 	# ---------------------------------------------------------------- stage grid
+	var scroll := ScrollContainer.new()
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	column.add_child(scroll)
 	var center := CenterContainer.new()
+	center.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	center.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	column.add_child(center)
+	scroll.add_child(center)
 	var grid := GridContainer.new()
 	grid.columns = 2
 	grid.add_theme_constant_override("h_separation", 24)
@@ -138,7 +143,7 @@ func _build_ui() -> void:
 	bar.add_child(row)
 	var prog := UIKit.make_plank_button("MY PROGRESS", "≡", 21)
 	prog.name = "ProgressButton"
-	prog.custom_minimum_size = Vector2(240, 80)
+	prog.custom_minimum_size = Vector2(250, 104)
 	prog.pressed.connect(func():
 		AudioManager.play_click()
 		Flow.return_scene = "res://scenes/session_hub/session_hub.tscn"
@@ -146,7 +151,7 @@ func _build_ui() -> void:
 	row.add_child(prog)
 	var bag := UIKit.make_plank_button("EXPLORER BAG", "🎒", 21)
 	bag.name = "BagButton"
-	bag.custom_minimum_size = Vector2(240, 80)
+	bag.custom_minimum_size = Vector2(250, 104)
 	bag.pressed.connect(func():
 		AudioManager.play_click()
 		Flow.return_scene = "res://scenes/session_hub/session_hub.tscn"
@@ -154,7 +159,7 @@ func _build_ui() -> void:
 	row.add_child(bag)
 	var badges := UIKit.make_plank_button("MY BADGES", "★", 21)
 	badges.name = "BadgesButton"
-	badges.custom_minimum_size = Vector2(220, 80)
+	badges.custom_minimum_size = Vector2(230, 104)
 	badges.pressed.connect(func():
 		AudioManager.play_click()
 		Flow.return_scene = "res://scenes/session_hub/session_hub.tscn"
@@ -164,7 +169,7 @@ func _build_ui() -> void:
 	if SaveService.session_complete(_sess):
 		var ending := UIKit.make_button("VIEW SESSION ENDING", "orange", 24)
 		ending.name = "ViewEndingButton"
-		ending.custom_minimum_size = Vector2(340, 84)
+		ending.custom_minimum_size = Vector2(350, 104)
 		ending.pressed.connect(func(): AudioManager.play_select(); change_scene("res://scenes/session_end/session_end.tscn"))
 		row.add_child(ending)
 	else:
@@ -172,7 +177,7 @@ func _build_ui() -> void:
 
 func _stage_card(grid: GridContainer, key: String, step: String, title: String, desc: String, glyph: String, accent: Color, cta: String, action: Callable) -> PanelContainer:
 	var card := UIKit.make_ribbon_card(accent, UIKit.RADIUS_LG)
-	card.custom_minimum_size = Vector2(690, 236)
+	card.custom_minimum_size = Vector2(690, 284)
 	card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	var box := VBoxContainer.new()
 	card.add_child(box)
@@ -220,7 +225,7 @@ func _stage_card(grid: GridContainer, key: String, step: String, title: String, 
 	# state and its button agree.
 	var locked_play := key == "play" and not _play_ready()
 	var button := UIKit.make_game_primary(cta, "", 24) if not locked_play else UIKit.make_game_secondary(cta, "", 22)
-	button.custom_minimum_size = Vector2(0, 88)
+	button.custom_minimum_size = Vector2(0, 104)
 	button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	button.name = "Stage_" + key
 	if locked_play:
@@ -255,6 +260,8 @@ func _stage_pill(key: String) -> PanelContainer:
 	return UIKit.make_pill(label_text, "next")
 
 func _play_ready() -> bool:
+	if SaveService.is_testing_unlock_active():
+		return true
 	var sid := String(_sess.get("id", ""))
 	return SaveService.session_learned(sid) and SaveService.session_explored(sid)
 

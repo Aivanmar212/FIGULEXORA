@@ -38,7 +38,6 @@ func _ready() -> void:
 func _build() -> void:
 	var points_now := SaveService.active_points()
 	var points_earned := maxi(0, points_now - int(Flow.session_points_start))
-	var hearts_left := maxi(0, int(Flow.session_hearts_left))
 	var correct_answers := maxi(0, int(Flow.session_correct))
 
 	var m := safe_margins()
@@ -81,7 +80,6 @@ func _build() -> void:
 	stats.add_theme_constant_override("separation", 14)
 	v.add_child(stats)
 	stats.add_child(_stat_tile("POINTS EARNED", "★ %d" % points_earned, UIKit.GOLD))
-	stats.add_child(_stat_tile("HEARTS LEFT", "♥ %d" % hearts_left, UIKit.RED))
 	stats.add_child(_stat_tile("CORRECT", str(correct_answers), UIKit.JUNGLE))
 	stats.add_child(_stat_tile("TOTAL POINTS", "★ %d" % points_now, UIKit.BLUE))
 
@@ -102,15 +100,15 @@ func _build() -> void:
 	var is_final := _is_mastery_finale()
 	var next_btn := UIKit.make_button("FINISH" if is_final else "NEXT", "orange", 34)
 	next_btn.name = "FinishButton" if is_final else "NextButton"
-	next_btn.custom_minimum_size = Vector2(520, 100)
+	next_btn.custom_minimum_size = Vector2(540, 112)
 	next_btn.pressed.connect(_on_next)
 	column.add_child(next_btn)
 
 func _stat_tile(label_text: String, value_text: String, accent: Color) -> PanelContainer:
 	var tile := PanelContainer.new()
 	var box := StyleBoxFlat.new()
-	box.bg_color = Color(accent.r, accent.g, accent.b, 0.14)
-	box.border_color = Color(accent.r, accent.g, accent.b, 0.55)
+	box.bg_color = UIKit.CREAM_SOFT
+	box.border_color = Color(accent.r, accent.g, accent.b, 0.70)
 	box.set_border_width_all(3)
 	box.set_corner_radius_all(UIKit.RADIUS_MD)
 	box.anti_aliasing = true
@@ -127,8 +125,8 @@ func _stat_tile(label_text: String, value_text: String, accent: Color) -> PanelC
 	col.alignment = BoxContainer.ALIGNMENT_CENTER
 	col.add_theme_constant_override("separation", 0)
 	tile.add_child(col)
-	col.add_child(UIKit.make_label(label_text, 14, accent.darkened(0.30)))
-	col.add_child(UIKit.make_display(value_text, 34, accent.darkened(0.28)))
+	col.add_child(UIKit.make_label(label_text, 16, Color("#3E5265")))
+	col.add_child(UIKit.make_display(value_text, 34, UIKit.NAVY))
 	return tile
 
 func _is_mastery_finale() -> bool:
@@ -316,6 +314,9 @@ func _on_next() -> void:
 		SaveService.acknowledge_transition(tid)
 		_on_transition_primary_for_data(transition)
 		return
+	# Intra-figure sessions (1,2,4,5,7,8) have no figure-completion transition here:
+	# their ending narrative is already rendered by _build() above, so NEXT simply
+	# returns the Explorer to the world map journey hub.
 	Flow.clear_story_route()
 	change_scene("res://scenes/world_map/world_map.tscn")
 

@@ -95,7 +95,9 @@ func _build() -> void:
 		card.add_theme_constant_override("separation", 0)
 		frame.add_child(card)
 		var portrait := TextureRect.new()
-		portrait.texture = load(String(entry.get("portrait", "")))
+		var id := String(entry.get("id", ""))
+		var illustrated := PlayerCharacter.art_for(id)
+		portrait.texture = load(illustrated) if ResourceLoader.exists(illustrated) else load(String(entry.get("portrait", "")))
 		portrait.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		portrait.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		portrait.custom_minimum_size = Vector2(104, 104)
@@ -108,14 +110,14 @@ func _build() -> void:
 	column.add_child(actions)
 	var home := UIKit.make_game_secondary("HOME", "", 26)
 	home.name = "HomeButton"
-	home.custom_minimum_size = Vector2(260, 96)
+	home.custom_minimum_size = Vector2(260, 108)
 	home.pressed.connect(func():
 		AudioManager.play_close()
 		change_scene("res://scenes/home/home.tscn"))
 	actions.add_child(home)
 	_button = UIKit.make_game_primary("NEXT", "", 34)
 	_button.name = "FinaleButton"
-	_button.custom_minimum_size = Vector2(520, 100)
+	_button.custom_minimum_size = Vector2(540, 112)
 	_button.pressed.connect(_on_next)
 	actions.add_child(_button)
 

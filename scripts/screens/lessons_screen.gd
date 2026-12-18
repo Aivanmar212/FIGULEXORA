@@ -65,7 +65,6 @@ var _page_label: Label
 var _page_chip: PanelContainer
 var _confirm_layer: CanvasLayer
 var _skip_panel: PanelContainer
-var _explorer: TextureRect
 
 func _ready() -> void:
 	super()
@@ -115,7 +114,7 @@ func _ready() -> void:
 	titles.add_child(UIKit.make_label("Introduction", 18, Color(1, 1, 1, 0.78), HORIZONTAL_ALIGNMENT_LEFT))
 	_skip_button = UIKit.make_button("SKIP", "light", 20)
 	_skip_button.name = "SkipButton"
-	_skip_button.custom_minimum_size = Vector2(160, 68)
+	_skip_button.custom_minimum_size = Vector2(184, 104)
 	_skip_button.pressed.connect(_on_skip_pressed)
 	top.add_child(_skip_button)
 
@@ -132,25 +131,23 @@ func _ready() -> void:
 	left.size_flags_stretch_ratio = 0.55
 	content.add_child(left)
 	left.add_child(_vspacer())
-	_explorer = TextureRect.new()
-	_explorer.texture = load("res://assets/art/characters/explorer_hero.svg")
-	_explorer.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	_explorer.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	_explorer.custom_minimum_size = Vector2(280, 430)
-	_explorer.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	_explorer.name = "LessonExplorerArt"
-	left.add_child(_explorer)
-	UIKit.bind_svg_idle(_explorer)
-	var stage_view := UIKit.make_stage_viewport(SaveService.survivor(), Vector2(512, 640))
-	stage_view.name = "LessonStageView"
-	stage_view.custom_minimum_size = Vector2(280, 430)
-	stage_view.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	left.add_child(stage_view)
-	var lesson_stage := stage_view.get_node("StageViewport/CharacterStage")
-	if lesson_stage.has_method("set_spin"):
-		lesson_stage.call("set_spin", false)
-	_explorer.visible = false
-	set_meta("lesson_stage", lesson_stage)
+	# Explorer host — illustrated cast (shared with the rest of the game).
+	var rig_wrap := Control.new()
+	rig_wrap.name = "LessonStageView"
+	rig_wrap.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	rig_wrap.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	rig_wrap.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	left.add_child(rig_wrap)
+	var host := load("res://scripts/characters/illustrated_host.gd").new() as Control
+	host.name = "StageRig"
+	host.set_character(String(SaveService.survivor()))
+	host.anchor_left = 0.0
+	host.anchor_right = 1.0
+	host.anchor_top = 0.0
+	host.anchor_bottom = 1.0
+	host.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	rig_wrap.add_child(host)
+	set_meta("tutor_rig", host)
 
 	# Illustrated speech/lesson card.
 	var right := VBoxContainer.new()
@@ -192,7 +189,7 @@ func _ready() -> void:
 	right.add_child(actions)
 	_button = UIKit.make_button("NEXT", "orange", 38)
 	_button.name = "NextButton"
-	_button.custom_minimum_size = Vector2(420, 104)
+	_button.custom_minimum_size = Vector2(440, 120)
 	_button.pressed.connect(_on_next)
 	actions.add_child(_button)
 
@@ -303,12 +300,12 @@ func _build_skip_confirm() -> void:
 	box.add_child(row)
 	var cancel := UIKit.make_button("CONTINUE INTRO", "light", 23)
 	cancel.name = "SkipCancelButton"
-	cancel.custom_minimum_size = Vector2(280, 88)
+	cancel.custom_minimum_size = Vector2(300, 104)
 	cancel.pressed.connect(_on_skip_cancel)
 	row.add_child(cancel)
 	var confirm := UIKit.make_button("SKIP INTRO", "orange", 23)
 	confirm.name = "SkipConfirmButton"
-	confirm.custom_minimum_size = Vector2(240, 88)
+	confirm.custom_minimum_size = Vector2(260, 104)
 	confirm.pressed.connect(_on_skip_confirm)
 	row.add_child(confirm)
 
@@ -337,20 +334,18 @@ func _show_page(index: int) -> void:
 	for i in range(_progress.get_child_count()):
 		var dot := _progress.get_child(i) as PanelContainer
 		dot.add_theme_stylebox_override("panel", _dot_style(i == _page))
-	# Mini-lesson motion: character + card enter per stage (content unchanged).
-	var stage: Node = get_meta("lesson_stage") as Node
-	if stage != null and stage.has_method("play_state"):
+	# 2D illustrated character gestures per stage (matching the whole game).
+	var tutor: Node = get_meta("tutor_rig")
+	if tutor != null and tutor.has_method("play_wave"):
 		match _page:
 			0:
-				stage.call("play_state", "greeting")
+				tutor.play_wave()
 			1:
-				stage.call("play_state", "waving")
+				tutor.play_think()
 			2, 3, 4:
-				stage.call("play_state", "pointing")
+				tutor.play_point()
 			5:
-				stage.call("play_state", "celebrating")
-	if _explorer != null and _explorer.visible:
-		UIKit.svg_point(_explorer)
+				tutor.play_react_good()
 	_panel.modulate.a = 0.0
 	var tw := create_tween()
 	tw.tween_property(_panel, "modulate:a", 1.0, 0.30).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)

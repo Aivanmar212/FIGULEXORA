@@ -34,23 +34,18 @@ func _ready() -> void:
 	title.add_theme_constant_override("outline_size", 10)
 	head.add_child(title)
 
-	# 3D guide character (immersive, prominent)
+	# Painted 2D guide character (shared rig used across the adventure)
 	var vp := get_viewport_rect().size
-	var hero_h := clampf(vp.y * 0.66, 320.0, 600.0)
-	var hero_w := clampf(hero_h * 0.70, 240.0, 440.0)
-	var hero := UIKit.make_intro_hero(SaveService.survivor(), Vector2(hero_w, hero_h))
+	var hero := load("res://scripts/characters/illustrated_host.gd").new() as Control
 	hero.name = "StoryHero"
-	hero.anchor_left = 0.0; hero.anchor_top = 1.0; hero.anchor_right = 0.0; hero.anchor_bottom = 1.0
-	hero.offset_left = m.left + 6.0
-	hero.offset_top = -(m.bottom + hero_h + 6.0)
-	hero.offset_right = m.left + 6.0 + hero_w
-	hero.offset_bottom = -(m.bottom + 6.0)
+	hero.set_character(String(SaveService.survivor()))
+	hero.anchor_left = 0.0
+	hero.anchor_top = 0.0
+	hero.anchor_right = 1.0
+	hero.anchor_bottom = 1.0
+	hero.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	root.add_child(hero)
-	var stage: Node = hero.get_meta("stage", null)
-	if stage != null and stage.has_method("set_spin"):
-		stage.call("set_spin", false)
-	if stage != null and stage.has_method("play_state"):
-		stage.call("play_state", "explaining")
+	hero.call_deferred("play_point")
 
 	# Compact cinematic dialogue panel (not a giant flat white block)
 	var panel_w := clampf(vp.x * 0.56, 520.0, 980.0)
@@ -99,13 +94,13 @@ func _ready() -> void:
 	bottom.add_child(UIKit.make_label("Are you ready to begin?", 26, UIKit.NAVY))
 	var back_btn := UIKit.make_button("BACK", "light", 24)
 	back_btn.name = "BackButton"
-	back_btn.custom_minimum_size = Vector2(190, 88)
+	back_btn.custom_minimum_size = Vector2(210, 104)
 	back_btn.visible = Flow.from_crash_site or Flow.crash_intro_pending
 	back_btn.pressed.connect(_on_back)
 	bottom.add_child(back_btn)
 	var yes_btn := UIKit.make_button("YES!", "orange", 34)
 	yes_btn.name = "YesButton"
-	yes_btn.custom_minimum_size = Vector2(280, 96)
+	yes_btn.custom_minimum_size = Vector2(300, 112)
 	yes_btn.pressed.connect(_on_yes)
 	bottom.add_child(yes_btn)
 

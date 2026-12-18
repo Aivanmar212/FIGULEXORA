@@ -1,7 +1,9 @@
 class_name NameScreen
 extends FigulexoraScreen
 ## Identity / Name Entry (2D).
-## New flow: "Welcome, Explorer! What should we call you?" -> save name -> Home.
+## Flow: "Welcome, Explorer! What should we call you?" -> save name -> Mini
+## Lesson (fresh) or World Map (returning). Home must NOT appear between name
+## confirmation and the Mini Lesson.
 ## Preserves group roster naming when a group roster is in progress.
 
 const MIN_LEN := 2
@@ -17,7 +19,7 @@ var _identity_only := false
 
 func _ready() -> void:
 	super()
-	add_backdrop("res://assets/art/backgrounds/bg_home.svg")
+	add_backdrop("res://assets/art/backgrounds/bg_fantasy_page.svg")
 	add_scrim(0.40)
 	AudioManager.play_open()
 	AudioManager.play_context("menu")
@@ -44,11 +46,11 @@ func _ready() -> void:
 	# MarginContainer — MarginContainer would stretch a second child full-rect).
 	var back := UIKit.make_game_secondary("BACK", "", 22)
 	back.name = "BackButton"
-	back.custom_minimum_size = Vector2(170, 84)
+	back.custom_minimum_size = Vector2(190, 104)
 	back.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
 	back.offset_left = m.left + 18.0
-	back.offset_top = -(m.bottom + 102.0)
-	back.offset_right = m.left + 188.0
+	back.offset_top = -(m.bottom + 122.0)
+	back.offset_right = m.left + 208.0
 	back.offset_bottom = -(m.bottom + 18.0)
 	back.pressed.connect(_on_back)
 	add_child(back)
@@ -65,6 +67,13 @@ func _build_step() -> void:
 
 func _shell(width: float, pad := 44) -> VBoxContainer:
 	var card := UIKit.make_game_card(UIKit.GOLD, UIKit.RADIUS_LG)
+	card.custom_minimum_size = Vector2(width, 0)
+	card.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	var st := card.get_theme_stylebox("panel") as StyleBoxFlat
+	st.content_margin_left = 64
+	st.content_margin_right = 64
+	st.content_margin_top = 40
+	st.content_margin_bottom = 40
 	_content.add_child(card)
 	var v := VBoxContainer.new(); card.add_child(v)
 	v.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -77,8 +86,9 @@ func _build_identity() -> void:
 	var chip_row := CenterContainer.new()
 	chip_row.add_child(UIKit.make_stat_chip("FIGULEXORA WORLD EXPLORERS", UIKit.YELLOW, 16))
 	v.add_child(chip_row)
-	v.add_child(UIKit.make_display("Welcome, Explorer!", 54, UIKit.NAVY))
-	v.add_child(UIKit.make_label("What should we call you?", 26, UIKit.MUTED))
+	v.add_child(_character_card(PlayerCharacter.id()))
+	v.add_child(UIKit.make_display("Welcome, Explorer!", 46, UIKit.NAVY))
+	v.add_child(UIKit.make_label("What should we call you?", 23, Color("#3E5265")))
 	_field = _make_field("Explorer")
 	v.add_child(_field)
 	_warning = _make_warning()
@@ -86,7 +96,7 @@ func _build_identity() -> void:
 	var ok_row := CenterContainer.new()
 	var ok := UIKit.make_button("LET'S GO", "orange", 32)
 	ok.name = "OkButton"
-	ok.custom_minimum_size = Vector2(340, 100)
+	ok.custom_minimum_size = Vector2(340, 104)
 	ok.pressed.connect(_on_identity_ok)
 	ok_row.add_child(ok)
 	v.add_child(ok_row)
@@ -109,7 +119,7 @@ func _build_group() -> void:
 	_warning = _make_warning()
 	v.add_child(_warning)
 	var start := UIKit.make_button("NEXT" if _step < _roster.size() - 1 else "START THE ADVENTURE", "orange", 30)
-	start.custom_minimum_size = Vector2(480, 100)
+	start.custom_minimum_size = Vector2(480, 104)
 	start.pressed.connect(_on_group_next)
 	var srow := CenterContainer.new()
 	srow.add_child(start)
@@ -126,7 +136,9 @@ func _character_card(survivor_id: String) -> PanelContainer:
 	box.add_theme_constant_override("separation", 2)
 	card.add_child(box)
 	var portrait := TextureRect.new()
-	portrait.texture = load(String(entry.get("portrait", "")))
+	var painted := PlayerCharacter.art_for(survivor_id)
+	var portrait_path := painted if ResourceLoader.exists(painted) else String(entry.get("portrait", ""))
+	portrait.texture = load(portrait_path)
 	portrait.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	portrait.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	portrait.custom_minimum_size = Vector2(150, 150)
@@ -139,7 +151,7 @@ func _make_field(placeholder: String) -> LineEdit:
 	var field := UIKit.make_input(placeholder, 40)
 	field.max_length = MAX_LEN
 	field.alignment = HORIZONTAL_ALIGNMENT_CENTER
-	field.custom_minimum_size = Vector2(560, 100)
+	field.custom_minimum_size = Vector2(580, 116)
 	field.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	field.text_changed.connect(func(_t): if _warning: _warning.visible = false)
 	return field
@@ -175,12 +187,18 @@ func _on_identity_ok() -> void:
 	AudioManager.play_select()
 	var clean := _field.text.strip_edges().substr(0, MAX_LEN)
 	SaveService.set_identity(clean, SaveService.survivor(), SaveService.mode())
-	# Route to the pending story bridge (e.g. plane crash from Survivor) if set,
-	# otherwise to Home (Splash/new-player path).
+	# Route to the pending story bridge if one is explicitly set, otherwise
+	# straight into the adventure (mirrors _on_group_next): fresh players who
+	# have not seen the intro go directly to the Mini Lesson, returning
+	# players go to the World Map. Home must not appear between name
+	# confirmation and the Mini Lesson; the Crash Site stays on the map as the
+	# first experience after the lesson.
 	if Flow.story_intro_id != "":
 		change_scene("res://scenes/story/story_intro.tscn")
+	elif SaveService.intro_seen():
+		change_scene("res://scenes/world_map/world_map.tscn")
 	else:
-		change_scene("res://scenes/home/home.tscn")
+		change_scene("res://scenes/lessons/lessons.tscn")
 
 func _on_group_next() -> void:
 	var err := _validate(_field.text)

@@ -99,24 +99,16 @@ func _build_chapter_header(root: Control) -> void:
 func _build_hero(root: Control) -> void:
 	var m := _safe()
 	var vp := get_viewport_rect().size
-	var hero_h := clampf(vp.y * 0.62, 320.0, 560.0)
-	var hero_w := clampf(hero_h * 0.72, 240.0, 420.0)
-	var hero := UIKit.make_intro_hero(SaveService.survivor(), Vector2(hero_w, hero_h))
+	var hero := load("res://scripts/characters/illustrated_host.gd").new() as Control
 	hero.name = "StoryHero"
+	hero.set_character(String(SaveService.survivor()))
 	hero.anchor_left = 0.0
-	hero.anchor_top = 1.0
-	hero.anchor_right = 0.0
+	hero.anchor_top = 0.0
+	hero.anchor_right = 1.0
 	hero.anchor_bottom = 1.0
-	hero.offset_left = m.x + 8.0
-	hero.offset_top = -(m.w + hero_h + 8.0)
-	hero.offset_right = m.x + 8.0 + hero_w
-	hero.offset_bottom = -(m.w + 8.0)
+	hero.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	root.add_child(hero)
-	var stage: Node = hero.get_meta("stage", null)
-	if stage != null and stage.has_method("set_spin"):
-		stage.call("set_spin", false)
-	if stage != null and stage.has_method("play_state"):
-		stage.call("play_state", "explaining")
+	hero.call_deferred("play_point")
 
 func _build_dialogue_panel(root: Control) -> void:
 	var m := _safe()
@@ -185,12 +177,12 @@ func _build_dialogue_panel(root: Control) -> void:
 	col.add_child(bottom)
 	var back_btn := UIKit.make_button("BACK", "light", 24)
 	back_btn.name = "BackButton"
-	back_btn.custom_minimum_size = Vector2(200, 88)
+	back_btn.custom_minimum_size = Vector2(220, 104)
 	back_btn.pressed.connect(_on_back)
 	bottom.add_child(back_btn)
 	var yes_btn := UIKit.make_button("YES!", "orange", 32)
 	yes_btn.name = "YesButton"
-	yes_btn.custom_minimum_size = Vector2(300, 96)
+	yes_btn.custom_minimum_size = Vector2(320, 112)
 	yes_btn.pressed.connect(_on_yes)
 	bottom.add_child(yes_btn)
 

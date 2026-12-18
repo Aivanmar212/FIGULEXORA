@@ -230,7 +230,7 @@ func _screens() -> void:
 	SaveService.reset_for_testing()
 	SaveService.set_identity("Explorer", "aivan", "solo")
 	SaveService.set_intro_seen(true)
-	SaveService.set_crash_story_seen(true)
+	SaveService.set_crash_story_seen(true); SaveService.set_crash_site_seen(true)
 
 	var world := await _goto("res://scenes/world_map/world_map.tscn")
 	_check(world != null and world.name == "WorldMapScreen", "world map loads")

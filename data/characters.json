@@ -2,13 +2,69 @@
   "roster_version": 1,
   "source": "PDF p2 SOLO/GROUP screens (8 named survivors). Names exactly as printed.",
   "characters": [
-    { "id": "adrian", "name": "Adrian", "role": "Trailblazer", "description": "First to scout the path. Never loses his map.", "portrait": "res://assets/art/characters/adrian.svg", "color": "#2E7D4F" },
-    { "id": "ruby",   "name": "Ruby",   "role": "River Ranger", "description": "Reads the rapids. Knows every fish by name.", "portrait": "res://assets/art/characters/ruby.svg", "color": "#D84F6A" },
-    { "id": "kai",    "name": "Kai",    "role": "Sky Watcher", "description": "Tracks weather and keeps the group above the storm.", "portrait": "res://assets/art/characters/kai.svg", "color": "#2E8BD0" },
-    { "id": "aivan",  "name": "Aivan",  "role": "Gear Master", "description": "Fixes anything with a wrench and a bit of patience.", "portrait": "res://assets/art/characters/aivan.svg", "color": "#3FA34D" },
-    { "id": "dimple", "name": "Dimple", "role": "Word Wizard", "description": "Spots a metaphor from a mile away.", "portrait": "res://assets/art/characters/dimple.svg", "color": "#8B5CC7" },
-    { "id": "flor",   "name": "Flor",   "role": "Trail Healer", "description": "Bandages, brews and backup plans.", "portrait": "res://assets/art/characters/flor.svg", "color": "#2E9B8C" },
-    { "id": "kate",   "name": "Kate",   "role": "Signal Whistler", "description": "Her whistle carries across the jungle.", "portrait": "res://assets/art/characters/kate.svg", "color": "#F28C28" },
-    { "id": "marie",  "name": "Marie",  "role": "Map Scholar", "description": "Keeps the torn map pieces in perfect order.", "portrait": "res://assets/art/characters/marie.svg", "color": "#E2483C" }
+    {
+      "id": "adrian",
+      "name": "Adrian",
+      "role": "Trailblazer",
+      "description": "First to scout the path. Never loses his map.",
+      "portrait": "res://assets/art/characters/rig/illustrated/adrian_full.png",
+      "color": "#2E7D4F"
+    },
+    {
+      "id": "ruby",
+      "name": "Ruby",
+      "role": "River Ranger",
+      "description": "Reads the rapids. Knows every fish by name.",
+      "portrait": "res://assets/art/characters/rig/illustrated/ruby_full.png",
+      "color": "#D84F6A"
+    },
+    {
+      "id": "kai",
+      "name": "Kai",
+      "role": "Sky Watcher",
+      "description": "Tracks weather and keeps the group above the storm.",
+      "portrait": "res://assets/art/characters/rig/illustrated/kai_full.png",
+      "color": "#2E8BD0"
+    },
+    {
+      "id": "aivan",
+      "name": "Aivan",
+      "role": "Gear Master",
+      "description": "Fixes anything with a wrench and a bit of patience.",
+      "portrait": "res://assets/art/characters/rig/illustrated/aivan_full.png",
+      "color": "#3FA34D"
+    },
+    {
+      "id": "dimple",
+      "name": "Dimple",
+      "role": "Word Wizard",
+      "description": "Spots a metaphor from a mile away.",
+      "portrait": "res://assets/art/characters/rig/illustrated/dimple_full.png",
+      "color": "#8B5CC7"
+    },
+    {
+      "id": "flor",
+      "name": "Flor",
+      "role": "Trail Healer",
+      "description": "Bandages, brews and backup plans.",
+      "portrait": "res://assets/art/characters/rig/illustrated/flor_full.png",
+      "color": "#2E9B8C"
+    },
+    {
+      "id": "kate",
+      "name": "Kate",
+      "role": "Signal Whistler",
+      "description": "Her whistle carries across the jungle.",
+      "portrait": "res://assets/art/characters/rig/illustrated/kate_full.png",
+      "color": "#F28C28"
+    },
+    {
+      "id": "marie",
+      "name": "Marie",
+      "role": "Map Scholar",
+      "description": "Keeps the torn map pieces in perfect order.",
+      "portrait": "res://assets/art/characters/rig/illustrated/marie_full.png",
+      "color": "#E2483C"
+    }
   ]
 }

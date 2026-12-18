@@ -17,7 +17,7 @@ func configure(cfg: Dictionary) -> void:
 	#   banner (stat chip), title, subtitle?, body?, next_info?, badge_text?,
 	#   primary_text (default "NEXT"), secondary_text (default "BACK"),
 	#   show_secondary (default true), art_path (auto-upgrade: fall back to the
-	#   explorer hero when omitted and show_hero != "false")
+	#   brand compass emblem when omitted and show_hero != "false")
 	#   (The doc sheet earlier mentioned background_accent/icon_art/scroll_body;
 	#    those keys are not implemented — configure with the keys above.)
 	set_meta("atm_cfg", cfg)
@@ -55,13 +55,13 @@ func _ready() -> void:
 	# Approved artwork column with a soft brand panel
 	var art_path := String(cfg.get("art_path", ""))
 	if art_path == "" and String(cfg.get("show_hero", "true")) == "true":
-		art_path = "res://assets/art/characters/explorer_hero.svg"
+		art_path = "res://assets/art/ui/logo_compass.svg"
 	if art_path != "" and ResourceLoader.exists(art_path):
 		var art_panel := PanelContainer.new()
 		art_panel.custom_minimum_size = Vector2(340, 0)
 		var ast := StyleBoxFlat.new()
-		ast.bg_color = UIKit.WHITE
-		ast.border_color = UIKit.NAVY
+		ast.bg_color = UIKit.CREAM_SOFT
+		ast.border_color = Color(0.89, 0.73, 0.42, 0.55)
 		ast.set_border_width_all(3)
 		ast.set_corner_radius_all(0)
 		ast.corner_radius_top_left = UIKit.RADIUS_XL
@@ -81,7 +81,8 @@ func _ready() -> void:
 		art.texture = load(art_path)
 		art.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		art.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		art.custom_minimum_size = Vector2(0, 400)
+		art.custom_minimum_size = Vector2(240, 260)
+		art.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		art.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		art_col.add_child(art)
 		art_col.add_child(UIKit.make_display("FIGULEXORA", 24, UIKit.NAVY))
@@ -148,12 +149,12 @@ func _ready() -> void:
 	if _show_secondary:
 		var back_btn := UIKit.make_button(_secondary_text, "light", 24)
 		back_btn.name = "SecondaryButton"
-		back_btn.custom_minimum_size = Vector2(200, 92)
+		back_btn.custom_minimum_size = Vector2(220, 104)
 		back_btn.pressed.connect(_on_secondary)
 		bottom.add_child(back_btn)
 	var primary_btn := UIKit.make_button(_primary_text, "orange", 30)
 	primary_btn.name = "PrimaryButton"
-	primary_btn.custom_minimum_size = Vector2(maxi(340, 15 * _primary_text.length() + 90), 96)
+	primary_btn.custom_minimum_size = Vector2(maxi(360, 15 * _primary_text.length() + 90), 112)
 	primary_btn.pressed.connect(_on_primary)
 	bottom.add_child(primary_btn)
 

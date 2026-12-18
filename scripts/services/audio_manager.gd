@@ -1,7 +1,11 @@
 extends Node
 ## FIGULEXORA audio manager (offline, licensed-or-original assets only).
-## Buses are created at runtime to stay renderer/version agnostic: Master -> Music, SFX.
-## SFX are original synthesized WAVs (tools/audio_gen). Music assets are added in Phase 6.
+## Buses are created at runtime to stay renderer/version agnostic:
+## Master -> Music, SFX, Ambience.
+## Music WAVs are loudness-normalized offline (-18 dBFS RMS / -2 dBFS peak) and
+## then run through a gentle compressor + safety limiter on the dedicated Music
+## bus. SFX levels are deliberately left untouched so gameplay feedback stays
+## clearly above the soundtrack.
 
 const SFX_PATHS := {
 	"click": "res://assets/audio/sfx/click.wav",
@@ -26,12 +30,36 @@ func _ready() -> void:
 	SaveService.apply_audio_settings()
 
 func _ensure_buses() -> void:
-	for bus_name in ["Music", "SFX"]:
+	for bus_name in ["Music", "SFX", "Ambience"]:
 		if AudioServer.get_bus_index(bus_name) < 0:
 			AudioServer.add_bus()
 			var idx := AudioServer.bus_count - 1
 			AudioServer.set_bus_name(idx, bus_name)
 			AudioServer.set_bus_send(idx, "Master")
+	_configure_music_bus()
+
+## Gentle bus compression makes quiet musical passages more audible while a
+## limiter guarantees the normalized assets can never clip, even at 100% volume.
+func _configure_music_bus() -> void:
+	var music_idx := AudioServer.get_bus_index("Music")
+	if music_idx < 0:
+		return
+	for i in range(AudioServer.get_bus_effect_count(music_idx) - 1, -1, -1):
+		AudioServer.remove_bus_effect(music_idx, i)
+	var compressor := AudioEffectCompressor.new()
+	compressor.threshold = -18.0
+	compressor.ratio = 2.0
+	compressor.gain = 2.5
+	compressor.attack_us = 20000.0
+	compressor.release_ms = 250.0
+	compressor.mix = 1.0
+	AudioServer.add_bus_effect(music_idx, compressor)
+	var limiter := AudioEffectLimiter.new()
+	limiter.ceiling_db = -1.5
+	limiter.threshold_db = -3.0
+	limiter.soft_clip_db = 2.0
+	limiter.soft_clip_ratio = 10.0
+	AudioServer.add_bus_effect(music_idx, limiter)
 
 func _load_sfx() -> void:
 	for key in SFX_PATHS:
@@ -92,22 +120,22 @@ var _ambience_path := ""
 func play_context(context: String) -> void:
 	match context:
 		"menu", "home", "support":
-			play_music(MUSIC["menu"], true, -10.0)
+			play_music(MUSIC["menu"], true, 0.0)
 			stop_ambience()
 		"adventure", "jungle", "repair":
-			play_music(MUSIC["adventure"], true, -11.0)
+			play_music(MUSIC["adventure"], true, 0.0)
 			play_ambience(AMBIENCE.get("jungle", ""))
 		"river":
-			play_music(MUSIC["adventure"], true, -11.0)
+			play_music(MUSIC["adventure"], true, 0.0)
 			play_ambience(AMBIENCE.get("river", ""))
 		"mastery", "finale":
-			play_music(MUSIC["mastery"], true, -10.0)
+			play_music(MUSIC["mastery"], true, 0.0)
 			stop_ambience()
 		"silent":
 			stop_music()
 			stop_ambience()
 		_:
-			play_music(MUSIC["menu"], true, -10.0)
+			play_music(MUSIC["menu"], true, 0.0)
 			stop_ambience()
 
 ## Frame-accurate loop end for the bundled WAVs. They are imported as QOA
@@ -127,7 +155,7 @@ func _configure_loop(wav: AudioStreamWAV, loop: bool) -> void:
 	else:
 		wav.loop_mode = AudioStreamWAV.LOOP_DISABLED
 
-func play_music(stream_path: String, loop: bool = true, volume_db: float = -8.0) -> void:
+func play_music(stream_path: String, loop: bool = true, volume_db: float = 0.0) -> void:
 	if stream_path == "" or not SaveService.music_on():
 		if _music_player == null or not _music_player.playing:
 			_music_path = stream_path
@@ -149,7 +177,7 @@ func play_music(stream_path: String, loop: bool = true, volume_db: float = -8.0)
 	_music_player.play()
 	_music_path = stream_path
 
-func play_ambience(stream_path: String, volume_db: float = -16.0) -> void:
+func play_ambience(stream_path: String, volume_db: float = -6.0) -> void:
 	if stream_path == "" or not SaveService.music_on():
 		stop_ambience()
 		return
@@ -163,7 +191,7 @@ func play_ambience(stream_path: String, volume_db: float = -16.0) -> void:
 	stop_ambience()
 	_ambience_player = AudioStreamPlayer.new()
 	_ambience_player.stream = stream
-	_ambience_player.bus = "Music"
+	_ambience_player.bus = "Ambience"
 	_ambience_player.volume_db = volume_db
 	add_child(_ambience_player)
 	_ambience_player.play()

@@ -1,0 +1,146 @@
+[
+  {
+    "id": "aivan",
+    "role": "GEAR MASTER",
+    "skin": "warm",
+    "hair": [
+      54,
+      34,
+      19
+    ],
+    "shirt": [
+      63,
+      163,
+      91
+    ],
+    "accessory": null,
+    "portrait": "res://assets/art/characters/rig/survivor/aivan_portrait.png",
+    "full_body": "res://assets/art/characters/rig/survivor/aivan.png"
+  },
+  {
+    "id": "adrian",
+    "role": "TRAILBLAZER",
+    "skin": "tan",
+    "hair": [
+      56,
+      36,
+      18
+    ],
+    "shirt": [
+      183,
+      150,
+      92
+    ],
+    "accessory": null,
+    "portrait": "res://assets/art/characters/rig/survivor/adrian_portrait.png",
+    "full_body": "res://assets/art/characters/rig/survivor/adrian.png"
+  },
+  {
+    "id": "ruby",
+    "role": "RIVER RANGER",
+    "skin": "light",
+    "hair": [
+      40,
+      24,
+      14
+    ],
+    "shirt": [
+      216,
+      79,
+      106
+    ],
+    "accessory": "red_streak",
+    "portrait": "res://assets/art/characters/rig/survivor/ruby_portrait.png",
+    "full_body": "res://assets/art/characters/rig/survivor/ruby.png"
+  },
+  {
+    "id": "kai",
+    "role": "SKY WATCHER",
+    "skin": "warm",
+    "hair": [
+      48,
+      44,
+      60
+    ],
+    "shirt": [
+      46,
+      139,
+      208
+    ],
+    "accessory": "glasses",
+    "portrait": "res://assets/art/characters/rig/survivor/kai_portrait.png",
+    "full_body": "res://assets/art/characters/rig/survivor/kai.png"
+  },
+  {
+    "id": "dimple",
+    "role": "WORD WIZARD",
+    "skin": "light",
+    "hair": [
+      94,
+      52,
+      24
+    ],
+    "shirt": [
+      139,
+      92,
+      199
+    ],
+    "accessory": "freckles",
+    "portrait": "res://assets/art/characters/rig/survivor/dimple_portrait.png",
+    "full_body": "res://assets/art/characters/rig/survivor/dimple.png"
+  },
+  {
+    "id": "flor",
+    "role": "TRAIL HEALER",
+    "skin": "tan",
+    "hair": [
+      90,
+      46,
+      20
+    ],
+    "shirt": [
+      46,
+      155,
+      140
+    ],
+    "accessory": "flower",
+    "portrait": "res://assets/art/characters/rig/survivor/flor_portrait.png",
+    "full_body": "res://assets/art/characters/rig/survivor/flor.png"
+  },
+  {
+    "id": "kate",
+    "role": "SIGNAL WHISTLER",
+    "skin": "light",
+    "hair": [
+      58,
+      36,
+      18
+    ],
+    "shirt": [
+      242,
+      140,
+      40
+    ],
+    "accessory": "clip",
+    "portrait": "res://assets/art/characters/rig/survivor/kate_portrait.png",
+    "full_body": "res://assets/art/characters/rig/survivor/kate.png"
+  },
+  {
+    "id": "marie",
+    "role": "MAP SCHOLAR",
+    "skin": "tan",
+    "hair": [
+      58,
+      36,
+      18
+    ],
+    "shirt": [
+      226,
+      72,
+      60
+    ],
+    "accessory": null,
+    "portrait": "res://assets/art/characters/rig/survivor/marie_portrait.png",
+    "full_body": "res://assets/art/characters/rig/survivor/marie.png"
+  }
+]

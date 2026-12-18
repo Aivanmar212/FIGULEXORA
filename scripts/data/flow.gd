@@ -57,3 +57,19 @@ static func session_number() -> int:
 
 static func clear_entry() -> void:
 	entry_level = 0
+
+## Back to fresh-install transient navigation (used by global game reset so
+## no stale figure/session/story routing survives into the new game).
+static func reset_transient() -> void:
+	figure = "simile"
+	session_index = 1
+	entry_level = 0
+	return_scene = "res://scenes/world_map/world_map.tscn"
+	play_mode = "solo"
+	from_crash_site = false
+	crash_intro_pending = false
+	story_intro_id = ""
+	story_next_scene = "res://scenes/world_map/world_map.tscn"
+	session_points_start = 0
+	session_correct = 0
+	session_hearts_left = 3

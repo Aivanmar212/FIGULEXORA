@@ -9,6 +9,7 @@ const SAFE_MIN := 16
 ## the premium 1080x1920 portrait design space. Every other screen keeps the
 ## approved 1920x1080 landscape layout.
 var portrait_layout := false
+var _transitioning := false
 
 func _ready() -> void:
 	set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -17,7 +18,8 @@ func _ready() -> void:
 
 func add_backdrop(path: String) -> TextureRect:
 	var rect := TextureRect.new()
-	rect.texture = load(path)
+	if ResourceLoader.exists(path):
+		rect.texture = load(path)
 	rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 	rect.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -83,10 +85,10 @@ func build_page(title: String, subtitle: String, on_back: Callable, on_close: Ca
 	titles.add_theme_constant_override("separation", -2)
 	titles.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(titles)
-	titles.add_child(UIKit.make_display(title, 30, UIKit.NAVY, HORIZONTAL_ALIGNMENT_LEFT))
+	titles.add_child(UIKit.make_display(title, 34, UIKit.NAVY, HORIZONTAL_ALIGNMENT_LEFT))
 	if subtitle != "":
-		titles.add_child(UIKit.make_label(subtitle, 16, UIKit.MUTED, HORIZONTAL_ALIGNMENT_LEFT))
-	row.add_child(UIKit.make_stat_chip("★ %d" % SaveService.active_points(), UIKit.GOLD, 18))
+		titles.add_child(UIKit.make_label(subtitle, 20, UIKit.MUTED, HORIZONTAL_ALIGNMENT_LEFT))
+	row.add_child(UIKit.make_stat_chip("★ %d" % SaveService.active_points(), UIKit.GOLD, 20))
 	if on_close.is_valid():
 		var close_btn := UIKit.make_game_icon(UIKit.ICON_CLOSE, UIKit.RED, 70.0)
 		close_btn.name = "CloseButton"
@@ -130,6 +132,9 @@ func safe_margins() -> Dictionary:
 
 ## Fade out, swap scene, fade back in. Call on UI buttons.
 func change_scene(path: String) -> void:
+	if _transitioning:
+		return
+	_transitioning = true
 	AudioManager.play_transition()
 	var overlay := ColorRect.new()
 	overlay.color = Color(0.02, 0.05, 0.04, 0.0)
